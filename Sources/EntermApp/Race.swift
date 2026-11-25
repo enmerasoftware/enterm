@@ -17,6 +17,8 @@ final class RaceCenter: ObservableObject {
 
     private var bags = Set<AnyCancellable>()
     private var worked: Set<String> = []
+    /// When each racer went quiet, so a finish is dated to that moment even when it is confirmed later.
+    private var quietSince: [String: Date] = [:]
     /// A task and test command handed over by the Library, read once by the race page.
     var prefill: (task: String, test: String, forceTest: Bool)?
     /// The tab the person started a race from, to go back to when it ends.
@@ -137,9 +139,21 @@ final class RaceCenter: ObservableObject {
         for race in open {
             for entrant in race.entrants where entrant.finishedAt == nil {
                 guard let id = entrant.sessionID, let info = sessions.first(where: { $0.id == id }) else { continue }
-                if info.status == .running { worked.insert(id); continue }
-                if info.status == .idle, worked.contains(id) {
-                    measure(race.id, entrant, finishing: true)
+                if info.status == .running { worked.insert(id); quietSince[id] = nil; continue }
+                // Codex is handed its task on the command line, and without trusted hooks it only reports the end of
+                // a turn, so it may never be seen running. The changed-files rule still keeps its first quiet out.
+                guard info.status == .idle, worked.contains(id) || info.tool == .codex else { quietSince[id] = nil; continue }
+                let since = quietSince[id] ?? Date()
+                quietSince[id] = since
+                // A program read only from its screen may just be thinking; it must stay quiet a while first.
+                let grace = RaceRules.finishGrace(tool: info.tool, hooksReported: info.hooksTrusted == true)
+                let left = grace - Date().timeIntervalSince(since)
+                if left <= 0 {
+                    measure(race.id, entrant, finishing: true, at: since)
+                } else {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + left + 0.1) { [weak self] in
+                        self?.watch(AppModel.shared.sessions)
+                    }
                 }
             }
         }
@@ -166,7 +180,7 @@ final class RaceCenter: ObservableObject {
     }
 
     /// What the agent changed since the start, new files included.
-    private func measure(_ id: String, _ entrant: RaceEntrant, finishing: Bool) {
+    private func measure(_ id: String, _ entrant: RaceEntrant, finishing: Bool, at moment: Date = Date()) {
         guard let base = race(id)?.base else { return }
         queue.async { [weak self] in
             let runner = CommandRunner(remote: nil, folder: entrant.folder)
@@ -184,7 +198,7 @@ final class RaceCenter: ObservableObject {
                     }
                     // Quiet with nothing changed is a question to the person, not a finish.
                     if finishing, stat.files > 0, race.entrants[index].finishedAt == nil {
-                        race.entrants[index].finishedAt = Date()
+                        race.entrants[index].finishedAt = max(moment, race.entrants[index].startedAt ?? moment)
                         crossed = true
                     }
                 }

@@ -120,8 +120,8 @@ Each racing box shows a lane under its terminal: elapsed time, files changed, li
 
 A racer has crossed the line the first time all of these are true (`RaceCenter.watch`, `measure`):
 
-1. Its session was seen in status **Running** at least once since the race started.
-2. Its session is now **Idle**.
+1. Its session was seen in status **Running** at least once since the race started. Codex is the exception: it gets its task on the command line and, until its hooks are trusted in its own `/hooks` screen, reports only the end of a turn (`notify`), so it may never be seen running.
+2. Its session is now **Idle**. Claude Code and Codex say so themselves, and so does Gemini through the hooks Enterm gives it; once a program's hooks have spoken, its screen is no longer used to guess its state. A program read only from its screen goes idle after three silent seconds, which may be thinking, so it must stay idle for 20 more seconds (`RaceRules.finishGrace`); its finish is still dated to the moment it went quiet.
 3. The measurement taken at that moment shows **at least one changed file** against the base.
 
 Going quiet with no changes is treated as a question to you, not a finish, and the racer stays unfinished. Finishing order is the order of these moments; racers still working are listed after, in the order they started. When every racer has finished, Enterm shows "Race Over · Results Ready", posts a Mac notification if the window is in the background, and opens the results page unless you are in another page or dialog.
@@ -201,9 +201,9 @@ The iPhone app's **Races** screen (`enterm-ios/Enterm/RaceScreen.swift`) lists o
 - **Programs.** Only Claude Code, Codex and Gemini can race: the programs that take a first instruction on the command line and stay open to talk.
 - **Local only.** A race runs on a repository on this Mac; remote (SSH) projects are not supported.
 - **Finish detection is a heuristic.** It relies on the session status:
-  - Claude Code and Codex report status through hooks, so "idle" means the turn ended.
-  - Codex needs its hooks trusted ([troubleshooting](troubleshooting.md#codex-status-needs-your-approval)). Without them Enterm only learns the end of a turn (through Codex's `notify`) and marks Codex running only when you press Enter in it. A race prompt arrives on the command line, not through Enter, so an untrusted Codex racer may never be seen as running and its finish may not be detected.
-  - Gemini's status comes partly from its output: three quiet seconds mark it idle. A Gemini racer that pauses for a few seconds after changing a file can be counted as finished early.
+  - Claude Code, Codex and Gemini report the end of a turn themselves, so "idle" means the turn ended.
+  - Codex without trusted hooks ([troubleshooting](troubleshooting.md#codex-status-needs-your-approval)) reports only that end, which is enough to finish; it just shows no "running" state on the way.
+  - If Gemini's hooks cannot run (an administrator's system settings file is in charge), it is read from its screen and must stay quiet 20 seconds before it counts as finished; a longer silence after changing files can still be counted as a finish.
   - An agent that stops to ask you something without changing a file is not finished; one that asks after changing files may be.
   - An agent that finishes but is waiting for approval is not idle, so it has not finished.
 - **Stats freeze at the finish**, as described above.

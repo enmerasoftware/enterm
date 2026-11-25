@@ -570,7 +570,7 @@ final class Service {
                 return
             }
             session.quietCheck = false
-            if session.info.status == .running {
+            if session.info.status == .running, session.info.hooksTrusted != true {
                 session.info.status = .idle
                 self.publish(session)
             }
@@ -602,7 +602,8 @@ final class Service {
             session.ring = Data(session.ring.suffix(Service.ringLimit))
         }
         session.dirty = true
-        if !session.info.tool.reportsStatus, session.info.tool != .terminal { noteActivity(session) }
+        // Read from the screen only until the program's own hooks have spoken; then they are the truth.
+        if !session.info.tool.reportsStatus, session.info.tool != .terminal, session.info.hooksTrusted != true { noteActivity(session) }
         // Claude Code's hooks wait until the folder is trusted, so its question can only be read from the screen.
         if session.info.status == .starting, session.info.tool == .claude,
            String(decoding: bytes, as: UTF8.self).lowercased().contains("trust") {
@@ -692,6 +693,8 @@ final class Service {
         case "launch":
             if let tool = ToolKind.fromCommand(event.text ?? "") { info.tool = tool }
             info.status = info.tool == .claude ? .starting : .unknown
+            // A new program in the box: its hooks have not spoken yet.
+            info.hooksTrusted = nil
         case "launchEnd":
             releaseLocks(info.id)
             info.tool = .terminal
