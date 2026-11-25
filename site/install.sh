@@ -11,9 +11,10 @@ node=/opt/plesk/node/24/bin/node
 [[ -x "$node" ]] || { echo "node bulunamadı. Plesk → Araçlar → Node.js ile 24 sürümünü kurun." >&2; exit 1; }
 [[ $EUID -eq 0 ]] || { echo "root olarak çalıştırın." >&2; exit 1; }
 
+rm -rf /opt/enterm-web.new
 mkdir -p /opt/enterm-web.new
-cp -R "$here/public" /opt/enterm-web.new/public
-install -m 0644 "$here/server.mjs" "$here/rules.mjs" "$here/TAGS.md" "$here/admin.html" /opt/enterm-web.new/
+for dir in public pages i18n content; do cp -R "$here/$dir" "/opt/enterm-web.new/$dir"; done
+install -m 0644 "$here/server.mjs" "$here/content.mjs" "$here/render.mjs" "$here/markdown.mjs" "$here/rules.mjs" "$here/TAGS.md" "$here/admin.html" /opt/enterm-web.new/
 chmod -R a+rX /opt/enterm-web.new
 rm -rf /opt/enterm-web.old
 [[ -d /opt/enterm-web ]] && mv /opt/enterm-web /opt/enterm-web.old
@@ -48,10 +49,11 @@ systemctl is-active enterm-web
 curl -fsS http://127.0.0.1:8788/health >/dev/null && echo "Site ve Kütüphane 127.0.0.1:8788 üzerinde."
 
 conf=/var/www/vhosts/system/$domain/conf/vhost_nginx.conf
-if [[ -d $(dirname "$conf") ]] && ! grep -q enterm_port "$conf" 2>/dev/null; then
+# The marker names the version of these directives; a newer one replaces the old (v2: race cards need a 1 MB body).
+if [[ -d $(dirname "$conf") ]] && ! grep -q 'enterm-web nginx v2' "$conf" 2>/dev/null; then
   cp "$conf" "$conf.bak-$(date +%Y%m%d%H%M%S)" 2>/dev/null || true
   cat > "$conf" <<'NGINX'
-# Enterm: WebSocket upgrades go to the relay, everything else to the website and Library server.
+# Enterm: WebSocket upgrades go to the relay, everything else to the website and Library server. (enterm-web nginx v2)
 location ~ ^/ {
     set $enterm_port 8788;
     set $enterm_conn "";
@@ -67,7 +69,7 @@ location ~ ^/ {
     proxy_set_header X-Forwarded-For $remote_addr;
     proxy_set_header CF-Connecting-IP $http_cf_connecting_ip;
     proxy_read_timeout 3600s;
-    client_max_body_size 128k;
+    client_max_body_size 1m;
 }
 NGINX
   if command -v plesk >/dev/null; then plesk sbin httpdmng --reconfigure-domain "$domain" >/dev/null; fi

@@ -1,0 +1,33 @@
+<main id="main" class="lib-page">
+  <section class="lib-hero">
+    <div class="wrap">
+      <span class="eyebrow" data-i18n="lib_eyebrow">Library</span>
+      <h1 data-i18n="lp_h">Prompts, race tasks and skill packs for coding agents.</h1>
+      <p class="lead" data-i18n="lp_lead">Reviewed entries are checked for secrets, destructive steps and prompt-injection bait. Read them here; in Enterm, <strong>Run</strong> a prompt in a new session, <strong>Race It</strong> across agents, or review a skill pack's files and add it.</p>
+      <div class="lib-cta">
+        <a class="btn btn-primary" href="/download" data-i18n="lp_get">Get Enterm to run them</a>
+        <a class="btn" href="https://github.com/enmerasoftware/enterm/blob/main/library/CONTRIBUTING.md" data-i18n="lp_guidelines">How entries are reviewed</a>
+      </div>
+      <p class="share-note small"><span class="kind k-comm" data-i18n="comm_badge">Community · unreviewed</span> <span data-i18n="lp_share_note">Sharing, liking and reporting happen in the Enterm app: Library → Share, and your prompt or race task appears here at once for everyone. This page only reads.</span></p>
+    </div>
+  </section>
+
+{{tools}}
+
+  <section class="wrap lib-results" id="reviewed" aria-labelledby="rev-h">
+    <div class="group-head"><h2 id="rev-h" data-i18n="lp_rev_h">Reviewed</h2><p class="result-line small muted" id="result-line" aria-live="polite">{{rev_line}}</p></div>
+    <div class="grid" id="grid">{{rev_grid}}</div>
+    <div class="state" id="state"{{rev_state_hidden}}><p data-i18n="lp_none">Nothing matches. Try fewer words or another kind.</p><a class="btn btn-small" href="/library" data-clear data-i18n="lp_clear">Clear filters</a></div>
+  </section>
+
+  <section class="wrap lib-results comm" id="community" aria-labelledby="comm-h">
+    <div class="group-head">
+      <h2 id="comm-h"><span data-i18n="lp_comm_h">Community</span> <span class="kind k-comm" data-i18n="lp_unrev">unreviewed</span></h2>
+    </div>
+    <p class="comm-note small" data-i18n="lp_comm_note">Shared from the Enterm app and shown at once, without review. Read every prompt before you run it. Reviewed ones are marked, and the best are promoted into the reviewed Library.</p>
+    <p class="result-line small muted" id="comm-line" aria-live="polite">{{comm_line}}</p>
+    <div class="grid" id="comm-grid">{{comm_grid}}</div>
+    <div class="state" id="comm-state"{{comm_state_hidden}}><p>{{comm_empty}}</p></div>
+  </section>
+  <script type="application/json" id="lib-texts">{{texts}}</script>
+</main>

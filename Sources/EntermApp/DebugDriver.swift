@@ -221,7 +221,17 @@ final class DebugDriver {
                     }
                 }
             case "raceshare":
-                if let race = RaceCenter.shared.book.races.last { AppModel.shared.page = .race(race.id) }
+                // raceshare: publishes the latest race as Share as Page does; the address or error lands in share-result.
+                if let race = RaceCenter.shared.book.races.last {
+                    MainActor.assumeIsolated {
+                        let share = RaceShare(race: race)
+                        guard let card = RaceCard.png(share) else { return }
+                        RaceCenter.shared.share(race.id, share, card: card) { failure in
+                            let text = failure ?? RaceCenter.shared.race(race.id)?.shareURL ?? "?"
+                            try? text.write(toFile: (ProcessInfo.processInfo.environment["ENTERM_DEBUG_DIR"] ?? "/tmp") + "/share-result", atomically: true, encoding: .utf8)
+                        }
+                    }
+                }
             case "racemerge":
                 if let race = RaceCenter.shared.open.first, let first = race.standings.first {
                     let error = RaceCenter.shared.merge(race.id, winner: first.branch) ?? "ok"

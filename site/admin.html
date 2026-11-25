@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Kütüphane Yönetimi · Enterm</title>
+<title>Yönetim · Enterm</title>
 <style>
   :root { --bg:#0e1113; --panel:#161b1e; --line:#262d31; --text:#e7ecee; --dim:#93a0a6; --accent:#7fa6ff; --ok:#86d19a; --warn:#f0b35a; --bad:#ff7a7a; }
   @media (prefers-color-scheme: light) { :root { --bg:#f5f6f7; --panel:#fff; --line:#dde2e5; --text:#15191b; --dim:#5d686e; --accent:#2f5fd0; --ok:#1f8a43; --warn:#a86400; --bad:#c62828; } }
@@ -29,12 +29,23 @@
   .actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
   .reports { color: var(--warn); font-size: 13px; }
   #note { min-height: 20px; }
+  .tabs { display:flex; gap:6px; margin: 14px 0 0; }
+  .tabs button[aria-selected="true"] { background:var(--accent); border-color:var(--accent); color:#fff; }
+  .race { display:grid; grid-template-columns: minmax(0,1fr) 220px; gap:14px; }
+  .race img { width:100%; height:auto; border-radius:8px; border:1px solid var(--line); }
+  @media (max-width: 640px) { .race { grid-template-columns: 1fr; } }
+  table { border-collapse: collapse; font-size: 13px; margin: 8px 0; }
+  td, th { text-align:left; padding: 3px 10px 3px 0; }
 </style>
 </head>
 <body>
 <main>
-  <h1>Kütüphane Yönetimi</h1>
-  <div class="dim">Topluluğun paylaştıkları. Bildirilenler en üstte. Anahtar sunucudaki <code>admin-token</code> dosyasındadır ve yalnız bu tarayıcıda saklanır.</div>
+  <h1>Yönetim</h1>
+  <div class="dim">Topluluğun paylaştığı Kütüphane kayıtları ve yarış sonuçları. Bildirilenler en üstte. Anahtar sunucudaki <code>admin-token</code> dosyasındadır ve yalnız bu tarayıcıda saklanır.</div>
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" id="tab-items" aria-selected="true">Kütüphane</button>
+    <button type="button" role="tab" id="tab-races" aria-selected="false">Yarışlar</button>
+  </div>
   <div class="bar">
     <input id="token" type="password" placeholder="Yönetici anahtarı" autocomplete="off">
     <button class="primary" id="load">Yükle</button>
@@ -54,6 +65,8 @@
   const $ = (id) => document.getElementById(id);
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
   let items = [];
+  let races = [];
+  let tab = 'items';
   try { $('token').value = localStorage.getItem('enterm-admin') || ''; } catch {}
 
   const call = async (path, body) => {
@@ -66,7 +79,7 @@
   const load = async () => {
     $('note').textContent = 'Yükleniyor…';
     try {
-      items = (await call('/api/admin/items')).items;
+      [items, races] = await Promise.all([call('/api/admin/items').then((d) => d.items), call('/api/admin/races').then((d) => d.races)]);
       try { localStorage.setItem('enterm-admin', $('token').value.trim()); } catch {}
       render();
     } catch (e) { $('note').textContent = e.message; }
@@ -86,7 +99,60 @@
     try { await call('/api/admin/items/' + id, { action }); await load(); } catch (e) { $('note').textContent = e.message; }
   };
 
+  const NAMES = { claude: 'Claude Code', codex: 'Codex', gemini: 'Gemini' };
+  const clock = (s) => (typeof s === 'number' ? `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}` : '–');
+
+  const removeRace = async (id) => {
+    if (!confirm('Bu yarış ve kartı kalıcı olarak silinsin mi?')) return;
+    try { await call('/api/admin/races/' + id, { action: 'delete' }); await load(); } catch (e) { $('note').textContent = e.message; }
+  };
+
+  const renderRaces = () => {
+    $('note').textContent = `${races.length} paylaşılan yarış`;
+    const list = $('list');
+    list.replaceChildren();
+    for (const r of races) {
+      const card = el('div', 'card race');
+      const left = el('div');
+      const title = el('h2');
+      const link = el('a', null, r.task);
+      link.href = r.url;
+      link.target = '_blank';
+      link.rel = 'noopener';
+      title.append(link);
+      left.append(title);
+      const tags = el('div', 'tags');
+      tags.append(el('span', 'pill', r.lang), el('span', 'pill', new Date(r.created).toLocaleString('tr-TR')), el('span', 'pill', r.id));
+      if (r.test) tags.append(el('span', 'pill', 'Test: ' + r.test));
+      left.append(tags);
+      const table = el('table');
+      const head = el('tr');
+      for (const h of ['Sıra', 'Ajan', 'Süre', 'Dosya', '+/−', 'Test']) head.append(el('th', 'dim', h));
+      table.append(head);
+      for (const e of [...r.entrants].sort((a, b) => (a.place ?? 9) - (b.place ?? 9))) {
+        const tr = el('tr');
+        for (const v of [e.place ?? 'bitirmedi', (NAMES[e.program] || e.program) + (e.winner ? ' ★' : ''), clock(e.seconds), e.files, `+${e.insertions} −${e.deletions}`, e.tests === 'passed' ? 'geçti' : e.tests === 'failed' ? 'kaldı' : '–']) tr.append(el('td', null, String(v)));
+        table.append(tr);
+      }
+      left.append(table);
+      const actions = el('div', 'actions');
+      const del = el('button', 'bad', 'Sil');
+      del.onclick = () => removeRace(r.id);
+      actions.append(del);
+      left.append(actions);
+      card.append(left);
+      const img = el('img');
+      img.src = `/race/${r.id}.png`;
+      img.alt = 'Sonuç kartı';
+      img.loading = 'lazy';
+      card.append(img);
+      list.append(card);
+    }
+  };
+
   const render = () => {
+    $('filter').hidden = tab !== 'items';
+    if (tab === 'races') return renderRaces();
     const f = $('filter').value;
     const shown = items.filter((i) => f === 'all' || (f === 'reported' && i.reports.length) || (f === 'hidden' && i.hidden) || (f === 'open' && !i.reviewed) || (f === 'reviewed' && i.reviewed));
     $('note').textContent = `${items.length} öğe · ${items.filter((i) => i.reports.length).length} bildirilen · ${items.filter((i) => i.hidden).length} gizli`;
@@ -118,6 +184,14 @@
     }
   };
 
+  const setTab = (name) => {
+    tab = name;
+    $('tab-items').setAttribute('aria-selected', String(name === 'items'));
+    $('tab-races').setAttribute('aria-selected', String(name === 'races'));
+    render();
+  };
+  $('tab-items').onclick = () => setTab('items');
+  $('tab-races').onclick = () => setTab('races');
   $('load').onclick = load;
   $('filter').onchange = render;
   $('token').addEventListener('keydown', (e) => { if (e.key === 'Enter') load(); });

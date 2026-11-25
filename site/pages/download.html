@@ -1,0 +1,40 @@
+<main id="main">
+<section class="page">
+  <div class="wrap prose dl-page">
+    <span class="eyebrow" data-i18n="dl_eyebrow">Download</span>
+    <h1 data-i18n="dl_h">Download Enterm for Mac</h1>
+    <p class="lead" data-i18n="dl_lead">Free and open source, with no account. Pick the DMG or Homebrew; both install the same signed app, and it updates itself.</p>
+
+    <div class="install-grid dl-grid">
+      <div class="panel inst">
+        <h2 data-i18n="in_dmg_h">Download the DMG</h2>
+        <p class="muted" data-i18n="in_dmg_p">Open it and drag Enterm into Applications. Signed with a Developer ID, notarized by Apple, and it updates itself.</p>
+        <a class="btn btn-primary" data-dmg href="https://github.com/enmerasoftware/enterm/releases/latest"><span data-i18n="cta_download">Download for Mac</span> <span class="sub version">v{{version}}</span></a>
+        <p class="small muted dl-notes"><a href="/changelog" data-i18n="dl_notes">What's new in this version</a> · <a href="https://github.com/enmerasoftware/enterm/releases" data-i18n="dl_all">All releases</a></p>
+      </div>
+      <div class="panel inst">
+        <h2 data-i18n="in_brew_h">Or use Homebrew</h2>
+        <div class="codebox"><div><span class="p">$ </span>brew tap enmerasoftware/tap</div><div><span class="p">$ </span>brew trust enmerasoftware/tap</div><div><span class="p">$ </span>brew install --cask enterm</div>
+          <button type="button" class="copy" data-copy="brew tap enmerasoftware/tap\nbrew trust enmerasoftware/tap\nbrew install --cask enterm" aria-label="Copy the Homebrew commands" data-i18n-attr="aria-label:copy_brew"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></button>
+        </div>
+        <p class="small muted" data-i18n="in_brew_p">Homebrew asks before it loads casks from a new tap; <code>brew trust</code> answers that once.</p>
+        <p class="small muted" data-i18n="dl_brew_upgrade">Enterm updates itself, so <code>brew upgrade</code> leaves it alone; <code>brew uninstall --cask --zap enterm</code> removes it with its settings.</p>
+      </div>
+    </div>
+
+    <h2 data-i18n="dl_req_h">Requirements</h2>
+    <ul>
+      <li data-i18n="dl_req1">macOS 14 (Sonoma) or later on Apple silicon. Release builds are arm64 only.</li>
+      <li data-i18n="dl_req2">At least one agent CLI, such as Claude Code, Codex or Gemini, installed and signed in the way its vendor describes. A plain terminal works with nothing else.</li>
+      <li data-i18n="dl_req3">Optional: <code>git</code> for races and worktrees, Xcode for iOS Simulator boxes, <code>adb</code> for Android emulator boxes.</li>
+    </ul>
+
+    <h2 data-i18n="dl_after_h">After installing</h2>
+    <p data-i18n="in_after">Then install the agents you want the way their vendors describe. Enterm finds them through your login shell, and if one is missing it shows the official install command and runs it in a terminal you can see.</p>
+    <p data-i18n="dl_next">New to Enterm? Start with a <a href="/docs/race">race</a>, replay it on the <a href="/docs/timeline">timeline</a>, or run something from the <a href="/library">Library</a>. If something does not work, see <a href="/docs/troubleshooting">Troubleshooting</a>.</p>
+
+    <h2 data-i18n="dl_source_h">Build from source</h2>
+    <p data-i18n="dl_source_p">Enterm is MIT licensed. The <a href="https://github.com/enmerasoftware/enterm#build-from-source">README</a> explains how to build it with Xcode.</p>
+  </div>
+</section>
+</main>

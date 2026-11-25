@@ -629,40 +629,6 @@
     run();
   })();
 
-  /* =================== PHONE =================== */
-  (function phone() {
-    var root = $("#phone-demo");
-    if (!root) return;
-    var note = $("#ph-note"), face = root.querySelector(".ph-face"), live = $("#ph-live"), bar = live.querySelector(".ph-bar i");
-    var allow = root.querySelector(".ph-allow");
-    var ctl = control(root);
-    function reset() { note.classList.remove("show", "ok"); face.classList.remove("show"); live.classList.remove("show"); allow.classList.remove("press"); bar.style.width = "12%"; }
-    async function run() {
-      var g = ctl.gen;
-      while (g === ctl.gen) {
-        reset();
-        await ctl.sleep(900);
-        note.classList.add("show");
-        await ctl.sleep(1700);
-        allow.classList.add("press");
-        await ctl.sleep(250);
-        face.classList.add("show");
-        await ctl.sleep(1000);
-        face.classList.remove("show");
-        note.classList.add("ok");
-        await ctl.sleep(700);
-        live.classList.add("show");
-        await ctl.sleep(100);
-        bar.style.width = "72%";
-        await ctl.sleep(3800);
-        note.classList.remove("show"); live.classList.remove("show");
-        await ctl.sleep(800);
-      }
-    }
-    if (REDUCED) { note.classList.add("show", "ok"); live.classList.add("show"); bar.style.width = "72%"; return; }
-    run();
-  })();
-
   /* =================== VIDEO =================== */
   (function video() {
     var v = $("#hero-video"), btn = $("#video-toggle");
@@ -687,28 +653,6 @@
         } else if (!v.paused) v.pause();
       }, { threshold: 0.35 }).observe(v);
     } else { v.controls = true; }
-  })();
-
-  /* =================== LIBRARY COUNT =================== */
-  (function libCount() {
-    var out = $("#lib-count");
-    if (!out) return;
-    var counts = null;
-    function draw() {
-      if (!counts) return;
-      out.textContent = t("lib_count", "{n} reviewed items today: {p} prompts, {r} race tasks, {s} skill packs.")
-        .replace("{n}", counts.all).replace("{p}", counts.prompt).replace("{r}", counts.race).replace("{s}", counts.skill);
-    }
-    E.onLang(draw);
-    fetch("https://raw.githubusercontent.com/enmerasoftware/enterm/main/library/index.json")
-      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-      .then(function (d) {
-        var items = (d && Array.isArray(d.items)) ? d.items : [];
-        counts = { all: items.length, prompt: 0, race: 0, skill: 0 };
-        items.forEach(function (i) { if (i && counts[i.kind] != null) counts[i.kind]++; });
-        if (counts.all) draw();
-      })
-      .catch(function () {});
   })();
 
   /* card glow follows the pointer */

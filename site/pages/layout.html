@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="{{lang}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+{{head}}
+<meta name="theme-color" content="#0a0c0d">
+<link rel="icon" href="/img/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="/img/icon.png" type="image/png" sizes="256x256">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/site.css">
+{{css}}
+{{scripts}}
+</head>
+<body>
+<a class="skip" href="#main" data-i18n="skip">Skip to content</a>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="Enterm home" data-i18n-attr="aria-label:home_aria"><img src="/img/icon.png" alt="" width="30" height="30"><span>Enterm</span></a>
+    <nav class="nav" id="nav" aria-label="Main" data-i18n-attr="aria-label:nav_label">
+      <a href="/#race" data-i18n="nav_race">Race</a>
+      <a href="/#timeline" data-i18n="nav_timeline">Timeline</a>
+      <a href="/library" data-nav="library" data-i18n="nav_library">Library</a>
+      <a href="/docs" data-nav="docs" data-i18n="nav_docs">Docs</a>
+      <a href="/download" data-nav="download" data-i18n="nav_download">Download</a>
+    </nav>
+    <div class="top-right">
+      <div class="lang" role="group" aria-label="Language" data-i18n-attr="aria-label:lang_label">
+        <a href="{{href_en}}" hreflang="en" lang="en" data-lang="en"{{current_en}}>EN</a>
+        <a href="{{href_tr}}" hreflang="tr" lang="tr" data-lang="tr"{{current_tr}}>TR</a>
+      </div>
+      <a class="btn btn-small star-btn" href="https://github.com/enmerasoftware/enterm" aria-label="Star Enterm on GitHub" data-i18n-attr="aria-label:star_aria">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg>
+        <span class="star-label" data-i18n="star_short">Star</span><span class="count star-count"></span>
+      </a>
+      <button class="menu-btn" type="button" aria-controls="nav" aria-expanded="false" aria-label="Menu" data-i18n-attr="aria-label:menu"><span></span></button>
+    </div>
+  </div>
+</header>
+
+{{main}}
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <a class="brand" href="/"><img src="/img/icon.png" alt="" width="30" height="30" loading="lazy"><span>Enterm</span></a>
+        <p class="small" style="margin-top:12px" data-i18n="ft_tag">A native macOS canvas for AI coding agents that still feels like a terminal.</p>
+      </div>
+      <div><h2 class="foot-h" data-i18n="ft_product">Product</h2><ul>
+        <li><a href="/download" data-i18n="ft_download">Download</a></li>
+        <li><a href="/library" data-i18n="nav_library">Library</a></li>
+        <li><a href="/changelog" data-i18n="ft_changelog">Changelog</a></li>
+      </ul></div>
+      <div><h2 class="foot-h" data-i18n="ft_project">Project</h2><ul>
+        <li><a href="https://github.com/enmerasoftware/enterm">GitHub</a></li>
+        <li><a href="/docs" data-i18n="nav_docs">Docs</a></li>
+        <li><a href="https://github.com/enmerasoftware/enterm/discussions" data-i18n="ft_disc">Discussions</a></li>
+      </ul></div>
+      <div><h2 class="foot-h" data-i18n="ft_trust">Trust</h2><ul>
+        <li><a href="/privacy" data-i18n="ft_privacy">Privacy</a></li>
+        <li><a href="https://github.com/enmerasoftware/enterm/blob/main/SECURITY.md" data-i18n="ft_security">Security</a></li>
+        <li><a href="https://github.com/enmerasoftware/enterm/blob/main/LICENSE" data-i18n="ft_license">MIT licence</a></li>
+      </ul></div>
+    </div>
+    <div class="fine"><span data-i18n="ft_made">Made by Enmera. No trackers on this site.</span><span data-i18n="ft_aff">Claude Code, Codex, Gemini and the other CLIs belong to their vendors; Enterm is not affiliated with them.</span></div>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,4 +1,4 @@
-/* Enterm site: shared behaviour (language, GitHub numbers, copy, reveal, menu). No trackers. */
+/* Enterm site: shared behaviour (strings, GitHub numbers, copy, reveal, menu). No trackers. */
 (function () {
   "use strict";
   var doc = document.documentElement;
@@ -7,8 +7,6 @@
   var REPO = "enmerasoftware/enterm";
   var LANG_KEY = "enterm-lang";
   var TR = window.ENTERM_TR || {};
-  var EN = {};
-  var EN_ATTR = {};
   var listeners = [];
 
   function store(key, value) {
@@ -19,47 +17,9 @@
     return null;
   }
 
-  function initialLang() {
-    try {
-      var q = new URLSearchParams(location.search).get("lang");
-      if (q === "tr" || q === "en") return q;
-    } catch (e) {}
-    var saved = store(LANG_KEY);
-    if (saved === "tr" || saved === "en") return saved;
-    var nav = (navigator.languages && navigator.languages[0]) || navigator.language || "en";
-    return /^tr\b/i.test(nav) ? "tr" : "en";
-  }
-
-  var lang = initialLang();
-
-  // Strings in the HTML are English and written by us; the Turkish table lives in tr.js.
-  function apply() {
-    doc.lang = lang;
-    var nodes = document.querySelectorAll("[data-i18n]");
-    for (var i = 0; i < nodes.length; i++) {
-      var el = nodes[i];
-      var key = el.getAttribute("data-i18n");
-      if (!(key in EN)) EN[key] = el.innerHTML;
-      var val = lang === "tr" && TR[key] != null ? TR[key] : EN[key];
-      if (el.innerHTML !== val) el.innerHTML = val;
-    }
-    var attrs = document.querySelectorAll("[data-i18n-attr]");
-    for (var j = 0; j < attrs.length; j++) {
-      var a = attrs[j];
-      a.getAttribute("data-i18n-attr").split(",").forEach(function (pair) {
-        var p = pair.split(":");
-        var name = p[0].trim(), k = p[1].trim();
-        var id = k + "@" + name;
-        if (!(id in EN_ATTR)) EN_ATTR[id] = a.getAttribute(name) || "";
-        a.setAttribute(name, lang === "tr" && TR[k] != null ? TR[k] : EN_ATTR[id]);
-      });
-    }
-    var buttons = document.querySelectorAll(".lang button");
-    for (var b = 0; b < buttons.length; b++) {
-      buttons[b].setAttribute("aria-pressed", buttons[b].getAttribute("data-lang") === lang ? "true" : "false");
-    }
-    listeners.forEach(function (fn) { try { fn(lang); } catch (e) {} });
-  }
+  // The server renders each page in its language (/… English, /tr/… Turkish); tr.js carries the Turkish strings
+  // the scripts need. The EN/TR switch is a plain link to the other page; the choice is remembered for later use.
+  var lang = doc.lang === "tr" ? "tr" : "en";
 
   window.Enterm = {
     lang: function () { return lang; },
@@ -70,11 +30,8 @@
   };
 
   document.addEventListener("click", function (e) {
-    var btn = e.target.closest && e.target.closest(".lang button");
-    if (!btn) return;
-    lang = btn.getAttribute("data-lang") === "tr" ? "tr" : "en";
-    store(LANG_KEY, lang);
-    apply();
+    var link = e.target.closest && e.target.closest(".lang a[data-lang]");
+    if (link) store(LANG_KEY, link.getAttribute("data-lang"));
   });
 
   // ---------- toast ----------
@@ -114,9 +71,12 @@
     }, function () { toast(window.Enterm.t("copy_failed", "Could not copy; select the text instead")); });
   };
   document.addEventListener("click", function (e) {
-    var btn = e.target.closest && e.target.closest("[data-copy]");
+    var btn = e.target.closest && e.target.closest("[data-copy], [data-copy-target]");
     if (!btn) return;
-    window.Enterm.copy(btn.getAttribute("data-copy").replace(/\\n/g, "\n"), btn);
+    var target = btn.getAttribute("data-copy-target");
+    var node = target && document.getElementById(target);
+    var text = node ? node.textContent : btn.getAttribute("data-copy");
+    if (text != null) window.Enterm.copy(target ? text : text.replace(/\\n/g, "\n"), btn);
   });
 
   // ---------- header ----------
@@ -195,6 +155,4 @@
       if (dmg) document.querySelectorAll("[data-dmg]").forEach(function (a) { a.href = dmg.browser_download_url; });
     })
     .catch(function () {});
-
-  apply();
 })();
