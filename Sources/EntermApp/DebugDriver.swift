@@ -18,6 +18,7 @@ final class DebugDriver {
     var typeText: ((String) -> Void)?
     private var source: DispatchSourceSignal?
     private var directory: String?
+    private var film: Timer?
 
     func start() {
         guard let dir = ProcessInfo.processInfo.environment["ENTERM_DEBUG_DIR"], !dir.isEmpty else { return }
@@ -268,6 +269,21 @@ final class DebugDriver {
                 if let image = NSImage(contentsOfFile: rest) { board.writeObjects([image]) }
                 _ = AppModel.shared.focusedHost?.pasteFilesOrImage(from: board)
             case "shot": capture(to: rest)
+            case "film":
+                // film <folder> <seconds>: a picture every few seconds, named by the millisecond, until filmstop.
+                // Sending it again changes the pace and keeps the folder, so a demo can slow down for the good parts.
+                let words = rest.split(separator: " ").map(String.init)
+                film?.invalidate()
+                if let folder = words.first {
+                    try? FileManager.default.createDirectory(atPath: folder, withIntermediateDirectories: true)
+                    let every = words.count > 1 ? Double(words[1]) ?? 0.5 : 0.5
+                    film = Timer.scheduledTimer(withTimeInterval: every, repeats: true) { [weak self] _ in
+                        self?.capture(to: "\(folder)/\(Int(Date().timeIntervalSince1970 * 1000)).png")
+                    }
+                }
+            case "filmstop":
+                film?.invalidate()
+                film = nil
             default: break
             }
         }
