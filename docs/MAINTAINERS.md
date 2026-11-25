@@ -24,7 +24,7 @@ Kurallar: `.zshrc`, `~/.claude`, `~/.codex` değişmez. Entegrasyon başlatma ar
 - **Portlar:** Bir tur bitince ya da terminalde komut başlayınca oturumun dinlediği portlara üç kez bakılır (zamanlayıcı yok), kutunun alt satırında ve sağ tık menüsünde görünür: `Sources/EntermCore/PortScan.swift`.
 - **Başlık ve döngü:** Ad verilmemiş kutu, programın kendi başlığını gösterir (Claude Code dökümü, Codex `session_index.jsonl`), model çağrısı yok. `/loop` ve zamanlanmış görevler kutuda sıklığı ve sonraki çalışmasıyla görünür: `Sources/EntermCore/SessionTitles.swift`.
 - **Diğer programlar:** Gemini (`GEMINI_CLI_SYSTEM_SETTINGS_PATH`, sistem ayarı yoksa), opencode (`OPENCODE_CONFIG_DIR` eklentisi), Copilot (`--plugin-dir`, `--additional-mcp-config`) ve Cursor (`--plugin-dir`) Enterm'in kendi klasöründen kanca ve köprü alır; kullanıcının ayarına yazılmaz. Grok ve Antigravity için belgelenmiş yol yok.
-- **`enterm://`:** `open?path=…&program=…&task=…`, `session/<ad>`, `settings/<sekme>`, `board`. Program başlatan adres önce sorar.
+- **`enterm://`:** `open?path=…&program=…&task=…`, `session/<ad>`, `settings/<sekme>`, `board`, `library/<öğe>`. Program başlatan adres önce sorar.
 - **Simülatör:** iOS ve Android (adb ile dokunma, kaydırma, yazma).
 - **Homebrew:** `scripts/cask.sh <dmg>` tarif üretir, `enmerasoftware/homebrew-tap` deposuna konur.
 - **Ölçüm:** `scripts/measure.sh` Enterm'in boşta işlemci ve bellek kullanımını ölçer.

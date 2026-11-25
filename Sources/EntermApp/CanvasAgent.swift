@@ -329,6 +329,8 @@ enum URLActions {
             }
         case .settings(let tab):
             model.page = .settings(SettingsTab(rawValue: tab) ?? .programs)
+        case .library(let id):
+            model.page = .library(id)
         case .page(let name):
             switch name {
             case "board": Commands.perform("board")

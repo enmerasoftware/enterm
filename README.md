@@ -7,7 +7,7 @@
 **A native macOS canvas for AI coding agents that still feels like a terminal.**
 
 Run Claude Code, Codex, Gemini and other official CLIs exactly as they ship, side by side.
-Race them on the same task, replay what they did, and approve their work from your iPhone.
+Race them on the same task, replay what they did, and share who won.
 
 [![Latest release](https://img.shields.io/github/v/release/enmerasoftware/enterm?label=release&color=d8ee4e&labelColor=14181a)](https://github.com/enmerasoftware/enterm/releases/latest)
 [![Tests](https://img.shields.io/github/actions/workflow/status/enmerasoftware/enterm/ci.yml?branch=main&label=tests&labelColor=14181a)](https://github.com/enmerasoftware/enterm/actions/workflows/ci.yml)
@@ -31,7 +31,7 @@ Race them on the same task, replay what they did, and approve their work from yo
 
 - [At a glance](#at-a-glance)
 - [Why Enterm](#why-enterm)
-- [Features](#features): [Race](#race) · [Timeline](#timeline) · [Library](#library) · [Design check](#design-check) · [Canvas](#canvas-and-projects) · [MCP](#agents-drive-the-canvas-mcp) · [Phone](#phone) · [Built-in views](#built-in-views)
+- [Features](#features): [Race](#race) · [Timeline](#timeline) · [Library](#library) · [Design check](#design-check) · [Canvas](#canvas-and-projects) · [MCP](#agents-drive-the-canvas-mcp) · [Built-in views](#built-in-views)
 - [Supported agents](#supported-agents)
 - [How it works](#how-it-works)
 - [How it compares](#how-it-compares)
@@ -50,7 +50,6 @@ Race them on the same task, replay what they did, and approve their work from yo
 | **New in 0.1.5** | [Race](#race) several agents on one task · [Timeline](#timeline) replay · English interface |
 | **Your setup** | Never edits `~/.zshrc`, `~/.claude`, `~/.codex`; never sees your subscription tokens |
 | **Sessions** | Live in a background service and keep running when you quit the app |
-| **Phone** | iPhone companion, end-to-end encrypted, approvals from the lock screen |
 | **Footprint** | Native AppKit and SwiftUI; nothing animates or polls while idle |
 | **Price** | Free and open source, MIT |
 
@@ -60,7 +59,6 @@ Race them on the same task, replay what they did, and approve their work from yo
 - **Official CLIs, unmodified.** Enterm starts the programs you already use; it does not patch, proxy or reimplement them, so they keep working with your own plan and settings.
 - **Sessions survive quit.** A background service (`entermd`) owns the terminals. Close the window, update the app, the work goes on.
 - **A canvas, not a tab strip.** Every agent and terminal is a box you can tile, move, resize and group, in project tabs that each remember their own view.
-- **Your phone in the loop.** Pair an iPhone with end-to-end encryption and answer permission requests from the lock screen.
 - **Light by design.** Motion runs only when something happens and stops in low power mode or when the window is hidden. A feature you do not use costs nothing.
 
 ## Features
@@ -77,7 +75,7 @@ Give one task to several agents and keep the best result.
 4. The **results page** lists every entrant with its diff, runs the tests per entrant and shows pass or fail.
 5. **Pick Winner** commits what the winner left, merges its branch with `--no-ff`, closes the other boxes and removes every worktree and branch the race created. **Drop Race** removes everything without merging.
 
-You can follow a race and pick the winner from the phone, too. Details: [docs/race.md](docs/race.md).
+**Share Result** turns the outcome into a card you can paste into a post, or a page on the website with its own link; only the task, times, line counts and test results leave your Mac. Details: [docs/race.md](docs/race.md).
 
 <img src="docs/media/race-results.png" alt="Race results with tests and Pick Winner" width="800">
 
@@ -121,14 +119,6 @@ A local MCP bridge lets agents work the canvas themselves: read its state, open 
 
 Guardrails: tools that open boxes need the *Assigning Work to Other Agents* permission on the session's permission card; an agent may close only the boxes it opened; only you can move a card to *Done*; another agent's message never counts as your approval. Full reference: [docs/mcp.md](docs/mcp.md).
 
-### Phone
-
-The iPhone companion pairs with your Mac through a QR code. Both sides derive a shared secret with X25519 and you compare a six-digit number; the relay in between only ever sees encrypted bytes, and every connection uses a fresh key.
-
-From the phone you can follow sessions (Claude Code and Codex as a conversation), start a new session, **approve or deny from the lock screen** with Face ID, watch progress in a **Live Activity**, check usage, and follow and settle **races**. The app speaks English and Turkish. Details: [docs/phone.md](docs/phone.md).
-
-<!-- TODO: link the iPhone app (App Store or TestFlight) once it is public -->
-
 ### Built-in views
 
 Alongside terminals, the canvas holds a web browser, web pages, notes, a whiteboard, a file browser, video, and iOS Simulator and Android emulator boxes (tap, swipe and type on Android through `adb`). Agents can use an optional Safari window with per-site permission.
@@ -162,8 +152,6 @@ flowchart LR
         P1 & P2 & P3 -->|hooks, MCP| CLI["enterm CLI<br/>hooks + MCP bridge"]
         CLI -->|events| D
     end
-    D <-->|end-to-end encrypted| R(("Relay"))
-    R <--> Phone["iPhone app"]
 ```
 
 The app is only a view: closing it leaves `entermd` and every session running, and the next launch picks them up. The `enterm` command is what the agents call: their hooks report status and permission requests, and its MCP mode gives them the canvas tools. Read more in [docs/architecture.md](docs/architecture.md).
@@ -180,7 +168,6 @@ Enterm sits between a terminal and an IDE. A rough map of where it fits:
 | Sees which agent needs you, collects approvals | | ✓ | ✓ | ✓ |
 | Same task to several agents, compare and merge | | | some | ✓ |
 | Animated replay of what an agent did | | | | ✓ |
-| Approvals from your phone | | | some | ✓ |
 | Code stays on your Mac | ✓ | ✓ | | ✓ |
 
 ## Install
@@ -201,7 +188,7 @@ Then install the agents you want (for example Claude Code or Codex) the way thei
 
 - macOS 14 (Sonoma) or later on Apple silicon. Release builds are arm64 only.
 - At least one agent CLI, installed and signed in the way its vendor describes. A plain terminal works with nothing else.
-- Optional: an iPhone for the companion app; `git` for races and worktrees; Xcode for iOS Simulator boxes; `adb` for Android boxes.
+- `git` for races and worktrees; Xcode for iOS Simulator boxes; `adb` for Android boxes.
 
 ### Build from source
 
@@ -219,7 +206,7 @@ Tests:
 DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer swift test
 ```
 
-`DEVELOPER_DIR` points Swift at the full Xcode toolchain, which the build needs even when `xcode-select` points at the Command Line Tools. The iPhone app builds with `scripts/build-ios.sh <simulator id>`. Repository layout, the test driver and the release process are in [CONTRIBUTING.md](CONTRIBUTING.md) and [docs/MAINTAINERS.md](docs/MAINTAINERS.md).
+`DEVELOPER_DIR` points Swift at the full Xcode toolchain, which the build needs even when `xcode-select` points at the Command Line Tools. Repository layout, the test driver and the release process are in [CONTRIBUTING.md](CONTRIBUTING.md) and [docs/MAINTAINERS.md](docs/MAINTAINERS.md).
 
 ## Keyboard shortcuts
 
@@ -245,16 +232,15 @@ Every shortcut can be changed in **Settings → Shortcuts**, and every command i
 
 - **No config edits.** Enterm never writes to `~/.zshrc`, `~/.claude`, `~/.codex` or any other configuration of yours. Its hook and plugin files live in its own support folder.
 - **No tokens.** Your subscription tokens stay inside the official CLI and never reach Enterm. A second account lives in the CLI itself through `CLAUDE_CONFIG_DIR` or `CODEX_HOME`.
-- **No telemetry.** Enterm goes online only for things you can see: update checks, the dictation model or an agent's official installer when you ask, web pages you open, and, once you pair a phone, encrypted traffic through the relay. The agents talk to their own vendors exactly as in a plain terminal.
+- **No telemetry.** Enterm goes online only for things you can see: update checks, the dictation model or an agent's official installer when you ask, web pages you open and race results you choose to share. The agents talk to their own vendors exactly as in a plain terminal.
 - **Permissions you can see.** By default each CLI asks its own questions as it would in a plain terminal. Stricter templates (Read Only, Development, Admin, Server Maintenance) let Enterm's permission card decide, and every decision is logged.
-- **End-to-end encrypted phone.** X25519 pairing with a six-digit comparison; the relay carries ciphertext only; you can host your own relay.
 - **Signed updates.** Developer ID signature, Apple notarization, and Sparkle updates signed with an EdDSA key.
 
 Please report vulnerabilities privately: see [SECURITY.md](SECURITY.md).
 
 ## Languages
 
-The Mac app and the iPhone app are available in **English and Turkish**, following the system language or the choice in Settings.
+Enterm is available in **English and Turkish**, following the system language or the choice in Settings.
 
 The code is written in Turkish, and English is a table, [`Resources/en.json`](Resources/en.json), keyed by the Turkish source text; built text uses `%@` for its parts (`"Ekip %@"` → `"Team %@"`). `scripts/strings.py` lists every on-screen string without English, and CI runs the same check. Adding a third language means a new table and a small change to the bundle step, so please open an issue first. Details: [CONTRIBUTING.md](CONTRIBUTING.md#text-on-screen).
 
@@ -262,7 +248,6 @@ The code is written in Turkish, and English is a table, [`Resources/en.json`](Re
 
 Planned, in no fixed order. Ideas and votes are welcome in [Discussions](https://github.com/enmerasoftware/enterm/discussions).
 
-- The iPhone app on the App Store.
 - Race and timeline for more CLIs as their transcripts and launch options allow.
 - More languages, with help from contributors.
 - More preset skill packs.

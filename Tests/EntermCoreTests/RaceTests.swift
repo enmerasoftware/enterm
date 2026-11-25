@@ -48,4 +48,33 @@ final class RaceTests: XCTestCase {
         XCTAssertEqual(RaceRules.finishGrace(tool: .gemini, hooksReported: true), 0)
         XCTAssertEqual(RaceRules.finishGrace(tool: .gemini, hooksReported: false), 20)
     }
+
+    func testShareKeepsOnlyWhatTheCardShows() {
+        var race = Race(task: "  Add a dark mode  ", root: "/secret/repo", base: "abc", testCommand: "npm test")
+        var a = RaceEntrant(tool: "claude", title: "Claude Code", branch: "yaris/x-claude", folder: "/secret/repo.worktrees/a")
+        a.startedAt = Date(timeIntervalSince1970: 0)
+        a.finishedAt = Date(timeIntervalSince1970: 245)
+        a.stat = DiffStat(files: 3, insertions: 40, deletions: 2)
+        a.tests = .passed
+        var b = RaceEntrant(tool: "gemini", title: "Gemini", branch: "yaris/x-gemini", folder: "/secret/repo.worktrees/b")
+        b.startedAt = Date(timeIntervalSince1970: 0)
+        race.entrants = [b, a]
+        race.winner = a.branch
+        let share = RaceShare(race: race)
+        XCTAssertEqual(share.task, "Add a dark mode")
+        XCTAssertEqual(share.lanes.map(\.program), ["claude", "gemini"])
+        XCTAssertEqual(share.lanes[0].place, 1)
+        XCTAssertEqual(share.lanes[0].seconds, 245)
+        XCTAssertEqual(share.lanes[0].tests, "passed")
+        XCTAssertTrue(share.lanes[0].winner)
+        XCTAssertNil(share.lanes[1].place)
+        XCTAssertNil(share.lanes[1].seconds)
+        XCTAssertNil(share.problem)
+        let body = share.body(lang: "en", card: Data([1, 2]))
+        let text = String(decoding: try! JSONSerialization.data(withJSONObject: body), as: UTF8.self)
+        XCTAssertFalse(text.contains("secret"))
+        XCTAssertFalse(text.contains("yaris/"))
+        XCTAssertEqual(RaceShare.clock(245), "4:05")
+        XCTAssertEqual(RaceShare(race: race, task: "ab").problem, "Görevi yazın.")
+    }
 }

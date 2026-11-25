@@ -11,6 +11,8 @@ public enum EntermURL: Equatable {
     case settings(String)
     /// `enterm://board`, `enterm://commands`, `enterm://skills`
     case page(String)
+    /// `enterm://library/<item id>`: the Library on that item, as the website's "Open in Enterm" asks. Runs nothing.
+    case library(String?)
 
     public static func parse(_ url: URL) -> EntermURL? {
         guard url.scheme?.lowercased() == "enterm", let host = url.host?.lowercased() else { return nil }
@@ -29,6 +31,8 @@ public enum EntermURL: Equatable {
             return .settings(rest ?? "programs")
         case "board", "commands", "skills":
             return .page(host)
+        case "library":
+            return .library(rest.flatMap { $0.range(of: #"^[A-Za-z0-9._-]{1,80}$"#, options: .regularExpression) != nil ? $0 : nil })
         default:
             return nil
         }

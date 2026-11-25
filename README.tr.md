@@ -7,7 +7,7 @@
 **Yapay zekâ kodlama ajanları için terminal hissini koruyan, macOS'a özgü bir tuval.**
 
 Claude Code, Codex, Gemini ve diğer resmi programları geldikleri gibi, yan yana çalıştırın.
-Onları aynı görevde yarıştırın, yaptıklarını yeniden izleyin, işlerini iPhone'unuzdan onaylayın.
+Onları aynı görevde yarıştırın, yaptıklarını yeniden izleyin, kimin kazandığını paylaşın.
 
 [![Son sürüm](https://img.shields.io/github/v/release/enmerasoftware/enterm?label=release&color=d8ee4e&labelColor=14181a)](https://github.com/enmerasoftware/enterm/releases/latest)
 [![Testler](https://img.shields.io/github/actions/workflow/status/enmerasoftware/enterm/ci.yml?branch=main&label=tests&labelColor=14181a)](https://github.com/enmerasoftware/enterm/actions/workflows/ci.yml)
@@ -31,7 +31,7 @@ Onları aynı görevde yarıştırın, yaptıklarını yeniden izleyin, işlerin
 
 - [Bir bakışta](#bir-bakışta)
 - [Neden Enterm](#neden-enterm)
-- [Özellikler](#özellikler): [Yarış](#yarış) · [Zaman çizelgesi](#zaman-çizelgesi) · [Kütüphane](#kütüphane) · [Tasarım kontrolü](#tasarım-kontrolü) · [Tuval](#tuval-ve-projeler) · [MCP](#ajanlar-tuvali-yönetir-mcp) · [Telefon](#telefon) · [Yerleşik görünümler](#yerleşik-görünümler)
+- [Özellikler](#özellikler): [Yarış](#yarış) · [Zaman çizelgesi](#zaman-çizelgesi) · [Kütüphane](#kütüphane) · [Tasarım kontrolü](#tasarım-kontrolü) · [Tuval](#tuval-ve-projeler) · [MCP](#ajanlar-tuvali-yönetir-mcp) · [Yerleşik görünümler](#yerleşik-görünümler)
 - [Desteklenen ajanlar](#desteklenen-ajanlar)
 - [Nasıl çalışır](#nasıl-çalışır)
 - [Karşılaştırma](#karşılaştırma)
@@ -50,7 +50,6 @@ Onları aynı görevde yarıştırın, yaptıklarını yeniden izleyin, işlerin
 | **0.1.5'te yeni** | Birkaç ajanı tek görevde [yarıştırma](#yarış) · [Zaman çizelgesi](#zaman-çizelgesi) oynatımı · İngilizce arayüz |
 | **Kurulumunuz** | `~/.zshrc`, `~/.claude`, `~/.codex` dosyalarına asla dokunmaz; abonelik token'larınızı asla görmez |
 | **Oturumlar** | Arka plandaki bir serviste yaşar, uygulamayı kapattığınızda da çalışmaya devam eder |
-| **Telefon** | Uçtan uca şifreli iPhone uygulaması, kilit ekranından onay |
 | **Yük** | Yerel AppKit ve SwiftUI; boştayken hiçbir şey hareket etmez, hiçbir şey yoklama yapmaz |
 | **Fiyat** | Ücretsiz ve açık kaynak, MIT |
 
@@ -60,7 +59,6 @@ Onları aynı görevde yarıştırın, yaptıklarını yeniden izleyin, işlerin
 - **Resmi programlar, değiştirilmeden.** Enterm zaten kullandığınız programları başlatır; onları yamalamaz, araya girmez, yeniden yazmaz. Böylece kendi planınız ve ayarlarınızla çalışmaya devam ederler.
 - **Oturumlar kapanışı atlatır.** Terminallerin sahibi arka plandaki bir servistir (`entermd`). Pencereyi kapatın, uygulamayı güncelleyin, iş sürer.
 - **Sekme şeridi değil, tuval.** Her ajan ve terminal bir kutudur; döşeyin, taşıyın, boyutlandırın, gruplayın. Her proje sekmesi kendi görünümünü hatırlar.
-- **Telefonunuz da işin içinde.** iPhone'u uçtan uca şifreli eşleştirin, izin sorularını kilit ekranından yanıtlayın.
 - **Tasarımı gereği hafif.** Hareket yalnız bir şey olduğunda çalışır; düşük güç modunda ya da pencere gizliyken durur. Kullanmadığınız özellik yük bindirmez.
 
 ## Özellikler
@@ -77,7 +75,7 @@ Bir görevi birkaç ajana verin, en iyi sonucu alın.
 4. **Sonuçlar sayfası** her yarışanı farkıyla birlikte listeler, testleri her yarışan için ayrı çalıştırır ve geçip geçmediğini gösterir.
 5. **Kazanan Bu**, kazananın bıraktığı değişiklikleri commit'ler, dalını `--no-ff` ile birleştirir, diğer kutuları kapatır ve yarışın açtığı bütün worktree'leri ve dalları siler. **Yarışı Bırak** hiçbir şey birleştirmeden hepsini kaldırır.
 
-Bir yarışı telefondan da izleyebilir, kazananı oradan seçebilirsiniz. Ayrıntılar: [docs/race.md](docs/race.md).
+**Sonucu Paylaş**, sonucu bir gönderiye yapıştırabileceğiniz bir karta ya da sitede kendi bağlantısı olan bir sayfaya çevirir; Mac'inizden yalnız görev, süreler, satır sayıları ve test sonuçları çıkar. Ayrıntılar: [docs/race.md](docs/race.md).
 
 <img src="docs/media/race-results.png" alt="Testler ve Kazanan Bu ile yarış sonucu" width="800">
 
@@ -121,14 +119,6 @@ Yerel bir MCP köprüsü ajanların tuvali kendilerinin yönetmesini sağlar: tu
 
 Güvenlik sınırları: kutu açan araçlar oturumun yetki kartında *Başka Ajana İş Verme* iznini ister; bir ajan yalnız kendi açtığı kutuları kapatabilir; bir kartı *Bitti*'ye yalnız siz taşıyabilirsiniz; başka bir ajanın mesajı asla sizin onayınız yerine geçmez. Tam başvuru: [docs/mcp.md](docs/mcp.md).
 
-### Telefon
-
-iPhone uygulaması Mac'inizle bir QR koduyla eşleşir. İki taraf X25519 ile ortak bir sır üretir, siz de altı haneli bir sayıyı karşılaştırırsınız; aradaki aktarım servisi yalnız şifreli bayt görür ve her bağlantı yeni bir anahtar kullanır.
-
-Telefondan oturumları izleyebilir (Claude Code ve Codex'i konuşma olarak), yeni bir oturum başlatabilir, Face ID ile **kilit ekranından onaylayıp reddedebilir**, ilerlemeyi **Canlı Etkinlik**'te takip edebilir, kullanımı görebilir, **yarışları** izleyip sonuçlandırabilirsiniz. Uygulama İngilizce ve Türkçe konuşur. Ayrıntılar: [docs/phone.md](docs/phone.md).
-
-<!-- TODO: iPhone uygulaması herkese açılınca bağlantısını ekleyin (App Store ya da TestFlight) -->
-
 ### Yerleşik görünümler
 
 Terminallerin yanında tuvalde web tarayıcısı, web sayfaları, notlar, beyaz tahta, dosya gezgini, video ve iOS Simülatörü ile Android emülatörü kutuları bulunur (Android'de `adb` ile dokunma, kaydırma ve yazma). Ajanlar isterseniz site başına izinle bir Safari penceresi kullanabilir.
@@ -162,8 +152,6 @@ flowchart LR
         P1 & P2 & P3 -->|kancalar, MCP| CLI["enterm CLI<br/>kancalar + MCP köprüsü"]
         CLI -->|olaylar| D
     end
-    D <-->|uçtan uca şifreli| R(("Aktarım servisi"))
-    R <--> Phone["iPhone uygulaması"]
 ```
 
 Uygulama yalnızca bir görünümdür: kapatmak `entermd`'yi ve bütün oturumları çalışır halde bırakır, bir sonraki açılış onları kaldığı yerden alır. `enterm` komutu ajanların çağırdığı şeydir: kancaları durumu ve izin isteklerini bildirir, MCP kipi de onlara tuval araçlarını verir. Daha fazlası: [docs/architecture.md](docs/architecture.md).
@@ -180,7 +168,6 @@ Enterm bir terminal ile bir IDE arasında durur. Nereye oturduğunun kaba bir ha
 | Hangi ajanın sizi beklediğini görür, onayları toplar | | ✓ | ✓ | ✓ |
 | Aynı görevi birkaç ajana verip karşılaştırma ve birleştirme | | | bazıları | ✓ |
 | Bir ajanın yaptıklarının hareketli tekrarı | | | | ✓ |
-| Telefondan onay | | | bazıları | ✓ |
 | Kod Mac'inizde kalır | ✓ | ✓ | | ✓ |
 
 ## Kurulum
@@ -201,7 +188,7 @@ Ardından kullanmak istediğiniz ajanları (örneğin Claude Code ya da Codex) �
 
 - Apple silicon üzerinde macOS 14 (Sonoma) ya da üstü. Sürüm derlemeleri yalnız arm64'tür.
 - Üreticisinin anlattığı şekilde kurulmuş ve oturum açılmış en az bir ajan programı. Düz terminal başka hiçbir şey gerektirmez.
-- İsteğe bağlı: eşlik eden uygulama için bir iPhone; yarışlar ve worktree'ler için `git`; iOS Simülatörü kutuları için Xcode; Android kutuları için `adb`.
+- İsteğe bağlı: yarışlar ve worktree'ler için `git`; iOS Simülatörü kutuları için Xcode; Android kutuları için `adb`.
 
 ### Kaynaktan derleme
 
@@ -219,7 +206,7 @@ Testler:
 DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer swift test
 ```
 
-`DEVELOPER_DIR`, Swift'i derlemenin ihtiyaç duyduğu tam Xcode araç zincirine yönlendirir; `xcode-select` Komut Satırı Araçları'nı gösterse bile bu gereklidir. iPhone uygulaması `scripts/build-ios.sh <simulator id>` ile derlenir. Depo yapısı, test sürücüsü ve sürüm yayınlama süreci [CONTRIBUTING.md](CONTRIBUTING.md) ve [docs/MAINTAINERS.md](docs/MAINTAINERS.md) içinde.
+`DEVELOPER_DIR`, Swift'i derlemenin ihtiyaç duyduğu tam Xcode araç zincirine yönlendirir; `xcode-select` Komut Satırı Araçları'nı gösterse bile bu gereklidir. Depo yapısı, test sürücüsü ve sürüm yayınlama süreci [CONTRIBUTING.md](CONTRIBUTING.md) ve [docs/MAINTAINERS.md](docs/MAINTAINERS.md) içinde.
 
 ## Klavye kısayolları
 
@@ -245,16 +232,15 @@ Her kısayolu **Ayarlar → Kısayollar**'dan değiştirebilirsiniz; her komut p
 
 - **Ayar dosyası değişmez.** Enterm `~/.zshrc`, `~/.claude`, `~/.codex` ya da size ait başka bir ayar dosyasına asla yazmaz. Kanca ve eklenti dosyaları kendi destek klasöründe durur.
 - **Token yok.** Abonelik token'larınız resmi programın içinde kalır, Enterm'e hiç gelmez. İkinci bir hesap `CLAUDE_CONFIG_DIR` ya da `CODEX_HOME` ile programın kendisinde durur.
-- **Telemetri yok.** Enterm yalnız gördüğünüz işler için internete çıkar: güncelleme denetimi, istediğinizde dikte modeli ya da bir ajanın resmi kurulumu, açtığınız web sayfaları ve telefon eşleştirdiyseniz aktarım servisinden geçen şifreli trafik. Ajanlar kendi üreticileriyle düz terminalde olduğu gibi konuşur.
+- **Telemetri yok.** Enterm yalnız gördüğünüz işler için internete çıkar: güncelleme denetimi, istediğinizde dikte modeli ya da bir ajanın resmi kurulumu, açtığınız web sayfaları ve paylaşmayı seçtiğiniz yarış sonuçları. Ajanlar kendi üreticileriyle düz terminalde olduğu gibi konuşur.
 - **Görünen izinler.** Varsayılan olarak her program kendi sorularını düz terminaldeki gibi sorar. Daha sıkı şablonlarda (Salt Okuma, Geliştirme, Yönetici, Sunucu Bakımı) kararı Enterm'in yetki kartı verir ve her karar kayda geçer.
-- **Uçtan uca şifreli telefon.** Altı haneli karşılaştırmalı X25519 eşleşmesi; aktarım servisi yalnız şifreli metin taşır; kendi aktarım servisinizi barındırabilirsiniz.
 - **İmzalı güncellemeler.** Developer ID imzası, Apple onayı (notarization) ve EdDSA anahtarıyla imzalı Sparkle güncellemeleri.
 
 Güvenlik açıklarını lütfen gizli bildirin: bkz. [SECURITY.md](SECURITY.md).
 
 ## Diller
 
-Mac uygulaması ve iPhone uygulaması **İngilizce ve Türkçe** kullanılabilir; sistem dilini ya da Ayarlar'daki seçimi izler.
+Enterm **İngilizce ve Türkçe** kullanılabilir; sistem dilini ya da Ayarlar'daki seçimi izler.
 
 Kod Türkçe yazılır, İngilizce ise Türkçe kaynak metinle anahtarlanmış bir tablodur: [`Resources/en.json`](Resources/en.json). Kurulan metinde parçalar için `%@` kullanılır (`"Ekip %@"` → `"Team %@"`). `scripts/strings.py` İngilizcesi olmayan her ekran metnini listeler, CI da aynı denetimi yapar. Üçüncü bir dil eklemek yeni bir tablo ve paketleme adımında küçük bir değişiklik demektir; lütfen önce bir issue açın. Ayrıntılar: [CONTRIBUTING.md](CONTRIBUTING.md#text-on-screen).
 
@@ -262,7 +248,6 @@ Kod Türkçe yazılır, İngilizce ise Türkçe kaynak metinle anahtarlanmış b
 
 Planlananlar, belirli bir sırası olmadan. Fikirlerinizi ve oylarınızı [Tartışmalar](https://github.com/enmerasoftware/enterm/discussions)'da bekliyoruz.
 
-- iPhone uygulamasının App Store'a gelmesi.
 - Dökümleri ve başlatma seçenekleri izin verdikçe daha fazla program için yarış ve zaman çizelgesi.
 - Katkıda bulunanların yardımıyla daha fazla dil.
 - Daha fazla hazır beceri paketi.

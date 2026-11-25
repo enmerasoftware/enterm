@@ -48,6 +48,9 @@ public struct Race: Codable, Equatable, Identifiable {
     public var winner: String?
     /// Merged or dropped: the worktrees are gone and the race is history.
     public var closed = false
+    /// The page on the website, once the result was shared, and its id for taking it back.
+    public var shareURL: String?
+    public var shareID: String?
 
     public init(task: String, root: String, base: String, testCommand: String?) {
         self.task = task
