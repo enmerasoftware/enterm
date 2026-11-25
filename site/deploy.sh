@@ -12,7 +12,7 @@ ENV_FILE="${ENTERM_SITE_ENV:-$HOME/.config/enterm/site.env}"
 source "$ENV_FILE"
 : "${SITE_HOST:?SITE_HOST yok}" "${SITE_PORT:?SITE_PORT yok}"
 KEY="$HOME/.ssh/enmera_server"
-[[ -f public/index.html ]] || { echo "public/index.html yok." >&2; exit 1; }
+[[ -f pages/home.html && -f pages/layout.html ]] || { echo "pages/home.html yok." >&2; exit 1; }
 node --test server.test.mjs >/dev/null || { echo "Sunucu testleri geçmedi; yüklenmedi." >&2; exit 1; }
 # What the pages are made from: the reviewed Library index, the docs, the changelog and their dates from git.
 # phone.md and the maintainer notes are not published.
