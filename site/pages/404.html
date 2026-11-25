@@ -1,0 +1,22 @@
+<main id="main">
+<section class="page nf">
+  <div class="wrap">
+    <div class="nf-term" aria-hidden="true"><span class="p">$</span> cd <span id="nf-path">/this-page</span><br><span class="e">cd: no such file or directory</span><br><span class="p">$</span> <span class="cur"></span></div>
+    <h1 data-i18n="nf_h">This page is not here.</h1>
+    <p class="lead" data-i18n="nf_p">The link may be old, or the address has a typo.</p>
+    <div class="hero-cta" style="justify-content:flex-start">
+      <a class="btn btn-primary" href="/" data-i18n="nf_home">Go to the home page</a>
+      <a class="btn" href="/library" data-i18n="nav_library">Library</a>
+    </div>
+  </div>
+</section>
+<style>
+.nf-term { font: .95rem/1.8 var(--mono); background: #08090a; border: 1px solid var(--line-2); border-radius: 12px; padding: 16px 18px; margin-bottom: 32px; max-width: 560px; overflow-wrap: anywhere; }
+.nf-term .p { color: var(--lime); } .nf-term .e { color: var(--coral); }
+.nf-term .cur { display: inline-block; width: .6em; height: 1.1em; background: var(--lime); vertical-align: -3px; animation: nfb 1s steps(1) infinite; }
+@keyframes nfb { 50% { opacity: 0; } }
+</style>
+<script>
+(function(){var p=document.getElementById("nf-path");if(p)p.textContent=location.pathname.slice(0,80);})();
+</script>
+</main>

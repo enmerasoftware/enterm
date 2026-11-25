@@ -14,10 +14,20 @@ source "$ENV_FILE"
 KEY="$HOME/.ssh/enmera_server"
 [[ -f public/index.html ]] || { echo "public/index.html yok." >&2; exit 1; }
 node --test server.test.mjs >/dev/null || { echo "Sunucu testleri geçmedi; yüklenmedi." >&2; exit 1; }
+# What the pages are made from: the reviewed Library index, the docs, the changelog and their dates from git.
+# phone.md and the maintainer notes are not published.
+STAGE=$(mktemp -d)
+trap 'rm -rf "$STAGE"' EXIT
+mkdir -p "$STAGE/content/library" "$STAGE/content/docs"
+cp ../library/index.json "$STAGE/content/library/"
+for doc in README race timeline library design-check mcp faq troubleshooting architecture; do cp "../docs/$doc.md" "$STAGE/content/docs/"; done
+cp ../CHANGELOG.md "$STAGE/content/"
+node dates.mjs > "$STAGE/content/dates.json"
 SSH="ssh -i $KEY -p $SITE_PORT"
 $SSH "$SITE_HOST" 'mkdir -p ~/enterm-web-staging'
 # -L: rules.mjs and TAGS.md are links into library/ here; the server gets the files.
 rsync -rLptz --delete --exclude .DS_Store --exclude .data -e "$SSH" \
-  public server.mjs rules.mjs TAGS.md admin.html install.sh "$SITE_HOST:enterm-web-staging/"
+  public pages i18n server.mjs content.mjs render.mjs markdown.mjs rules.mjs TAGS.md admin.html install.sh "$STAGE/content" \
+  "$SITE_HOST:enterm-web-staging/"
 $SSH "$SITE_HOST" 'if [ "$(id -u)" = 0 ]; then bash ~/enterm-web-staging/install.sh; else sudo bash ~/enterm-web-staging/install.sh; fi'
 curl -fsS https://enterm.enmeraapps.com/health >/dev/null && echo "Yayında: https://enterm.enmeraapps.com"

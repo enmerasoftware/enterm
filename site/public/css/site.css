@@ -77,8 +77,9 @@ p { margin: 0 0 1em; }
 .nav a:hover, .nav a[aria-current="page"] { color: var(--text); background: rgba(255,255,255,.05); }
 .top-right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
 .lang { display: inline-flex; border: 1px solid var(--line-2); border-radius: 9px; padding: 2px; }
-.lang button { appearance: none; border: 0; background: transparent; color: var(--muted); font: 600 .78rem var(--mono); padding: 5px 8px; border-radius: 7px; cursor: pointer; min-width: 34px; min-height: 28px; }
-.lang button[aria-pressed="true"] { background: var(--lime); color: var(--lime-ink); }
+.lang a { display: inline-grid; place-items: center; color: var(--muted); font: 600 .78rem var(--mono); text-decoration: none; padding: 5px 8px; border-radius: 7px; min-width: 34px; min-height: 28px; }
+.lang a:hover { color: var(--text); }
+.lang a[aria-current="true"] { background: var(--lime); color: var(--lime-ink); }
 .menu-btn { display: none; appearance: none; background: transparent; border: 1px solid var(--line-2); color: var(--text); width: 40px; height: 36px; border-radius: 9px; cursor: pointer; }
 .menu-btn span, .menu-btn span::before, .menu-btn span::after { display: block; width: 16px; height: 1.5px; background: currentColor; margin: 0 auto; position: relative; transition: transform .25s; }
 .menu-btn span::before, .menu-btn span::after { content: ""; position: absolute; left: 0; }
@@ -172,7 +173,7 @@ section { position: relative; }
 /* footer */
 .foot { border-top: 1px solid var(--line); padding: 48px 0 40px; color: var(--muted); font-size: .9rem; }
 .foot-grid { display: grid; grid-template-columns: 1.4fr repeat(3, 1fr); gap: 28px; }
-.foot h4 { margin: 0 0 10px; color: var(--text); font-size: .85rem; font-weight: 600; }
+.foot .foot-h { margin: 0 0 10px; color: var(--text); font-size: .85rem; font-weight: 600; letter-spacing: 0; line-height: 1.4; }
 .foot ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 7px; }
 .foot a { color: var(--muted); text-decoration: none; }
 .foot a:hover { color: var(--text); text-decoration: underline; }
