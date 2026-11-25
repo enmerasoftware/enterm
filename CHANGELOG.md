@@ -18,6 +18,11 @@ Downloads and the signed update feed for every version are on the
 - **Design Check**: runs [ai-design-check](https://github.com/enmerasoftware/ai-design-check) on the focused project, lists findings by file and area, previews and applies mechanical fixes, scans the running page, fixes with an agent, or starts a design race with the checker as the test. See [docs/design-check.md](docs/design-check.md).
 - Skill packs added from the Library are given to new Claude Code sessions next to the shipped ones.
 
+### Fixed
+
+- A Codex racer whose hooks are not trusted finishes when its turn ends; before, it was never seen running and never finished.
+- A Gemini racer no longer finishes while it is silently thinking: once Gemini's hooks report, its screen is not used to guess its state, and a program read only from its screen must stay quiet 20 seconds before it counts as finished.
+
 ## [0.1.5] - 2026-11-23
 
 ### Added

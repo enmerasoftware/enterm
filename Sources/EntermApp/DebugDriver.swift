@@ -176,9 +176,10 @@ final class DebugDriver {
             case "team":
                 TeamBuilder.build(brief: "Test Ekibi", folder: rest, members: Team.template("software"))
             case "race":
-                // race <folder>|<task>|<test command>
+                // race <folder>|<task>|<test command>|<programs, comma separated>
                 let parts = rest.components(separatedBy: "|")
-                if let error = RaceCenter.shared.start(task: parts.count > 1 ? parts[1] : "Test", programs: [.claude, .codex], folder: parts[0], testCommand: parts.count > 2 ? parts[2] : "") {
+                let programs = parts.count > 3 ? parts[3].split(separator: ",").compactMap { ToolKind(rawValue: String($0)) } : [.claude, .codex]
+                if let error = RaceCenter.shared.start(task: parts.count > 1 ? parts[1] : "Test", programs: programs, folder: parts[0], testCommand: parts.count > 2 ? parts[2] : "") {
                     try? error.write(toFile: (ProcessInfo.processInfo.environment["ENTERM_DEBUG_DIR"] ?? "/tmp") + "/race-error", atomically: true, encoding: .utf8)
                 }
             case "size":

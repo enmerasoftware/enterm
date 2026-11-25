@@ -191,3 +191,12 @@ public struct RaceBook: Codable, Equatable {
         races.first { !$0.closed && $0.entrants.contains { $0.sessionID == sessionID } }
     }
 }
+
+/// When a quiet racer counts as done.
+public enum RaceRules {
+    /// Seconds a racer must stay idle before its finish is confirmed. Programs whose own hooks say a turn ended
+    /// finish at once; one read only from its screen goes idle after a few silent seconds, which can be thinking.
+    public static func finishGrace(tool: ToolKind, hooksReported: Bool) -> TimeInterval {
+        tool.reportsStatus || hooksReported ? 0 : 20
+    }
+}

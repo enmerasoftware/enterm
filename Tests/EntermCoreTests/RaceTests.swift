@@ -41,4 +41,11 @@ final class RaceTests: XCTestCase {
         XCTAssertEqual(race.progress(of: "a"), 0.9, accuracy: 0.001)
         XCTAssertFalse(race.isFinished)
     }
+
+    func testFinishGraceWaitsOnlyForProgramsReadFromTheScreen() {
+        XCTAssertEqual(RaceRules.finishGrace(tool: .claude, hooksReported: false), 0)
+        XCTAssertEqual(RaceRules.finishGrace(tool: .codex, hooksReported: false), 0)
+        XCTAssertEqual(RaceRules.finishGrace(tool: .gemini, hooksReported: true), 0)
+        XCTAssertEqual(RaceRules.finishGrace(tool: .gemini, hooksReported: false), 20)
+    }
 }
