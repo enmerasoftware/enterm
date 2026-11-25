@@ -6,7 +6,6 @@ Technical documentation for Enterm, the native macOS canvas for AI coding agents
 | --- | --- |
 | [Architecture](architecture.md) | The processes (`EntermApp`, `entermd`, `enterm`), the Unix socket and Wire protocol, how each agent CLI is integrated without touching your config, approvals, environment variables, state files, the motion rule and localization. |
 | [MCP bridge reference](mcp.md) | Every tool of the local MCP server agents use to work the canvas: parameters, accepted values, link and permission gating, limits and example calls. |
-| [iPhone companion](phone.md) | Pairing (QR, X25519, six-digit check), per-connection encryption, what the relay can and cannot see, sealed notifications, Face ID approvals, app lock, Live Activity and self-hosting the relay. |
 | [Race](race.md) | One task for several agents in separate worktrees: branch naming, the prompt, finish detection, stats, tests, merging the winner, dropping, phone control and limitations. |
 | [Timeline](timeline.md) | The replay of what an agent did: transcript parsing, event kinds, gap compression, playback and what the HTML export contains. |
 | [Library](library.md) | Shared prompts, race tasks and skill packs: browsing, running, racing, reviewing and adding packs, sharing, safety and files. |

@@ -43,6 +43,14 @@ final class RaceCenter: ObservableObject {
         return (race, entrant)
     }
 
+    /// The shared page's address, or none once it was taken down.
+    func remember(_ id: String, url: String?, shareID: String?) {
+        change(id) { race in
+            race.shareURL = url
+            race.shareID = shareID
+        }
+    }
+
     private func change(_ id: String, _ edit: (inout Race) -> Void) {
         guard let index = book.races.firstIndex(where: { $0.id == id }) else { return }
         edit(&book.races[index])
@@ -405,6 +413,7 @@ struct RaceResultPage: View {
     let id: String
     @State private var error = ""
     @State private var appeared = false
+    @State private var sharing = false
 
     var body: some View {
         PageFrame(title: "Yarış Sonucu", wide: true) {
@@ -422,6 +431,9 @@ struct RaceResultPage: View {
                     if !error.isEmpty { T(error, color: Theme.palette.err) }
                     HStack(spacing: 8) {
                         Btn("Yarışı Tekrar İzle", kind: .outline, icon: "play.fill") { model.page = .timeline("race:\(id)") }
+                        if race.entrants.contains(where: { $0.finishedAt != nil }) {
+                            Btn("Sonucu Paylaş", kind: .outline, icon: "square.and.arrow.up") { sharing = true }
+                        }
                         if race.testCommand != nil, !race.closed {
                             Btn("Hepsini Test Et", kind: .outline) { center.test(id) }
                         }
@@ -439,6 +451,7 @@ struct RaceResultPage: View {
                 .onAppear {
                     if Motion.allowed { withAnimation(.spring(response: 0.5, dampingFraction: 0.7).delay(0.1)) { appeared = true } } else { appeared = true }
                 }
+                .sheet(isPresented: $sharing) { RaceShareSheet(id: id) { sharing = false } }
             } else {
                 Dim("Bu yarış artık yok.")
             }

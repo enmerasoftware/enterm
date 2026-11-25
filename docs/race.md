@@ -15,7 +15,7 @@ The record and the rules live in `Sources/EntermCore/Race.swift` (no git, no UI,
 - [Results and tests](#results-and-tests)
 - [Picking a winner (merge)](#picking-a-winner-merge)
 - [Dropping a race](#dropping-a-race)
-- [From the phone](#from-the-phone)
+- [Sharing the result](#sharing-the-result)
 - [Files written](#files-written)
 - [Limitations](#limitations)
 
@@ -183,15 +183,20 @@ Only the top level of the folder is looked at.
 
 **Drop Race** asks for confirmation, then closes every racer's box, removes every worktree with `--force`, deletes every race branch with `-D`, prunes worktrees, and marks the race closed without a winner. Your main folder is not changed.
 
-## From the phone
+## Sharing the result
 
-The iPhone app's **Races** screen (`enterm-ios/Enterm/RaceScreen.swift`) lists open races first, then recently finished ones, up to eight in total, with standings, times and line counts. From there you can **Test All**, pick a winner (with a confirmation) and drop a race. These go through the window's `raceTest`, `raceMerge` and `raceDrop` calls (`PhoneBridge.swift`), so the rules above, including the dirty-main-folder check, apply unchanged; a refused merge shows the same message on the phone. See [phone.md](phone.md).
+Once at least one racer has finished, the results page shows **Share Result**. It opens a preview of a 1200×630 card (`RaceCard` in `Sources/EntermApp/RaceShare.swift`): the task, and per racer its place, name, time, files and lines changed, test result and a winner mark. You can reword the task before anything leaves the Mac.
+
+- **Copy Image** puts the card on the clipboard as PNG, to paste into a post. Nothing is sent.
+- **Share as Page** sends the card and the numbers to `POST /api/race/share` on enterm.enmeraapps.com, which answers with a page address (`/race/<id>`) that has the card as its link preview. The address is copied and kept on the race; **Take Page Down** deletes the page again (only the Mac that shared it can).
+
+What is sent is exactly what the card shows (`RaceShare` in `Sources/EntermCore/RaceShare.swift`): the task as you left it, the test command, and per racer the program, place, seconds, files, lines added and removed, test result and winner flag, plus the card image and the random id of this Mac that the Library also uses. Folder names, branches, diffs and transcripts are never sent. Share pages are not indexed by search engines.
 
 ## Files written
 
 | Location | What |
 | --- | --- |
-| `~/Library/Application Support/Enterm/races.json` | Every race, open and closed: task, repository root, base commit, test command, and per racer the program, branch, folder, session ID, start and finish times, diff stats, test result and transcript path; plus the winner and whether it is closed. Closed races stay as history (they feed the replay and the phone's list). |
+| `~/Library/Application Support/Enterm/races.json` | Every race, open and closed: task, repository root, base commit, test command, and per racer the program, branch, folder, session ID, start and finish times, diff stats, test result and transcript path; plus the winner and whether it is closed. Closed races stay as history (they feed the replay), with the shared page's address if there is one. |
 | `<repo>.worktrees/<branch>/` | One worktree per racer, removed when the race ends |
 | `yaris/<slug>-<program>` branches | One per racer, deleted when the race ends (the winner's after it is merged) |
 | Commits | Leftover commit in the winner's branch, and the `--no-ff` merge commit in the main folder's current branch |

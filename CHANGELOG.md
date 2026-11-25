@@ -17,6 +17,8 @@ Downloads and the signed update feed for every version are on the
 - **Website** at [enterm.enmeraapps.com](https://enterm.enmeraapps.com), with the Library on the web; one small Node server (`site/`) serves it and the community shelf next to the phone relay.
 - **Design Check**: runs [ai-design-check](https://github.com/enmerasoftware/ai-design-check) on the focused project, lists findings by file and area, previews and applies mechanical fixes, scans the running page, fixes with an agent, or starts a design race with the checker as the test. See [docs/design-check.md](docs/design-check.md).
 - Skill packs added from the Library are given to new Claude Code sessions next to the shipped ones.
+- **Share Result** on a race's results page: copy a card of the outcome to paste into a post, or publish it as a page on the website with its own link preview; only the task, times, line counts and test results are sent.
+- `enterm://library/<id>` opens the Library on an item; the website's "Open in Enterm" uses it.
 
 ### Fixed
 

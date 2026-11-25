@@ -212,6 +212,15 @@ final class DebugDriver {
                 if let race = RaceCenter.shared.open.first { RaceCenter.shared.drop(race.id) }
             case "raceresult":
                 if let race = RaceCenter.shared.open.first { AppModel.shared.page = .race(race.id) }
+            case "racecard":
+                // racecard <png path>: the share card of the latest race, as the share sheet makes it.
+                if let race = RaceCenter.shared.book.races.last {
+                    MainActor.assumeIsolated {
+                        if let data = RaceCard.png(RaceShare(race: race)) { try? data.write(to: URL(fileURLWithPath: rest)) }
+                    }
+                }
+            case "raceshare":
+                if let race = RaceCenter.shared.book.races.last { AppModel.shared.page = .race(race.id) }
             case "racemerge":
                 if let race = RaceCenter.shared.open.first, let first = race.standings.first {
                     let error = RaceCenter.shared.merge(race.id, winner: first.branch) ?? "ok"
