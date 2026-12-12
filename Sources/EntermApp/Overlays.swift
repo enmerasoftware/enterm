@@ -285,6 +285,8 @@ struct NewSessionMenu: View {
             }
             MenuDivider()
             MenuRow(title: "Seçeneklerle Aç", note: "Klasör, Hesap, Yetki, Model") { run { Commands.perform("newSessionOptions") } }
+            // The plus beside the tabs is not on screen while a lone session has no tabs, so the way to a new area is here too.
+            MenuRow(title: "Yeni Proje", note: "Ayrı Bir Alanda Açılır", key: "⌘⇧N") { run { Commands.perform("newProject") } }
         }
     }
 

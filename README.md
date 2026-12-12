@@ -47,7 +47,7 @@ Race them on the same task, replay what they did, and share who won.
 |---|---|
 | **What** | A canvas of terminal boxes, grouped in project tabs, that runs the official agent CLIs unmodified |
 | **Agents** | Claude Code, Codex, Gemini, Antigravity, opencode, GitHub Copilot, Cursor, Grok, or a program you add |
-| **New in 0.1.5** | [Race](#race) several agents on one task · [Timeline](#timeline) replay · English interface |
+| **New in 0.1.6** | [Library](#library) of prompts, race tasks and skill packs · [Design check](#design-check) · share a [race](#race) result |
 | **Your setup** | Never edits `~/.zshrc`, `~/.claude`, `~/.codex`; never sees your subscription tokens |
 | **Sessions** | Live in a background service and keep running when you quit the app |
 | **Footprint** | Native AppKit and SwiftUI; nothing animates or polls while idle |
