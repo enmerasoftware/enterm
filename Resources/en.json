@@ -212,6 +212,7 @@
  "Aynı görev, ayrı worktree'ler, aynı başlangıç.": "Same task, separate worktrees, same starting commit.",
  "Aynı görev, birkaç ajan, her biri kendi worktree'sinde. Bitince yan yana karşılaştırır, kazananı birleştirirsiniz.": "One task, several agents, each in its own worktree. When they're done you compare them side by side and merge the winner.",
  "Aynısından Aç": "Duplicate",
+ "Ayrı Bir Alanda Açılır": "Opens in Its Own Area",
  "Ayrı Kopya: Worktree": "Separate Copy: Worktree",
  "Ayrı Sayım Yok": "Not Counted Separately",
  "Ayrıntı": "Detail",

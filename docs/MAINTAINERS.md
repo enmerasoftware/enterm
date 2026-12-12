@@ -54,9 +54,12 @@ Kurallar: `.zshrc`, `~/.claude`, `~/.codex` değişmez. Entegrasyon başlatma ar
 
 ## Sürüm Yayınlama
 
-1. `Resources/Info.plist` içinde `CFBundleShortVersionString` artırılır ve commit edilir.
-2. `scripts/distribute.sh`: Developer ID ile imzalar, Apple'a onaylatır, `build/dist-<commit>/Enterm-<sürüm>.dmg` çıkar. Onay bilgisi `enterm` adlı notarytool profilinden okunur (`ENTERM_NOTARY_PROFILE` ile değişir).
-3. `scripts/publish.sh <dmg> "sürüm notu"`: GitHub'da sürümü açar, DMG ile imzalı `appcast.xml` dosyasını yükler. Uygulamalar güncellemeyi `releases/latest/download/appcast.xml` üzerinden bulur.
+Her değişiklik bir sürümle çıkar; `build/` altında elden ele kopya birikmez. Bu Mac'te çalışan kopya `/Applications/Enterm.app` olur ve kendini günceller.
+
+1. `Resources/Info.plist` içinde `CFBundleShortVersionString` ve `Sources/EntermCore/Version.swift` artırılır, `CHANGELOG.md` içinde Unreleased altındakiler `## [sürüm] - tarih` başlığına taşınır, commit edilir.
+2. `scripts/release.sh` gerisini sırayla yapar: testler, `git push`, `scripts/distribute.sh` (Developer ID imzası, Apple onayı, `build/dist-<commit>/Enterm-<sürüm>.dmg`), `scripts/publish.sh` (GitHub sürümü, DMG ve imzalı `appcast.xml`; sürüm notu değişiklik günlüğünün o bölümüdür), Homebrew tarifi, `/Applications/Enterm.app`, `site/deploy.sh` ve eski `build/dist-*`, `build/release-*` klasörlerinin silinmesi. Açık bir kopyanın başlatıldığı klasör silinmez; Enterm açıksa güncellemeyi üst çubuktaki düğme kurar.
+
+Onay bilgisi `enterm` adlı notarytool profilinden okunur (`ENTERM_NOTARY_PROFILE` ile değişir). Uygulamalar güncellemeyi `releases/latest/download/appcast.xml` üzerinden bulur. Adımlar tek tek de çalışır: `scripts/distribute.sh`, `scripts/publish.sh <dmg> "sürüm notu"`, `scripts/cask.sh <dmg>`.
 
 Sparkle'ın gizli imza anahtarı yalnız yayın yapan Mac'in Anahtar Zinciri'nde durur (hesap adı `enterm`). Kaybolursa eski sürümler yeni güncellemeyi kabul etmez; yedeği `generate_keys --account enterm -x <dosya>` ile alınır ve parola yöneticisinde saklanır.
 

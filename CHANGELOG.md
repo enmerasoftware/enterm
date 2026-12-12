@@ -11,6 +11,8 @@ Downloads and the signed update feed for every version are on the
 
 ## [Unreleased]
 
+## [0.1.6] - 2026-12-12
+
 ### Added
 
 - **Library**: prompts, race tasks and skill packs shared in [`library/`](library). Browse, search, save, run a prompt in a new session with one click, race a task, review a skill pack's files and add it, share your own prompt from the app: it appears at once on the community shelf, for everyone and on the website, marked unreviewed until a maintainer reviews it. Like and report community items; fill in `${blanks}` before a prompt runs. See [docs/library.md](docs/library.md).
@@ -22,6 +24,7 @@ Downloads and the signed update feed for every version are on the
 
 ### Fixed
 
+- The New Session menu also offers New Project. With a single session open there are no project tabs and no plus beside them, so the only button in sight added the session to the project already open.
 - A Codex racer whose hooks are not trusted finishes when its turn ends; before, it was never seen running and never finished.
 - A Gemini racer no longer finishes while it is silently thinking: once Gemini's hooks report, its screen is not used to guess its state, and a program read only from its screen must stay quiet 20 seconds before it counts as finished.
 
@@ -108,7 +111,8 @@ Downloads and the signed update feed for every version are on the
 - First public release of Enterm: terminals, agents and notes on one canvas. Shipped as a DMG notarized by
   Apple; later versions update from inside the app.
 
-[Unreleased]: https://github.com/enmerasoftware/enterm/compare/v0.1.5...HEAD
+[Unreleased]: https://github.com/enmerasoftware/enterm/compare/v0.1.6...HEAD
+[0.1.6]: https://github.com/enmerasoftware/enterm/compare/v0.1.5...v0.1.6
 [0.1.5]: https://github.com/enmerasoftware/enterm/compare/v0.1.4...v0.1.5
 [0.1.4]: https://github.com/enmerasoftware/enterm/compare/v0.1.3...v0.1.4
 [0.1.3]: https://github.com/enmerasoftware/enterm/compare/v0.1.2...v0.1.3
