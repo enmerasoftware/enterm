@@ -11,9 +11,15 @@ Downloads and the signed update feed for every version are on the
 
 ## [Unreleased]
 
+## [0.1.7] - 2026-12-20
+
 ### Added
 
 - **Content** skill pack: blog posts, social posts with each platform's limits, App Store and Google Play listing text, release announcements and proofreading in English or Turkish. Switch it on under Settings → Skill Packs, or add it from the Library.
+
+### Fixed
+
+- A prompt given to Claude Code (Run from the Library, a race, a task from the command bar) starts the session on a fresh install. With no skill pack switched on and no model chosen, the prompt came right after `--mcp-config`, Claude Code read it as a second configuration file and stopped with "Invalid MCP configuration".
 
 ## [0.1.6] - 2026-12-12
 
@@ -115,7 +121,8 @@ Downloads and the signed update feed for every version are on the
 - First public release of Enterm: terminals, agents and notes on one canvas. Shipped as a DMG notarized by
   Apple; later versions update from inside the app.
 
-[Unreleased]: https://github.com/enmerasoftware/enterm/compare/v0.1.6...HEAD
+[Unreleased]: https://github.com/enmerasoftware/enterm/compare/v0.1.7...HEAD
+[0.1.7]: https://github.com/enmerasoftware/enterm/compare/v0.1.6...v0.1.7
 [0.1.6]: https://github.com/enmerasoftware/enterm/compare/v0.1.5...v0.1.6
 [0.1.5]: https://github.com/enmerasoftware/enterm/compare/v0.1.4...v0.1.5
 [0.1.4]: https://github.com/enmerasoftware/enterm/compare/v0.1.3...v0.1.4

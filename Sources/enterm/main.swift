@@ -187,14 +187,20 @@ func wrap(_ tool: String, _ rest: [String]) -> Never {
     }
     var argv = [tool]
     var extra: [String: String] = [:]
+    var tail: [String] = []
     let removed = ["ENTERM_MODEL", "ENTERM_EFFORT", "ENTERM_ADVISOR", "ENTERM_STARTUP"]
     let wantsHelp = rest.contains { ["--help", "-h", "--version", "-v", "update", "install", "doctor", "mcp", "auth", "login", "logout"].contains($0) }
     if !wantsHelp {
         switch tool {
         case "claude":
             let files = writeClaudeFiles()
+            // --mcp-config takes every word after it up to the next option, so a prompt right behind it is read as
+            // a second file and the program stops. It goes first, with an option of Enterm's own behind it; when
+            // the person gave their own --settings and nothing else follows, it goes to the very end instead.
+            if !rest.contains("--mcp-config") {
+                if rest.contains("--settings"), !rest.contains("--") { tail = ["--mcp-config", files.mcp] } else { argv += ["--mcp-config", files.mcp] }
+            }
             if !rest.contains("--settings") { argv += ["--settings", files.settings] }
-            if !rest.contains("--mcp-config") { argv += ["--mcp-config", files.mcp] }
             // The preset skills that are on, from inside Enterm, for this session only.
             let packs = JSONStore.load(AppSettings.self, from: EntermPaths.settingsFile)?.skillPacks ?? []
             argv += SkillPack.pluginArguments(enabled: packs, root: SkillPack.root(executable: selfPath, environment: environment))
@@ -236,7 +242,7 @@ func wrap(_ tool: String, _ rest: [String]) -> Never {
             break
         }
     }
-    argv += rest
+    argv += rest + tail
     execute(path, argv, extraEnv: extra, removeEnv: removed)
 }
 

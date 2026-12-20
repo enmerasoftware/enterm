@@ -47,7 +47,7 @@ Race them on the same task, see whose work passes your tests, replay what they d
 |---|---|
 | **What** | A canvas of terminal boxes, grouped in project tabs, that runs the official agent CLIs unmodified |
 | **Agents** | Claude Code, Codex, Gemini, Antigravity, opencode, GitHub Copilot, Cursor, Grok, or a program you add |
-| **New in 0.1.6** | [Library](#library) of prompts, race tasks and skill packs · [Design check](#design-check) · share a [race](#race) result |
+| **New in 0.1.7** | Content skill pack · a prompt given to Claude Code starts on a fresh install · [Library](#library) · [Design check](#design-check) |
 | **Your setup** | Never edits `~/.zshrc`, `~/.claude`, `~/.codex`; never sees your subscription tokens |
 | **Sessions** | Live in a background service and keep running when you quit the app |
 | **Footprint** | Native AppKit and SwiftUI; nothing animates or polls while idle |
