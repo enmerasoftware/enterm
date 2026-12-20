@@ -670,4 +670,47 @@
       c.style.setProperty("--my", (e.clientY - r.top) + "px");
     });
   });
+
+  /* =================== SCREENSHOTS: open large on the page =================== */
+  (function shots() {
+    var links = Array.prototype.slice.call(document.querySelectorAll(".shot-grid a"));
+    if (!links.length || !window.HTMLDialogElement) return;
+    var dlg = el("dialog", "lightbox");
+    var img = el("img");
+    var cap = el("p", "lightbox-cap");
+    var close = el("button", "lightbox-x", "×");
+    var prev = el("button", "lightbox-nav prev", "‹");
+    var next = el("button", "lightbox-nav next", "›");
+    [close, prev, next].forEach(function (b) { b.type = "button"; });
+    dlg.append(close, prev, img, next, cap);
+    document.body.appendChild(dlg);
+    var at = 0;
+    function show(i) {
+      at = (i + links.length) % links.length;
+      var a = links[at], thumb = a.querySelector("img");
+      img.src = a.getAttribute("href");
+      img.alt = thumb.alt;
+      cap.textContent = a.parentNode.querySelector("figcaption").textContent;
+      close.setAttribute("aria-label", t("lb_close", "Close"));
+      prev.setAttribute("aria-label", t("lb_prev", "Previous screenshot"));
+      next.setAttribute("aria-label", t("lb_next", "Next screenshot"));
+    }
+    links.forEach(function (a, i) {
+      a.addEventListener("click", function (e) {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+        e.preventDefault();
+        show(i);
+        dlg.showModal();
+      });
+    });
+    close.addEventListener("click", function () { dlg.close(); });
+    prev.addEventListener("click", function () { show(at - 1); });
+    next.addEventListener("click", function () { show(at + 1); });
+    dlg.addEventListener("click", function (e) { if (e.target === dlg) dlg.close(); });
+    dlg.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowLeft") show(at - 1);
+      else if (e.key === "ArrowRight") show(at + 1);
+    });
+    dlg.addEventListener("close", function () { links[at].focus(); });
+  })();
 })();

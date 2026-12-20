@@ -350,8 +350,11 @@
 
 <!-- ============ FAQ ============ -->
 <section class="section faq" id="faq" aria-labelledby="faq-h">
-  <div class="wrap">
-    <h2 id="faq-h" class="reveal" data-i18n="faq_h">Questions</h2>
+  <div class="wrap faq-grid">
+    <div class="faq-side">
+      <h2 id="faq-h" class="reveal" data-i18n="faq_h">Questions</h2>
+      <p class="small muted reveal faq-more"><a href="/docs/faq" data-i18n="faq_more">More answers in the FAQ</a></p>
+    </div>
     <div class="faq-list">
       <details class="reveal"><summary data-i18n="fq1">Does it cost anything?</summary><p data-i18n="fa1">No. Enterm is free and open source under the MIT licence. There is no account and no subscription. You use the agents with your own plans.</p></details>
       <details class="reveal"><summary data-i18n="fq2">Will it change my Claude Code or Codex setup?</summary><p data-i18n="fa2">No. Enterm never writes to <code>~/.zshrc</code>, <code>~/.claude</code>, <code>~/.codex</code> or any other configuration of yours. Integration arrives through launch arguments and environment variables, and your subscription tokens stay inside the official CLI.</p></details>
@@ -360,7 +363,6 @@
       <details class="reveal"><summary data-i18n="fq5">Does Enterm collect data?</summary><p data-i18n="fa5">No telemetry. It goes online only for things you can see: update checks, the dictation model or an agent's installer when you ask, web pages you open, the Library, and an end-to-end encrypted relay, only if you set one up.</p></details>
       <details class="reveal"><summary data-i18n="fq6">Is Enterm made by Anthropic, OpenAI or Google?</summary><p data-i18n="fa6">No. Claude Code, Codex, Gemini and the other CLIs belong to their vendors; Enterm is not affiliated with them. It is made by Enmera.</p></details>
     </div>
-    <p class="small muted reveal faq-more"><a href="/docs/faq" data-i18n="faq_more">More answers in the FAQ</a></p>
   </div>
 </section>
 
