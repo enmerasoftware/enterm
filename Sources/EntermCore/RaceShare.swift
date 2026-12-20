@@ -27,7 +27,7 @@ public struct RaceShare: Equatable {
         lanes = race.standings.map { entrant in
             let place = race.place(of: entrant.branch)
             return Lane(program: entrant.tool, title: entrant.title, place: place,
-                        seconds: place == nil ? nil : entrant.duration.map { Int($0.rounded()) },
+                        seconds: place == nil ? nil : entrant.duration.map { Int($0) },
                         files: entrant.stat.files, insertions: entrant.stat.insertions, deletions: entrant.stat.deletions,
                         tests: entrant.tests.flatMap { $0 == .passed ? "passed" : $0 == .failed ? "failed" : nil },
                         winner: race.winner == entrant.branch)

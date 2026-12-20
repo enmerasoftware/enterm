@@ -20,6 +20,8 @@ Downloads and the signed update feed for every version are on the
 ### Fixed
 
 - A prompt given to Claude Code (Run from the Library, a race, a task from the command bar) starts the session on a fresh install. With no skill pack switched on and no model chosen, the prompt came right after `--mcp-config`, Claude Code read it as a second configuration file and stopped with "Invalid MCP configuration".
+- A Codex session that stops to ask on its own screen (trusting a folder, reviewing hooks, running a command outside its sandbox) shows Needs Approval and counts in Approvals; before, it stayed Running while it waited for you.
+- The share card and the shared page show the same time as the results page; they rounded to the nearest second while the page rounded down, so the two could differ by one.
 
 ## [0.1.6] - 2026-12-12
 

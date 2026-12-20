@@ -38,6 +38,8 @@ final class Session {
     var quietCheck = false
     /// The program's first screen asked whether to trust the folder.
     var trustScreen = false
+    /// The end of the last output, so a question split across two reads is still seen.
+    var questionCarry = ""
     init(info: SessionInfo, master: Int32) {
         self.info = info
         self.master = master
@@ -234,7 +236,8 @@ final class Service {
             bytes.withUnsafeBytes { _ = write(session.master, $0.baseAddress, $0.count) }
             // The person answered the program's own question in the terminal.
             if session.info.status == .needsApproval, session.info.pendingApproval == nil, !session.trustScreen,
-               bytes.contains(13) || bytes == Data([27]) || (bytes.count == 1 && (0x31...0x39).contains(bytes[bytes.startIndex])) {
+               bytes.contains(13) || bytes == Data([27]) || (bytes.count == 1 && (0x31...0x39).contains(bytes[bytes.startIndex]))
+                || (session.info.tool == .codex && bytes.count == 1 && Data("ypnYPN".utf8).contains(bytes[bytes.startIndex])) {
                 session.info.status = .running
                 publish(session)
             }
@@ -611,6 +614,18 @@ final class Service {
             session.info.status = .needsApproval
             publish(session)
         }
+        // Codex asks about a folder, its hooks and a command outside its sandbox on its own screen, and no hook
+        // reports those questions, so they are read from what it prints.
+        if session.info.tool == .codex, session.info.status != .needsApproval, session.info.status != .exited {
+            let text = session.questionCarry + String(decoding: bytes, as: UTF8.self)
+            if Service.codexQuestions.contains(where: { text.contains($0) }) {
+                session.questionCarry = ""
+                session.info.status = .needsApproval
+                publish(session)
+            } else {
+                session.questionCarry = String(text.suffix(64))
+            }
+        }
         persistSoon()
         let frame = WireFrame.session(.output, number: session.info.number, bytes: bytes)
         for client in clients.values where client.attached.contains(session.info.number) {
@@ -878,6 +893,9 @@ final class Service {
     }
 
     /// Output as plain text: escape sequences removed, last lines only.
+    /// What Codex prints when it stops to ask the person something on its own screen.
+    static let codexQuestions = ["Would you like to run the following command", "Trust this folder?", "Hooks need review"]
+
     static func plainText(_ data: Data, lines: Int) -> String {
         let text = String(decoding: data, as: UTF8.self)
         let cleaned = text.replacingOccurrences(of: "\u{1B}\\[[0-9;?]*[ -/]*[@-~]|\u{1B}\\][^\u{07}\u{1B}]*(\u{07}|\u{1B}\\\\)|\u{1B}[@-Z\\\\-_]", with: "", options: .regularExpression)
