@@ -36,32 +36,53 @@
           <span class="tab on">web-app</span>
           <span class="tab">api</span>
           <span class="tab tab-plus" aria-hidden="true">+</span>
-          <span class="bar-right"><span class="usage"><span data-i18n="stage_usage">5h limit</span> <b><i style="width:38%"></i></b></span></span>
+          <span class="bar-right" aria-hidden="true">
+            <span class="bar-btn"><span data-i18n="stage_details">Details</span><kbd>⌘I</kbd></span>
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M18.4 5.6l-1.8 1.8M7.4 16.6l-1.8 1.8"/></svg>
+            <svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="19" cy="12" r="1.6" fill="currentColor"/></svg>
+          </span>
         </div>
-        <div class="canvas" id="canvas">
-          <svg class="link" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path id="link-path" d="M47 24 C 49 24, 49 24, 51 24" /></svg>
-          <div class="box" data-box="claude" style="--x:2.5%;--y:5%;--w:46%;--h:55%">
-            <div class="box-head"><span class="spark" style="--c:var(--lime)"></span><b>Claude Code</b><span class="path">web-app</span><span class="status s-run"><i></i><em data-i18n="st_running">Running</em></span></div>
-            <div class="box-body"><div class="ln"><span class="pr">❯</span> Add a password reset page</div></div>
+        <div class="stage-body">
+          <div class="side" aria-hidden="true">
+            <div class="side-item on s-run" data-side="claude"><span class="ring"></span><span><b>Claude Code</b><em data-i18n="st_running">Running</em></span></div>
+            <div class="side-item s-run" data-side="codex"><span class="ring"></span><span><b>Codex</b><em data-i18n="st_running">Running</em></span></div>
+            <div class="side-item s-wait" data-side="gemini"><span class="ring"></span><span><b>Gemini</b><em data-i18n="st_waiting">Waiting</em></span></div>
+            <div class="side-item" data-side="term"><span class="ring"></span><span><b data-i18n="stage_terminal">Terminal</b><em>zsh</em></span></div>
           </div>
-          <div class="box" data-box="codex" style="--x:51.5%;--y:5%;--w:46%;--h:41%">
-            <div class="box-head"><span class="spark" style="--c:var(--blue)"></span><b>Codex</b><span class="path">api</span><span class="status s-run"><i></i><em data-i18n="st_running">Running</em></span></div>
-            <div class="box-body"><div class="ln"><span class="pr">❯</span> Find why /orders is slow</div></div>
+          <div class="canvas" id="canvas">
+            <div class="boxes">
+              <svg class="link" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path id="link-path" d="M49 22 C 50 22, 50 22, 51 22" /></svg>
+              <div class="box focus" data-box="claude" style="--x:2%;--y:4%;--w:47%;--h:57%">
+                <div class="box-head"><span class="box-tab"><span class="spark" style="--c:var(--lime)"></span><b>Claude Code</b><span class="path">~/web-app</span></span><span class="status s-run"><i></i><em data-i18n="st_running">Running</em></span></div>
+                <div class="box-body"><div class="ln"><span class="pr">❯</span> Add a password reset page</div></div>
+              </div>
+              <div class="box" data-box="codex" style="--x:51%;--y:4%;--w:47%;--h:43%">
+                <div class="box-head"><span class="box-tab"><span class="spark" style="--c:var(--blue)"></span><b>Codex</b><span class="path">~/api</span></span><span class="status s-run"><i></i><em data-i18n="st_running">Running</em></span></div>
+                <div class="box-body"><div class="ln"><span class="pr">❯</span> Find why /orders is slow</div></div>
+              </div>
+              <div class="box" data-box="gemini" style="--x:51%;--y:52%;--w:47%;--h:44%">
+                <div class="box-head"><span class="box-tab"><span class="spark" style="--c:var(--violet)"></span><b>Gemini</b><span class="path">~/docs</span></span><span class="status s-wait"><i></i><em data-i18n="st_waiting">Waiting</em></span></div>
+                <div class="box-body"><div class="ln"><span class="pr">❯</span> Update the install steps in the README</div></div>
+              </div>
+              <div class="box" data-box="term" style="--x:2%;--y:66%;--w:47%;--h:30%">
+                <div class="box-head"><span class="box-tab"><span class="spark" style="--c:var(--silver)"></span><b data-i18n="stage_terminal">Terminal</b><span class="path">zsh · ~/web-app</span></span><span class="port" hidden>:5173</span></div>
+                <div class="box-body"><div class="ln"><span class="pr">$</span> npm run dev</div></div>
+              </div>
+              <div class="approve" id="approve" hidden>
+                <div class="approve-t"><span class="spark" style="--c:var(--violet)"></span><b>Gemini</b> <span data-i18n="ap_wants">wants to run</span> <code>npm run build</code></div>
+                <div class="approve-b"><span class="ab deny" data-i18n="ap_deny">Deny</span><span class="ab allow" data-i18n="ap_allow">Allow</span></div>
+                <div class="approve-done"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="ap_done">Allowed from the Approvals inbox</span></div>
+              </div>
+            </div>
+            <div class="dock">
+              <div class="cmdbar"><span class="pr">❯</span><span class="cmd-text" data-i18n="stage_cmd">Type a command or search sessions</span><kbd>⌘K</kbd><span class="plus" aria-hidden="true">+</span></div>
+            </div>
           </div>
-          <div class="box" data-box="gemini" style="--x:51.5%;--y:51%;--w:46%;--h:41%">
-            <div class="box-head"><span class="spark" style="--c:var(--violet)"></span><b>Gemini</b><span class="path">docs</span><span class="status s-wait"><i></i><em data-i18n="st_waiting">Waiting</em></span></div>
-            <div class="box-body"><div class="ln"><span class="pr">❯</span> Update the install steps in the README</div></div>
-          </div>
-          <div class="box" data-box="term" style="--x:2.5%;--y:64%;--w:46%;--h:28%">
-            <div class="box-head"><span class="spark" style="--c:var(--silver)"></span><b data-i18n="stage_terminal">Terminal</b><span class="path">zsh</span><span class="port" hidden>:5173</span></div>
-            <div class="box-body"><div class="ln"><span class="pr">$</span> npm run dev</div></div>
-          </div>
-          <div class="approve" id="approve" hidden>
-            <div class="approve-t"><span class="spark" style="--c:var(--violet)"></span><b>Gemini</b> <span data-i18n="ap_wants">wants to run</span> <code>npm run build</code></div>
-            <div class="approve-b"><span class="ab deny" data-i18n="ap_deny">Deny</span><span class="ab allow" data-i18n="ap_allow">Allow</span></div>
-            <div class="approve-done"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="ap_done">Allowed from the Approvals inbox</span></div>
-          </div>
-          <div class="cmdbar"><span class="pr">❯</span><span class="cmd-text" data-i18n="stage_cmd">Type a command or search sessions</span><kbd>⌘K</kbd><span class="plus" aria-hidden="true">+</span></div>
+        </div>
+        <div class="statusbar" aria-hidden="true">
+          <span class="sb-app"><i></i>Enterm 420 MB</span>
+          <span class="usage"><span data-i18n="stage_usage">5h limit</span> <b><i style="width:38%"></i></b></span>
+          <span class="sb-zoom"><span>−</span><span>100%</span><span>+</span></span>
         </div>
       </div>
     </div>
@@ -75,8 +96,10 @@
   </div>
   <div class="marquee" aria-hidden="true">
     <div class="marquee-track">
-      <span>Claude Code <code>claude</code></span><span>Codex <code>codex</code></span><span>Gemini <code>gemini</code></span><span>opencode <code>opencode</code></span><span>GitHub Copilot <code>copilot</code></span><span>Cursor <code>cursor-agent</code></span><span>Antigravity <code>agy</code></span><span>Grok <code>grok</code></span><span class="own" data-i18n="agents_own">your own program</span>
-      <span>Claude Code <code>claude</code></span><span>Codex <code>codex</code></span><span>Gemini <code>gemini</code></span><span>opencode <code>opencode</code></span><span>GitHub Copilot <code>copilot</code></span><span>Cursor <code>cursor-agent</code></span><span>Antigravity <code>agy</code></span><span>Grok <code>grok</code></span><span class="own" data-i18n="agents_own">your own program</span>
+      <span>Claude Code <code>claude</code></span><span>Codex <code>codex</code></span><span>Gemini <code>gemini</code></span><span>opencode <code>opencode</code></span><span>GitHub Copilot <code>copilot</code></span><span>Cursor <code>cursor-agent</code></span><span>Antigravity <code>agy</code></span><span>Grok <code>grok</code></span><span class="own" data-i18n="agents_own">+ any other CLI you add</span>
+      <span>Claude Code <code>claude</code></span><span>Codex <code>codex</code></span><span>Gemini <code>gemini</code></span><span>opencode <code>opencode</code></span><span>GitHub Copilot <code>copilot</code></span><span>Cursor <code>cursor-agent</code></span><span>Antigravity <code>agy</code></span><span>Grok <code>grok</code></span><span class="own" data-i18n="agents_own">+ any other CLI you add</span>
+      <span>Claude Code <code>claude</code></span><span>Codex <code>codex</code></span><span>Gemini <code>gemini</code></span><span>opencode <code>opencode</code></span><span>GitHub Copilot <code>copilot</code></span><span>Cursor <code>cursor-agent</code></span><span>Antigravity <code>agy</code></span><span>Grok <code>grok</code></span><span class="own" data-i18n="agents_own">+ any other CLI you add</span>
+      <span>Claude Code <code>claude</code></span><span>Codex <code>codex</code></span><span>Gemini <code>gemini</code></span><span>opencode <code>opencode</code></span><span>GitHub Copilot <code>copilot</code></span><span>Cursor <code>cursor-agent</code></span><span>Antigravity <code>agy</code></span><span>Grok <code>grok</code></span><span class="own" data-i18n="agents_own">+ any other CLI you add</span>
     </div>
   </div>
   <p class="sr-only" data-i18n="agents_sr">Supported: Claude Code, Codex, Gemini, opencode, GitHub Copilot, Cursor, Antigravity, Grok, or a program you add.</p>

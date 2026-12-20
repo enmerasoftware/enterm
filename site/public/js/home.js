@@ -87,6 +87,13 @@
       var em = s.querySelector("em");
       em.removeAttribute("data-i18n");
       em.textContent = t(STATUS[kind][0], STATUS[kind][1]);
+      var side = stage.querySelector('[data-side="' + id + '"]');
+      if (side) {
+        side.className = "side-item s-" + kind + (side.classList.contains("on") ? " on" : "");
+        var sem = side.querySelector("em");
+        sem.removeAttribute("data-i18n");
+        sem.textContent = em.textContent;
+      }
     }
     E.onLang(function () {
       Object.keys(boxes).forEach(function (id) {
