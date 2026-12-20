@@ -12,8 +12,8 @@
   -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 30%, #000 30%, transparent 80%);
   mask-image: radial-gradient(ellipse 70% 60% at 50% 30%, #000 30%, transparent 80%); }
 .hero-copy { position: relative; text-align: center; display: flex; flex-direction: column; align-items: center; }
-.hero h1 { max-width: 15ch; margin-bottom: .35em; }
-.hero h1 .hl { background: linear-gradient(92deg, var(--lime), #f3ffb0 45%, var(--green)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.hero h1 { max-width: 24ch; margin-bottom: .35em; text-wrap: balance; }
+.hero h1 .hl { display: block; background: linear-gradient(92deg, var(--lime), #f3ffb0 45%, var(--green)); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .hero .lead { margin: 0 auto 30px; }
 .pill { display: inline-flex; align-items: center; gap: 10px; padding: 6px 8px 6px 14px; border-radius: 999px; border: 1px solid var(--line-2); background: rgba(255,255,255,.03); color: var(--muted); text-decoration: none; font-size: .86rem; margin-bottom: 26px; }
 .pill:hover { border-color: rgba(216,238,78,.5); color: var(--text); }
@@ -415,3 +415,4 @@ details p { padding: 0 18px 16px; margin: 0; color: var(--muted); }
   .marquee { -webkit-mask-image: none; mask-image: none; padding: 0 16px; }
   .js .lib-stack:not(.in) .lib-card { opacity: 1; }
 }
+.cmp-note { margin-top: 14px; max-width: 86ch; color: var(--muted); }

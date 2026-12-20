@@ -296,7 +296,7 @@ test('pages are rendered in English and Turkish with their own titles, links and
   assert.match(home, /3 reviewed items today/);
 
   const trHome = (await call('/tr/')).raw;
-  assert.match(trHome, /Bütün yapay zekâ ajanlarınız/);
+  assert.match(trHome, /Tek görev, üç yapay zekâ ajanı/);
   assert.match(trHome, /href="\/tr\/library"/);
   assert.match(trHome, /href="\/docs"/, 'the docs are English only');
   assert.match(trHome, /<a href="\/" hreflang="en" lang="en" data-lang="en">EN<\/a>/);

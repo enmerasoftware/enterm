@@ -9,8 +9,8 @@
       <span data-i18n="hero_pill">Free and open source · MIT · macOS 14+</span>
       <span class="pill-v version">v{{version}}</span>
     </a>
-    <h1 id="hero-h" class="reveal d1"><span data-i18n="hero_h1a">All your AI coding agents,</span> <span class="hl" data-i18n="hero_h1b">side by side on one canvas.</span></h1>
-    <p class="lead reveal d2" data-i18n="hero_lead">Enterm runs Claude Code, Codex, Gemini and other official CLIs exactly as they ship, in terminal boxes you can tile, move and group. Race them on the same task, replay what they did, and answer every approval from one inbox.</p>
+    <h1 id="hero-h" class="reveal d1"><span data-i18n="hero_h1a">One task, three AI agents.</span> <span class="hl" data-i18n="hero_h1b">Your tests are the referee.</span></h1>
+    <p class="lead reveal d2" data-i18n="hero_lead">Enterm is a native Mac app that runs Claude Code, Codex, Gemini and other official CLIs exactly as they ship, in terminal boxes on a canvas. Give them the same task, each in its own git worktree, see whose work passes your tests, replay what each one did, and merge the winner.</p>
     <div class="hero-cta reveal d3">
       <a class="btn btn-primary" data-dmg href="https://github.com/enmerasoftware/enterm/releases/latest">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.4 12.6c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.8-1.6 0-3.1 1-4 2.4-1.7 3-.4 7.4 1.2 9.8.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.1-.8 1.5 0 1.9.8 3.2.8 1.3 0 2.2-1.2 3-2.4.9-1.4 1.3-2.7 1.3-2.8 0 0-2.5-1-2.5-3.9zM14 5.5c.7-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.2 1.8-1 2.9 1 .1 2.1-.6 2.8-1.4z"/></svg>
@@ -290,18 +290,22 @@
     <h2 id="cmp-h" class="reveal" data-i18n="cmp_h">Between a terminal and an IDE.</h2>
     <div class="table-wrap reveal" tabindex="0" role="region" aria-labelledby="cmp-h">
       <table>
-        <thead><tr><th scope="col"><span class="sr-only" data-i18n="cmp_feature">Feature</span></th><th scope="col" data-i18n="cmp_t">Terminal or tmux</th><th scope="col" data-i18n="cmp_i">IDE agent panel</th><th scope="col" data-i18n="cmp_c">Cloud agent runner</th><th scope="col" class="us">Enterm</th></tr></thead>
+        <thead><tr><th scope="col"><span class="sr-only" data-i18n="cmp_feature">Feature</span></th><th scope="col" data-i18n="cmp_t">Terminal or tmux</th><th scope="col" data-i18n="cmp_i">IDE agent panel</th><th scope="col" data-i18n="cmp_c">Cloud agent runner</th><th scope="col" data-i18n="cmp_o">Other agent apps</th><th scope="col" class="us">Enterm</th></tr></thead>
         <tbody>
-          <tr><th scope="row" data-i18n="cmp_r1">Runs the vendors' official CLIs unchanged</th><td>✓</td><td data-i18n="cmp_varies">varies</td><td>–</td><td class="us">✓</td></tr>
-          <tr><th scope="row" data-i18n="cmp_r2">Several vendors side by side</th><td>✓</td><td data-i18n="cmp_varies">varies</td><td data-i18n="cmp_varies">varies</td><td class="us">✓</td></tr>
-          <tr><th scope="row" data-i18n="cmp_r3">Sessions survive closing the window</th><td>tmux</td><td>–</td><td>✓</td><td class="us">✓</td></tr>
-          <tr><th scope="row" data-i18n="cmp_r4">Sees which agent needs you, collects approvals</th><td>–</td><td>✓</td><td>✓</td><td class="us">✓</td></tr>
-          <tr><th scope="row" data-i18n="cmp_r5">Same task to several agents, compare and merge</th><td>–</td><td>–</td><td data-i18n="cmp_some">some</td><td class="us">✓</td></tr>
-          <tr><th scope="row" data-i18n="cmp_r6">Animated replay of what an agent did</th><td>–</td><td>–</td><td>–</td><td class="us">✓</td></tr>
-          <tr><th scope="row" data-i18n="cmp_r8">Code stays on your Mac</th><td>✓</td><td>✓</td><td>–</td><td class="us">✓</td></tr>
+          <tr><th scope="row" data-i18n="cmp_r1">Runs the vendors' official CLIs unchanged</th><td>✓</td><td data-i18n="cmp_varies">varies</td><td>–</td><td data-i18n="cmp_most">most</td><td class="us">✓</td></tr>
+          <tr><th scope="row" data-i18n="cmp_r2">Several vendors side by side</th><td>✓</td><td data-i18n="cmp_varies">varies</td><td data-i18n="cmp_varies">varies</td><td>✓</td><td class="us">✓</td></tr>
+          <tr><th scope="row" data-i18n="cmp_r3">Sessions keep running after you quit the app</th><td>tmux</td><td>–</td><td>✓</td><td data-i18n="cmp_some">some</td><td class="us">✓</td></tr>
+          <tr><th scope="row" data-i18n="cmp_r4">Sees which agent needs you, collects approvals</th><td>–</td><td>✓</td><td>✓</td><td data-i18n="cmp_most">most</td><td class="us">✓</td></tr>
+          <tr><th scope="row" data-i18n="cmp_r5">Same task to several agents, compare and merge</th><td>–</td><td>–</td><td data-i18n="cmp_some">some</td><td data-i18n="cmp_some">some</td><td class="us">✓</td></tr>
+          <tr><th scope="row" data-i18n="cmp_r7">Runs your test command on every entrant</th><td>–</td><td>–</td><td>–</td><td data-i18n="cmp_none">none found</td><td class="us">✓</td></tr>
+          <tr><th scope="row" data-i18n="cmp_r6">Animated replay of what an agent did</th><td>–</td><td>–</td><td>–</td><td data-i18n="cmp_none">none found</td><td class="us">✓</td></tr>
+          <tr><th scope="row" data-i18n="cmp_r9">A result you can share as a card or a page</th><td>–</td><td>–</td><td>–</td><td data-i18n="cmp_none">none found</td><td class="us">✓</td></tr>
+          <tr><th scope="row" data-i18n="cmp_r10">Native Mac app, no Electron or web view</th><td>✓</td><td data-i18n="cmp_varies">varies</td><td>–</td><td data-i18n="cmp_few">few</td><td class="us">✓</td></tr>
+          <tr><th scope="row" data-i18n="cmp_r8">Code stays on your Mac</th><td>✓</td><td>✓</td><td>–</td><td>✓</td><td class="us">✓</td></tr>
         </tbody>
       </table>
     </div>
+    <p class="small cmp-note reveal" data-i18n="cmp_note">Other agent apps: read from the public documentation of Parallel Code, Poracode, Pragma, omux, open-maestri, CodeGrid, Conductor, Nimbalyst and Claude Squad in December 2026. Several can give one task to a few agents and merge the best; where they rank the results it is by time, by hand or by an AI judge. <a href="https://github.com/enmerasoftware/enterm/issues">Tell us</a> if a row is out of date.</p>
   </div>
 </section>
 

@@ -4,10 +4,10 @@
 
 # Enterm
 
-**A native macOS canvas for AI coding agents that still feels like a terminal.**
+**One task, three AI coding agents, and your tests as the referee. On your Mac.**
 
-Run Claude Code, Codex, Gemini and other official CLIs exactly as they ship, side by side.
-Race them on the same task, replay what they did, and share who won.
+A native macOS canvas that runs Claude Code, Codex, Gemini and other official CLIs exactly as they ship, side by side.
+Race them on the same task, see whose work passes your tests, replay what they did, and share who won.
 
 [![Latest release](https://img.shields.io/github/v/release/enmerasoftware/enterm?label=release&color=d8ee4e&labelColor=14181a)](https://github.com/enmerasoftware/enterm/releases/latest)
 [![Tests](https://img.shields.io/github/actions/workflow/status/enmerasoftware/enterm/ci.yml?branch=main&label=tests&labelColor=14181a)](https://github.com/enmerasoftware/enterm/actions/workflows/ci.yml)
@@ -110,7 +110,7 @@ Reviewed prompts, race tasks and skill packs in [`library/`](library), plus a co
 - Untitled boxes show the program's own session title; the **ports** a session listens on appear on the box.
 - **Chat view** (`⇧⌘M`) shows a Claude Code or Codex session as a conversation, read from its transcript.
 - Local **dictation** with whisper.cpp, which runs only while you dictate.
-- Preset **skill packs** (video, software, image) switched on in Settings and loaded per session without writing to `~/.claude`. See [`skills/`](skills/).
+- Preset **skill packs** (software, content, video, image) switched on in Settings and loaded per session without writing to `~/.claude`. See [`skills/`](skills/).
 - **`enterm://` links** open a folder with a program and a task, a session, a settings page or the board. A link that would start a program asks first.
 
 ### Agents drive the canvas (MCP)
@@ -158,17 +158,22 @@ The app is only a view: closing it leaves `entermd` and every session running, a
 
 ## How it compares
 
-Enterm sits between a terminal and an IDE. A rough map of where it fits:
+Enterm sits between a terminal and an IDE, next to a growing group of desktop apps for running several agents. A rough map of where it fits:
 
-| | Plain terminal or tmux | IDE agent panel | Cloud agent runner | **Enterm** |
-|---|:-:|:-:|:-:|:-:|
-| Runs the vendors' official CLIs unchanged | ✓ | varies | | ✓ |
-| Several vendors side by side | ✓ | varies | varies | ✓ |
-| Sessions survive closing the window | tmux | | ✓ | ✓ |
-| Sees which agent needs you, collects approvals | | ✓ | ✓ | ✓ |
-| Same task to several agents, compare and merge | | | some | ✓ |
-| Animated replay of what an agent did | | | | ✓ |
-| Code stays on your Mac | ✓ | ✓ | | ✓ |
+| | Plain terminal or tmux | IDE agent panel | Cloud agent runner | Other agent desktop apps¹ | **Enterm** |
+|---|:-:|:-:|:-:|:-:|:-:|
+| Runs the vendors' official CLIs unchanged | ✓ | varies | | most | ✓ |
+| Several vendors side by side | ✓ | varies | varies | ✓ | ✓ |
+| Sessions keep running after you quit the app | tmux | | ✓ | some | ✓ |
+| Sees which agent needs you, collects approvals | | ✓ | ✓ | most | ✓ |
+| Same task to several agents, compare and merge | | | some | some | ✓ |
+| Runs your test command on every entrant, pass or fail | | | | none found | ✓ |
+| Animated replay of what an agent did | | | | none found | ✓ |
+| A result you can share as a card or a page | | | | none found | ✓ |
+| Native Mac app (Swift, no Electron or web view) | ✓ | varies | | few | ✓ |
+| Code stays on your Mac | ✓ | ✓ | | ✓ | ✓ |
+
+¹ Read from the public documentation of Parallel Code, Poracode, Pragma, omux, open-maestri, CodeGrid, Conductor, Nimbalyst and Claude Squad in December 2026. Several of them can give one task to a few agents and merge the best; where they rank the results it is by time, by hand or by an AI judge. If a row is out of date, [open an issue](https://github.com/enmerasoftware/enterm/issues) and it will be corrected.
 
 ## Install
 

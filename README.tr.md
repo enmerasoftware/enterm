@@ -4,10 +4,10 @@
 
 # Enterm
 
-**Yapay zekâ kodlama ajanları için terminal hissini koruyan, macOS'a özgü bir tuval.**
+**Tek görev, üç yapay zekâ ajanı, hakem sizin testleriniz. Kendi Mac'inizde.**
 
-Claude Code, Codex, Gemini ve diğer resmi programları geldikleri gibi, yan yana çalıştırın.
-Onları aynı görevde yarıştırın, yaptıklarını yeniden izleyin, kimin kazandığını paylaşın.
+Claude Code, Codex, Gemini ve diğer resmi programları geldikleri gibi, yan yana çalıştıran yerel bir macOS tuvali.
+Onları aynı görevde yarıştırın, kimin işi testlerinizden geçiyor görün, yaptıklarını yeniden izleyin, kimin kazandığını paylaşın.
 
 [![Son sürüm](https://img.shields.io/github/v/release/enmerasoftware/enterm?label=release&color=d8ee4e&labelColor=14181a)](https://github.com/enmerasoftware/enterm/releases/latest)
 [![Testler](https://img.shields.io/github/actions/workflow/status/enmerasoftware/enterm/ci.yml?branch=main&label=tests&labelColor=14181a)](https://github.com/enmerasoftware/enterm/actions/workflows/ci.yml)
@@ -110,7 +110,7 @@ Bir kutunun menüsünden, ayrıntılar bölmesinden, komut paletinden ya da **Ya
 - Adı verilmemiş kutular programın kendi oturum başlığını gösterir; oturumun dinlediği **portlar** kutuda görünür.
 - **Sohbet görünümü** (`⇧⌘M`) bir Claude Code ya da Codex oturumunu, dökümünden okunan bir konuşma olarak gösterir.
 - whisper.cpp ile yerel **dikte**; yalnız siz dikte ederken çalışır.
-- Ayarlar'dan açtığınız hazır **beceri paketleri** (video, yazılım, görsel), `~/.claude`'a yazmadan oturum başına yüklenir. Bkz. [`skills/`](skills/).
+- Ayarlar'dan açtığınız hazır **beceri paketleri** (yazılım, içerik, video, görsel), `~/.claude`'a yazmadan oturum başına yüklenir. Bkz. [`skills/`](skills/).
 - **`enterm://` bağlantıları** bir klasörü bir program ve görevle, bir oturumu, bir ayar sayfasını ya da panoyu açar. Program başlatacak bir bağlantı önce sorar.
 
 ### Ajanlar tuvali yönetir (MCP)
@@ -158,17 +158,22 @@ Uygulama yalnızca bir görünümdür: kapatmak `entermd`'yi ve bütün oturumla
 
 ## Karşılaştırma
 
-Enterm bir terminal ile bir IDE arasında durur. Nereye oturduğunun kaba bir haritası:
+Enterm bir terminal ile bir IDE arasında, birden çok ajan çalıştıran ve sayısı artan masaüstü uygulamalarının yanında durur. Nereye oturduğunun kaba bir haritası:
 
-| | Düz terminal ya da tmux | IDE ajan paneli | Bulutta ajan çalıştırıcı | **Enterm** |
-|---|:-:|:-:|:-:|:-:|
-| Üreticilerin resmi programlarını değiştirmeden çalıştırır | ✓ | değişir | | ✓ |
-| Birden çok üretici yan yana | ✓ | değişir | değişir | ✓ |
-| Pencereyi kapatınca oturumlar sürer | tmux | | ✓ | ✓ |
-| Hangi ajanın sizi beklediğini görür, onayları toplar | | ✓ | ✓ | ✓ |
-| Aynı görevi birkaç ajana verip karşılaştırma ve birleştirme | | | bazıları | ✓ |
-| Bir ajanın yaptıklarının hareketli tekrarı | | | | ✓ |
-| Kod Mac'inizde kalır | ✓ | ✓ | | ✓ |
+| | Düz terminal ya da tmux | IDE ajan paneli | Bulutta ajan çalıştırıcı | Diğer ajan masaüstü uygulamaları¹ | **Enterm** |
+|---|:-:|:-:|:-:|:-:|:-:|
+| Üreticilerin resmi programlarını değiştirmeden çalıştırır | ✓ | değişir | | çoğu | ✓ |
+| Birden çok üretici yan yana | ✓ | değişir | değişir | ✓ | ✓ |
+| Uygulamadan çıkınca oturumlar çalışmayı sürdürür | tmux | | ✓ | bazıları | ✓ |
+| Hangi ajanın sizi beklediğini görür, onayları toplar | | ✓ | ✓ | çoğu | ✓ |
+| Aynı görevi birkaç ajana verip karşılaştırma ve birleştirme | | | bazıları | bazıları | ✓ |
+| Her yarışçıda test komutunuzu çalıştırır, geçti ya da kaldı gösterir | | | | bulunamadı | ✓ |
+| Bir ajanın yaptıklarının hareketli tekrarı | | | | bulunamadı | ✓ |
+| Kart ya da sayfa olarak paylaşılabilen sonuç | | | | bulunamadı | ✓ |
+| Yerel Mac uygulaması (Swift; Electron ya da web görünümü yok) | ✓ | değişir | | birkaçı | ✓ |
+| Kod Mac'inizde kalır | ✓ | ✓ | | ✓ | ✓ |
+
+¹ Aralık 2026'da Parallel Code, Poracode, Pragma, omux, open-maestri, CodeGrid, Conductor, Nimbalyst ve Claude Squad'ın herkese açık belgelerinden okundu. Birkaçı aynı görevi birkaç ajana verip en iyisini birleştirebiliyor; sonuçları sıraladıkları yerde bunu süreye göre, elle ya da bir yapay zekâ hakemiyle yapıyorlar. Güncelliğini yitirmiş bir satır görürseniz [bir issue açın](https://github.com/enmerasoftware/enterm/issues), düzeltilir.
 
 ## Kurulum
 

@@ -18,8 +18,8 @@ const CC_BY = 'https://creativecommons.org/licenses/by/4.0/';
 
 // English titles and descriptions; the Turkish ones are meta_<page>_title and meta_<page>_desc in tr.json.
 const META = {
-  home: ['Enterm: AI coding agents side by side on a Mac canvas',
-    'Free, open-source macOS app that runs Claude Code, Codex, Gemini and other agent CLIs side by side on a canvas of terminals. Race them, replay their work.'],
+  home: ['Enterm: race AI coding agents on one task, on your Mac',
+    'Give Claude Code, Codex and Gemini the same task, see whose work passes your tests, and replay what each one did. Free, open-source native macOS app.'],
   library: ['Enterm Library: prompts and race tasks for AI agents',
     'Reviewed and community prompts, race tasks and skill packs for Claude Code, Codex, Gemini and other coding agents. Copy them here or run them in Enterm.'],
   privacy: ['Privacy · Enterm',
