@@ -1,0 +1,9 @@
+{
+  "name": "content",
+  "description": "Blog posts, social posts, store listings, release announcements and proofreading, in English or Turkish.",
+  "version": "1.0.0",
+  "author": {
+    "name": "Enterm",
+    "url": "https://github.com/enmerasoftware/enterm"
+  }
+}

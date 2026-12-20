@@ -128,7 +128,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         case .notifications: words = "ses bildirim betik"
         case .programs: words = "claude codex gemini grok cursor copilot opencode antigravity varsayılan"
         case .gateway: words = "model sunucu anahtar api"
-        case .skills: words = "skill beceri eklenti plugin video görsel yazılım"
+        case .skills: words = "skill beceri eklenti plugin video görsel yazılım içerik content yazı"
         case .commands: words = "komut slash effort efor model bağlam compact"
         case .usage: words = "limit yüzde maliyet"
         case .power: words = "işlemci bellek düşük güç"

@@ -27,3 +27,4 @@ Want a new tag? Open a pull request that adds a row here and uses it on at least
 | `observability` | Logging, metrics, tracing, error reporting |
 | `image` | Icons, screenshots and image files |
 | `video` | Video and audio files |
+| `writing` | Blog posts, social posts, store listings, announcements, proofreading |

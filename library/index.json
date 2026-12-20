@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generated": "2026-11-24T22:41:06.323Z",
+  "generated": "2026-12-20T11:57:16.678Z",
   "items": [
     {
       "id": "accessibility-pass-on-a-screen",
@@ -860,6 +860,31 @@
       "skill": {
         "repo": "enmerasoftware/ai-design-check",
         "path": "plugin",
+        "ref": "main"
+      },
+      "votes": 0
+    },
+    {
+      "id": "enterm-content",
+      "kind": "skill",
+      "title": "Content skills",
+      "summary": "Five skills for writing: blog posts, social posts within each platform's limits, App Store and Google Play listings, release announcements and proofreading in English or Turkish.",
+      "title_tr": "İçerik becerileri",
+      "summary_tr": "Yazı işleri için beş beceri: blog yazısı, her platformun sınırına uyan sosyal medya gönderileri, App Store ve Google Play metinleri, sürüm duyurusu ve Türkçe ya da İngilizce düzelti.",
+      "text": null,
+      "test": null,
+      "programs": [
+        "claude"
+      ],
+      "tags": [
+        "writing",
+        "docs"
+      ],
+      "author": "enmerasoftware",
+      "path": null,
+      "skill": {
+        "repo": "enmerasoftware/enterm",
+        "path": "skills/content",
         "ref": "main"
       },
       "votes": 0

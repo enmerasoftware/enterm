@@ -48,6 +48,7 @@ struct SkillsSettings: View {
     static func title(_ id: String) -> String {
         switch id {
         case "code": return "Yazılım"
+        case "content": return "İçerik"
         case "video": return "Video"
         case "image": return "Görsel"
         default: return id.capitalized

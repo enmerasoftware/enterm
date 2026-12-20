@@ -21,7 +21,7 @@ public struct SkillPack: Equatable, Identifiable {
     public static func packs(in root: URL) -> [SkillPack] {
         let manager = FileManager.default
         guard let names = try? manager.contentsOfDirectory(atPath: root.path) else { return [] }
-        let order = ["code", "video", "image"]
+        let order = ["code", "content", "video", "image"]
         let sorted = names.sorted { (order.firstIndex(of: $0) ?? order.count, $0) < (order.firstIndex(of: $1) ?? order.count, $1) }
         return sorted.compactMap { name in
             let folder = root.appendingPathComponent(name, isDirectory: true)

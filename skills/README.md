@@ -26,6 +26,16 @@ Test-first work, debugging, review, commit messages, release and security checks
 - `/code:release-check`: Check that a project is ready to release: tests, version number, changelog, build, uncommitted files and tags. Use before tagging, publishing or shipping a version..
 - `/code:security-scan`: Scan a codebase or a change for common security problems: secrets, injection, unsafe deserialisation, weak crypto, permissive CORS, vulnerable dependencies.
 
+## Content (`content`)
+
+Blog posts, social posts, store listings, release announcements and proofreading, in English or Turkish.
+
+- `/content:blog-post`: Write a blog post or article from notes, a changelog, a codebase or a topic.
+- `/content:social-posts`: Turn a release, feature, article or idea into posts for X, LinkedIn, Bluesky, Mastodon, Threads, Reddit, Hacker News or Instagram captions.
+- `/content:store-listing`: Write or improve App Store and Google Play listing text: name, subtitle, keywords, short and full description, promotional text and what's new.
+- `/content:release-announcement`: Turn a changelog, a tag range or a list of merged changes into an announcement people outside the team can read.
+- `/content:proofread`: Proofread and tighten a piece of writing in English or Turkish without changing its meaning or voice.
+
 ## Image (`image`)
 
 App icons, store screenshots, image optimisation, screenshot comparison and SVG edits.

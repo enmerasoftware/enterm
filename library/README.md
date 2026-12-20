@@ -140,11 +140,12 @@ This table is generated from the entries; do not edit it by hand.
 | [Refactor a module without changing behaviour](prompts/race-refactor-without-behaviour-change.md) | Race to make one tangled module easier to read and change while every existing test keeps passing and the public API stays the same. | refactor, testing |
 | [Speed up the test suite](prompts/race-speed-up-the-test-suite.md) | Race to cut the test suite's wall-clock time the most, with the same tests passing and no test removed or skipped. | testing, performance |
 
-### Skill packs (4)
+### Skill packs (5)
 
 | Skill pack | What it does | Source | Tags |
 |---|---|---|---|
 | **AI design check** | Find and fix what makes an AI-built interface look generated: 147 rules, a checker and a fix skill. | [enmerasoftware/ai-design-check/plugin](https://github.com/enmerasoftware/ai-design-check/tree/main/plugin) | design, frontend, mobile |
+| **Content skills** | Five skills for writing: blog posts, social posts within each platform's limits, App Store and Google Play listings, release announcements and proofreading in English or Turkish. | [enmerasoftware/enterm/skills/content](https://github.com/enmerasoftware/enterm/tree/main/skills/content) | writing, docs |
 | **Image skills** | Five skills for image work on a Mac: every app icon size, store screenshots, web image optimisation, screenshot diffs and SVG clean-up. | [enmerasoftware/enterm/skills/image](https://github.com/enmerasoftware/enterm/tree/main/skills/image) | image, mobile, frontend |
 | **Software skills** | Six skills for everyday engineering: test-first work, root-cause debugging, code review, commit messages, release checks and a security scan. | [enmerasoftware/enterm/skills/code](https://github.com/enmerasoftware/enterm/tree/main/skills/code) | testing, debugging, review, security |
 | **Video skills** | Five skills built on ffmpeg and whisper.cpp: cut and join clips, subtitles, social media formats, compression and a pre-publish check. | [enmerasoftware/enterm/skills/video](https://github.com/enmerasoftware/enterm/tree/main/skills/video) | video |

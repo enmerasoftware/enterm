@@ -40,6 +40,24 @@
     "summary_tr": "Günlük mühendislik için altı beceri: önce test, kök neden odaklı hata ayıklama, kod incelemesi, commit mesajı, sürüm kontrolü ve güvenlik taraması."
   },
   {
+    "id": "enterm-content",
+    "title": "Content skills",
+    "summary": "Five skills for writing: blog posts, social posts within each platform's limits, App Store and Google Play listings, release announcements and proofreading in English or Turkish.",
+    "repo": "enmerasoftware/enterm",
+    "path": "skills/content",
+    "ref": "main",
+    "programs": [
+      "claude"
+    ],
+    "tags": [
+      "writing",
+      "docs"
+    ],
+    "author": "enmerasoftware",
+    "title_tr": "İçerik becerileri",
+    "summary_tr": "Yazı işleri için beş beceri: blog yazısı, her platformun sınırına uyan sosyal medya gönderileri, App Store ve Google Play metinleri, sürüm duyurusu ve Türkçe ya da İngilizce düzelti."
+  },
+  {
     "id": "enterm-image",
     "title": "Image skills",
     "summary": "Five skills for image work on a Mac: every app icon size, store screenshots, web image optimisation, screenshot diffs and SVG clean-up.",

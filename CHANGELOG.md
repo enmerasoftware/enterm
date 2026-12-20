@@ -11,6 +11,10 @@ Downloads and the signed update feed for every version are on the
 
 ## [Unreleased]
 
+### Added
+
+- **Content** skill pack: blog posts, social posts with each platform's limits, App Store and Google Play listing text, release announcements and proofreading in English or Turkish. Switch it on under Settings → Skill Packs, or add it from the Library.
+
 ## [0.1.6] - 2026-12-12
 
 ### Added
