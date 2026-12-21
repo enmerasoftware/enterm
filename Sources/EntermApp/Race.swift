@@ -147,6 +147,13 @@ final class RaceCenter: ObservableObject {
         for race in open {
             for entrant in race.entrants where entrant.finishedAt == nil {
                 guard let id = entrant.sessionID, let info = sessions.first(where: { $0.id == id }) else { continue }
+                // Waiting for the person is not the agent's time: the clock stops until they answer.
+                if (info.status == .needsApproval) != (entrant.waitingSince != nil) {
+                    change(race.id) { race in
+                        guard let index = race.entrants.firstIndex(where: { $0.branch == entrant.branch }) else { return }
+                        if info.status == .needsApproval { race.entrants[index].pause() } else { race.entrants[index].resume() }
+                    }
+                }
                 if info.status == .running { worked.insert(id); quietSince[id] = nil; continue }
                 // Codex is handed its task on the command line, and without trusted hooks it only reports the end of
                 // a turn, so it may never be seen running. The changed-files rule still keeps its first quiet out.
@@ -577,7 +584,7 @@ final class RaceLaneView: NSView {
         let palette = Theme.palette
         raceID = race.id
         let place = race.place(of: entrant.branch)
-        label.stringValue = "\(Self.clock(entrant.duration)) · \(Self.files(entrant.stat.files)) · +\(entrant.stat.insertions) −\(entrant.stat.deletions)"
+        label.stringValue = "\(entrant.waitingSince == nil ? "" : "⏸ ")\(Self.clock(entrant.duration)) · \(Self.files(entrant.stat.files)) · +\(entrant.stat.insertions) −\(entrant.stat.deletions)"
         label.textColor = palette.text2
         label.sizeToFit()
         label.frame = NSRect(x: 8, y: (Self.height - label.frame.height) / 2, width: min(label.frame.width, bounds.width * 0.5), height: label.frame.height)

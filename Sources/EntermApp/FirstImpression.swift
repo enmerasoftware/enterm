@@ -217,7 +217,7 @@ private struct WelcomeCover: View {
                 .frame(height: 84)
                 .position(x: 96 + 133, y: y)
                 VStack(alignment: .leading, spacing: 24) {
-                    Text("Bütün terminalleriniz, tek masada.")
+                    Text("Tek görev, üç yapay zekâ ajanı. Hakem sizin testleriniz.")
                         .font(.system(size: 22, weight: .medium))
                         .foregroundColor(Color(palette.text1))
                     HStack(spacing: 12) {

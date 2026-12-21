@@ -22,6 +22,8 @@ Downloads and the signed update feed for every version are on the
 - A prompt given to Claude Code (Run from the Library, a race, a task from the command bar) starts the session on a fresh install. With no skill pack switched on and no model chosen, the prompt came right after `--mcp-config`, Claude Code read it as a second configuration file and stopped with "Invalid MCP configuration".
 - A Codex session that stops to ask on its own screen (trusting a folder, reviewing hooks, running a command outside its sandbox) shows Needs Approval and counts in Approvals; before, it stayed Running while it waited for you.
 - The share card and the shared page show the same time as the results page; they rounded to the nearest second while the page rounded down, so the two could differ by one.
+- The race clock measures the agent, not you: it stops while a box waits in Needs Approval (trusting a new folder, allowing a command) and runs again when you answer. Before, a slow answer to Claude Code's or Codex's folder question was counted as the agent's time. The lane shows ⏸ while the clock is stopped, and the standings go by each agent's own time.
+- The first screen says what Enterm is for: one task, three AI agents, your tests as the referee.
 - After the computer restarts, Resume and Resume All bring every session back in the area it was in, at its place on the canvas and in its group, and the area that was on screen is on screen again. Before, every session after the first landed in whichever area was open.
 
 ## [0.1.6] - 2026-12-12

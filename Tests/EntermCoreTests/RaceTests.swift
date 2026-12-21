@@ -42,6 +42,34 @@ final class RaceTests: XCTestCase {
         XCTAssertFalse(race.isFinished)
     }
 
+    func testTheClockStopsWhileABoxWaitsForThePerson() {
+        let start = Date(timeIntervalSince1970: 1000)
+        var race = Race(task: "t", root: "/r", base: "abc", testCommand: nil)
+        var a = RaceEntrant(tool: "claude", title: "Claude Code", branch: "a", folder: "/a")
+        var b = RaceEntrant(tool: "codex", title: "Codex", branch: "b", folder: "/b")
+        a.startedAt = start
+        b.startedAt = start
+        // Codex asks to trust the folder for five minutes, then works for twenty seconds.
+        b.pause(at: start)
+        XCTAssertEqual(b.duration, 0)
+        b.pause(at: start.addingTimeInterval(100))
+        b.resume(at: start.addingTimeInterval(300))
+        b.resume(at: start.addingTimeInterval(400))
+        XCTAssertEqual(b.waited, 300)
+        XCTAssertNil(b.waitingSince)
+        b.finishedAt = start.addingTimeInterval(320)
+        a.finishedAt = start.addingTimeInterval(30)
+        XCTAssertEqual(b.duration, 20)
+        XCTAssertEqual(a.duration, 30)
+        race.entrants = [a, b]
+        // It finished later on the wall clock and still took less time of its own.
+        XCTAssertEqual(race.standings.map(\.branch), ["b", "a"])
+        XCTAssertEqual(race.place(of: "b"), 1)
+        // A race saved before the clock could stop still opens.
+        let old = try! JSONDecoder().decode(RaceEntrant.self, from: Data(#"{"tool":"claude","title":"Claude Code","branch":"a","folder":"/a","stat":{"files":0,"insertions":0,"deletions":0}}"#.utf8))
+        XCTAssertNil(old.waited)
+    }
+
     func testFinishGraceWaitsOnlyForProgramsReadFromTheScreen() {
         XCTAssertEqual(RaceRules.finishGrace(tool: .claude, hooksReported: false), 0)
         XCTAssertEqual(RaceRules.finishGrace(tool: .codex, hooksReported: false), 0)

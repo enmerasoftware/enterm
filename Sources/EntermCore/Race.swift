@@ -14,6 +14,10 @@ public struct RaceEntrant: Codable, Equatable, Identifiable {
     public var startedAt: Date?
     /// The first time the agent stopped working after it had started.
     public var finishedAt: Date?
+    /// The clock measures the agent, not the person: time the box spent in Needs Approval (trusting a folder,
+    /// allowing a command) is added up here and left out. `waitingSince` is set while it is waiting right now.
+    public var waited: TimeInterval?
+    public var waitingSince: Date?
     public var stat = DiffStat()
     public var tests: TestResult?
     /// The program's transcript, kept for the replay after the box is gone.
@@ -28,7 +32,23 @@ public struct RaceEntrant: Codable, Equatable, Identifiable {
 
     public var duration: TimeInterval? {
         guard let startedAt else { return nil }
-        return (finishedAt ?? Date()).timeIntervalSince(startedAt)
+        return max(0, (finishedAt ?? waitingSince ?? Date()).timeIntervalSince(startedAt) - (waited ?? 0))
+    }
+
+    /// The moment it would have finished had nobody kept it waiting; the standings go by this.
+    var effectiveFinish: Date? { finishedAt?.addingTimeInterval(-(waited ?? 0)) }
+
+    /// The box began waiting for the person: the clock stops.
+    public mutating func pause(at moment: Date = Date()) {
+        guard finishedAt == nil, startedAt != nil, waitingSince == nil else { return }
+        waitingSince = moment
+    }
+
+    /// The person answered: the wait is set aside and the clock runs again.
+    public mutating func resume(at moment: Date = Date()) {
+        guard let since = waitingSince else { return }
+        waited = (waited ?? 0) + max(0, moment.timeIntervalSince(since))
+        waitingSince = nil
     }
 }
 
@@ -59,10 +79,10 @@ public struct Race: Codable, Equatable, Identifiable {
         self.testCommand = testCommand
     }
 
-    /// Finishing order. Those still working come after, in the order they started.
+    /// Finishing order by the agent's own time. Those still working come after, in the order they started.
     public var standings: [RaceEntrant] {
         entrants.enumerated().sorted { a, b in
-            switch (a.element.finishedAt, b.element.finishedAt) {
+            switch (a.element.effectiveFinish, b.element.effectiveFinish) {
             case let (x?, y?): return x < y
             case (_?, nil): return true
             case (nil, _?): return false
