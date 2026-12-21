@@ -185,6 +185,7 @@ final class PowerCenter: ObservableObject {
         let id = UUID()
         let spec: SessionSpec
         let reason: String
+        var continuing: SessionInfo?
         let then: ((SessionInfo) -> Void)?
     }
 
@@ -215,8 +216,8 @@ final class PowerCenter: ObservableObject {
     }
 
     @discardableResult
-    func enqueue(_ spec: SessionSpec, reason: String, then: ((SessionInfo) -> Void)? = nil) -> QueuedSession {
-        let item = QueuedSession(spec: spec, reason: reason, then: then)
+    func enqueue(_ spec: SessionSpec, reason: String, continuing old: SessionInfo? = nil, then: ((SessionInfo) -> Void)? = nil) -> QueuedSession {
+        let item = QueuedSession(spec: spec, reason: reason, continuing: old, then: then)
         queue.append(item)
         updateSampling()
         PhoneBridge.tellPhones()
@@ -227,7 +228,7 @@ final class PowerCenter: ObservableObject {
     func startAndShow(_ item: QueuedSession) {
         guard queue.contains(where: { $0.id == item.id }) else { return }
         queue.removeAll { $0.id == item.id }
-        AppModel.shared.create(item.spec) { info in
+        AppModel.shared.create(item.spec, continuing: item.continuing) { info in
             AppModel.shared.page = nil
             item.then?(info)
         }
@@ -251,13 +252,13 @@ final class PowerCenter: ObservableObject {
     func startQueued(force: QueuedSession? = nil) {
         if let force {
             queue.removeAll { $0.id == force.id }
-            AppModel.shared.create(force.spec, then: force.then)
+            AppModel.shared.create(force.spec, continuing: force.continuing, then: force.then)
             PhoneBridge.tellPhones()
             return
         }
         while let first = queue.first, blockReason() == nil {
             queue.removeFirst()
-            AppModel.shared.create(first.spec, then: first.then)
+            AppModel.shared.create(first.spec, continuing: first.continuing, then: first.then)
             PhoneBridge.tellPhones()
         }
     }

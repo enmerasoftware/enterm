@@ -495,14 +495,24 @@ private struct GitFileRow: View {
 // MARK: Restore after a restart
 
 enum Restore {
-    static func start(_ info: SessionInfo) {
+    /// The area a session was in before the restart, or its folder's area when nothing was saved.
+    static func area(of info: SessionInfo) -> String { AppModel.shared.project(of: info) }
+
+    /// `returnTo` is the area that was on screen before the restart: with several sessions coming back, the
+    /// person ends up there and not in the area of whichever session opened last.
+    static func start(_ info: SessionInfo, returnTo: String? = nil) {
         let model = AppModel.shared
         guard FileManager.default.fileExists(atPath: info.cwd) else {
             model.hint = "Klasör Bulunamadı: \(info.cwd)"
             return
         }
+        let then: (SessionInfo) -> Void = { _ in
+            guard let returnTo, model.activeProject != returnTo, model.projectNames.contains(returnTo) else { return }
+            model.switchProject(returnTo)
+        }
         guard info.tool != .terminal else {
-            model.create(SessionSpec(name: info.name.isEmpty ? nil : info.name, tool: .terminal, cwd: info.cwd, rows: 30, cols: 100)) { created in
+            model.create(SessionSpec(name: info.name.isEmpty ? nil : info.name, tool: .terminal, cwd: info.cwd, rows: 30, cols: 100), continuing: info) { created in
+                then(created)
                 let log = EntermPaths.scrollbackDir.appendingPathComponent("\(info.id).log")
                 guard let data = try? Data(contentsOf: log), !data.isEmpty else { return }
                 let stamp = Date().formatted(date: .omitted, time: .shortened)
@@ -522,10 +532,10 @@ enum Restore {
             }
         }
         if info.tool == .custom, let program = SettingsStore.shared.settings.customPrograms.first(where: { $0.name == info.name }) {
-            ToolLauncher.start(program, cwd: info.cwd)
+            ToolLauncher.start(program, cwd: info.cwd, continuing: info, then: then)
             return
         }
-        ToolLauncher.start(info.tool, cwd: info.cwd, name: info.name.isEmpty ? nil : info.name, accountID: info.accountID, extraArguments: arguments)
+        ToolLauncher.start(info.tool, cwd: info.cwd, name: info.name.isEmpty ? nil : info.name, accountID: info.accountID, extraArguments: arguments, continuing: info, then: then)
     }
 }
 
@@ -564,7 +574,10 @@ struct RestorePage: View {
                 Btn("Boş Başla", kind: .plain) { model.page = nil }
                 Btn("Şimdi Değil", kind: .plain, key: "Esc") { model.page = nil }
                 Btn("Hepsini Sürdür", kind: .primary, key: "⏎") {
-                    pending.forEach { Restore.start($0) }
+                    // The area that was on screen comes back on screen, when one of its sessions is among these.
+                    let areas = pending.map { Restore.area(of: $0) }
+                    let returnTo = model.state.activeProject.flatMap { areas.contains($0) ? $0 : nil } ?? areas.first
+                    pending.forEach { Restore.start($0, returnTo: returnTo) }
                     model.page = nil
                 }
                 .keyboardShortcut(.defaultAction)

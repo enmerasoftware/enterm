@@ -269,15 +269,15 @@ enum Commands {
 /// Starts a tool the way the user would type it, so the program runs unchanged.
 enum ToolLauncher {
     /// A program the user added: a plain terminal that starts it, watched like the others.
-    static func start(_ program: CustomProgram, cwd: String? = nil) {
+    static func start(_ program: CustomProgram, cwd: String? = nil, continuing old: SessionInfo? = nil, then: ((SessionInfo) -> Void)? = nil) {
         var spec = SessionSpec(name: program.name, tool: .custom, cwd: cwd ?? AppModel.shared.focusedInfo?.cwd, rows: 30, cols: 100)
         var env = program.environment
         env["ENTERM_STARTUP"] = program.startLine
         spec.env = env
-        AppModel.shared.create(spec)
+        AppModel.shared.create(spec, continuing: old, then: then)
     }
 
-    static func start(_ tool: ToolKind, cwd: String? = nil, name: String? = nil, accountID: String? = nil, extraArguments: String = "", group: String? = nil, plan: ModelPlan? = nil, announcesQueue: Bool = true, then: ((SessionInfo) -> Void)? = nil) {
+    static func start(_ tool: ToolKind, cwd: String? = nil, name: String? = nil, accountID: String? = nil, extraArguments: String = "", group: String? = nil, plan: ModelPlan? = nil, announcesQueue: Bool = true, continuing old: SessionInfo? = nil, then: ((SessionInfo) -> Void)? = nil) {
         guard let command = tool.command else {
             AppModel.shared.newTerminal(cwd: cwd)
             return
@@ -306,11 +306,11 @@ enum ToolLauncher {
         env["ENTERM_STARTUP"] = extraArguments.isEmpty ? start : "\(start) \(extraArguments)"
         spec.env = env
         if let reason = PowerCenter.shared.blockReason() {
-            let queued = PowerCenter.shared.enqueue(spec, reason: reason, then: then)
+            let queued = PowerCenter.shared.enqueue(spec, reason: reason, continuing: old, then: then)
             if announcesQueue { PowerCenter.shared.announce(queued) }
             AppModel.shared.hint = "◷ Sırada: \(reason). Çalışan iş durmadı."
             return
         }
-        AppModel.shared.create(spec, then: then)
+        AppModel.shared.create(spec, continuing: old, then: then)
     }
 }

@@ -520,7 +520,8 @@ final class AppModel: ObservableObject {
         create(spec)
     }
 
-    func create(_ spec: SessionSpec, then: ((SessionInfo) -> Void)? = nil) {
+    /// `continuing` is the session from before a restart that this one takes the place of.
+    func create(_ spec: SessionSpec, continuing old: SessionInfo? = nil, then: ((SessionInfo) -> Void)? = nil) {
         var request = WireMessage(op: "create")
         request.spec = spec
         connection.request(request) { [weak self] reply in
@@ -530,6 +531,7 @@ final class AppModel: ObservableObject {
                     self.sessions.append(info)
                 }
                 self.ensureHost(info)
+                if let old { self.inherit(info, from: old) }
                 let isNewProject = self.state.projects[info.id] == nil && self.startingFromHome
                 self.assignProject(info)
                 if isNewProject, SettingsStore.shared.settings.defaultBoardView { self.page = .board }

@@ -253,6 +253,22 @@ extension AppModel {
         state.activeProject = name
     }
 
+    /// A session that comes back after a restart is a new one. It takes over the area, the place on the canvas
+    /// and the group of the one it continues, so every area looks the way it was left.
+    func inherit(_ created: SessionInfo, from old: SessionInfo) {
+        state.projects[created.id] = project(of: old)
+        if let position = state.positions[old.id] { state.positions[created.id] = position }
+        if let size = state.sizes[old.id] { state.sizes[created.id] = size }
+        for index in state.groups.indices {
+            if let member = state.groups[index].members.firstIndex(of: old.id) { state.groups[index].members[member] = created.id }
+        }
+        state.projects[old.id] = nil
+        state.positions[old.id] = nil
+        state.sizes[old.id] = nil
+        startingFromHome = false
+        showHome = false
+    }
+
     // MARK: Views on the canvas
 
     func addItem(_ kind: ItemKind, text: String = "") {
