@@ -11,7 +11,7 @@ Downloads and the signed update feed for every version are on the
 
 ## [Unreleased]
 
-## [0.1.7] - 2026-12-20
+## [0.1.7] - 2026-12-22
 
 ### Added
 
