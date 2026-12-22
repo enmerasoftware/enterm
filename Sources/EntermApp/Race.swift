@@ -581,13 +581,8 @@ final class RaceLaneView: NSView {
     }
 
     static func medal(_ place: Int?) -> NSColor? {
-        switch place {
-        case 1?: return .hex(0xF4C84A)
-        case 2?: return .hex(0xC9D1D6)
-        case 3?: return .hex(0xD39A6A)
-        case _?: return Theme.palette.text3
-        case nil: return nil
-        }
+        guard let place else { return nil }
+        return Tone.medal(place).map { .dark($0) } ?? Theme.palette.text3
     }
 
     /// "3 dosya"; English counts one apart.

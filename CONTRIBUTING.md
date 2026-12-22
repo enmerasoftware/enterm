@@ -166,6 +166,8 @@ Look at `git log` for the tone:
 - Run `swift test` before opening it; CI runs the core tests, the relay tests and the strings check on
   every pull request.
 - Run `scripts/strings.py` when you changed any on-screen text, and add the English.
+- Run `scripts/design.py --check` when you changed a screen. Colours, gaps, corners and symbols come from the
+  [design language](docs/design.md).
 - For interface changes attach screenshots in light and dark mode, and check the screen in both English
   and Turkish.
 - Update the docs, `skills/README.md` or `CHANGELOG.md` (under **Unreleased**) when behaviour changes.

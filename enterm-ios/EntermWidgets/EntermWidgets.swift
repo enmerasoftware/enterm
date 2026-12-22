@@ -7,9 +7,11 @@ struct EntermWidgets: WidgetBundle {
     var body: some Widget { AgentActivityWidget() }
 }
 
-/// Plain colours: a Live Activity draws outside the app's theme, on any wallpaper.
-private let lime = Color(red: 0.84, green: 0.95, blue: 0.27)
-private let amber = Color(red: 1.0, green: 0.72, blue: 0.24)
+/// The dark side of the shared colours: a Live Activity draws outside the app's theme, on any wallpaper.
+private func dark(_ tone: Tone) -> Color {
+    Color(red: Double((tone.dark >> 16) & 0xff) / 255, green: Double((tone.dark >> 8) & 0xff) / 255, blue: Double(tone.dark & 0xff) / 255)
+}
+private let alive = dark(.add), asking = dark(.need)
 
 struct AgentActivityWidget: Widget {
     var body: some WidgetConfiguration {
@@ -21,22 +23,22 @@ struct AgentActivityWidget: Widget {
             let state = context.state
             return DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
-                    Label("\(state.working)", systemImage: "bolt.fill").foregroundStyle(lime)
+                    Label("\(state.working)", systemImage: Icon.working).foregroundStyle(alive)
                 }
                 DynamicIslandExpandedRegion(.trailing) {
-                    if state.waiting > 0 { Label("\(state.waiting)", systemImage: "hand.raised.fill").foregroundStyle(amber) }
+                    if state.waiting > 0 { Label("\(state.waiting)", systemImage: Icon.waiting).foregroundStyle(asking) }
                 }
                 DynamicIslandExpandedRegion(.bottom) {
                     Text("\(state.lead) · \(state.leadStatus)").font(.footnote).lineLimit(1)
                 }
             } compactLeading: {
-                Image(systemName: "bolt.fill").foregroundStyle(lime)
+                Image(systemName: Icon.working).foregroundStyle(alive)
             } compactTrailing: {
                 Text(state.waiting > 0 ? "\(state.waiting)!" : "\(state.working)")
-                    .foregroundStyle(state.waiting > 0 ? amber : lime)
+                    .foregroundStyle(state.waiting > 0 ? asking : alive)
             } minimal: {
-                Image(systemName: state.waiting > 0 ? "hand.raised.fill" : "bolt.fill")
-                    .foregroundStyle(state.waiting > 0 ? amber : lime)
+                Image(systemName: state.waiting > 0 ? Icon.waiting : Icon.working)
+                    .foregroundStyle(state.waiting > 0 ? asking : alive)
             }
         }
     }
@@ -46,21 +48,21 @@ private struct LockScreenView: View {
     let state: AgentActivityAttributes.ContentState
     let mac: String
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: Space.s) {
             HStack {
                 Text("Enterm · \(mac)").font(.caption).foregroundStyle(.secondary)
                 Spacer()
                 Text(state.updatedAt, style: .time).font(.caption).foregroundStyle(.secondary)
             }
-            HStack(spacing: 16) {
-                Label("\(state.working) Çalışıyor", systemImage: "bolt.fill").foregroundStyle(lime)
+            HStack(spacing: Space.l) {
+                Label("\(state.working) Çalışıyor", systemImage: Icon.working).foregroundStyle(alive)
                 if state.waiting > 0 {
-                    Label("\(state.waiting) Onay Bekliyor", systemImage: "hand.raised.fill").foregroundStyle(amber)
+                    Label("\(state.waiting) Onay Bekliyor", systemImage: Icon.waiting).foregroundStyle(asking)
                 }
             }
             .font(.subheadline.weight(.semibold))
             Text("\(state.lead) · \(state.leadStatus)").font(.footnote).foregroundStyle(.white).lineLimit(1)
         }
-        .padding(14)
+        .padding(Space.m)
     }
 }

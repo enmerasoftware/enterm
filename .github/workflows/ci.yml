@@ -25,3 +25,5 @@ jobs:
         run: node --test relay/server.test.mjs
       - name: English for every on-screen string
         run: python3 scripts/strings.py --check
+      - name: Design language
+        run: python3 scripts/design.py --check

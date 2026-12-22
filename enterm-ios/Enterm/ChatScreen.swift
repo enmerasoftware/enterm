@@ -63,26 +63,26 @@ struct ChatPane: View {
     @FocusState private var typing: Bool
 
     var body: some View {
-        VStack(spacing: 0) {
+        VStack(spacing: Space.none) {
             ScrollViewReader { reader in
                 ScrollView {
-                    LazyVStack(alignment: .leading, spacing: 14) {
+                    LazyVStack(alignment: .leading, spacing: Space.m) {
                         if feed.items.isEmpty {
                             DimTxt(feed.missing ? "Konuşma dosyası henüz yok. İlk yanıttan sonra burada görünür." : "Konuşma okunuyor.")
-                                .padding(.top, 24)
+                                .padding(.top, Space.xl)
                         }
                         ForEach(feed.items) { item in
                             PhoneChatRow(item: item)
                         }
                         if info.status == .running {
-                            HStack(spacing: 8) {
+                            HStack(spacing: Space.s) {
                                 Circle().fill(Palette.add).frame(width: 6, height: 6)
                                 DimTxt(info.lastActivity ?? "Çalışıyor")
                             }
                         }
                         Color.clear.frame(height: 1).id("end")
                     }
-                    .padding(16)
+                    .padding(Space.l)
                 }
                 .scrollDismissesKeyboard(.interactively)
                 .onChange(of: feed.items.count) { _ in withAnimation(.easeOut(duration: 0.2)) { reader.scrollTo("end", anchor: .bottom) } }
@@ -96,28 +96,19 @@ struct ChatPane: View {
     }
 
     private var inputBar: some View {
-        HStack(alignment: .bottom, spacing: 10) {
+        HStack(alignment: .bottom, spacing: Space.s) {
             TextField("Yanıt yazın", text: $draft, axis: .vertical)
                 .lineLimit(1...5)
                 .focused($typing)
-                .padding(.horizontal, 12)
-                .padding(.vertical, 10)
+                .padding(.horizontal, Space.m)
+                .padding(.vertical, Space.s)
+                .frame(minHeight: Height.touch)
                 .background(Palette.field)
-                .cornerRadius(10)
-            Button(action: send) {
-                Image(systemName: "arrow.up")
-                    .font(.body.weight(.bold))
-                    .foregroundColor(Palette.btnfg)
-                    .frame(width: 40, height: 40)
-                    .background(draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? Palette.fillSelected : Palette.btn)
-                    .clipShape(Circle())
-            }
-            .buttonStyle(.plain)
-            .disabled(draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-            .accessibilityLabel("Gönder")
+                .cornerRadius(Radius.control)
+            SendButton(label: "Gönder", enabled: !draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, action: send)
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 8)
+        .padding(.horizontal, Space.m)
+        .padding(.vertical, Space.s)
         .background(Palette.surface1)
         .overlay(alignment: .top) { Rectangle().fill(Palette.hair).frame(height: 1) }
     }
@@ -144,20 +135,20 @@ private struct PhoneChatRow: View {
                     .font(.body)
                     .foregroundColor(Palette.text1)
                     .textSelection(.enabled)
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 9)
+                    .padding(.horizontal, Space.m)
+                    .padding(.vertical, Space.s)
                     .background(Palette.surface2)
-                    .cornerRadius(14)
+                    .cornerRadius(Radius.card)
             }
         case .assistant:
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: Space.s) {
                 ForEach(Array(MarkdownBlock.parse(item.text).enumerated()), id: \.offset) { _, block in
                     PhoneMarkdownBlock(block: block)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         case .tool:
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
+            HStack(alignment: .firstTextBaseline, spacing: Space.s) {
                 Circle().fill(Palette.add).frame(width: 5, height: 5).alignmentGuide(.firstTextBaseline) { $0[.bottom] - 1 }
                 Text(item.text)
                     .font(Font.mono)
@@ -177,16 +168,16 @@ private struct PhoneMarkdownBlock: View {
         case .paragraph(let text):
             Text(inline(text)).font(.body).foregroundColor(Palette.text1).textSelection(.enabled)
         case .bullet(let text):
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
+            HStack(alignment: .firstTextBaseline, spacing: Space.s) {
                 Text("•").foregroundColor(Palette.text2)
                 Text(inline(text)).font(.body).foregroundColor(Palette.text1)
             }
         case .code(let text):
             ScrollView(.horizontal, showsIndicators: false) {
-                Text(text).font(Font.mono).foregroundColor(Palette.text1).padding(10)
+                Text(text).font(Font.mono).foregroundColor(Palette.text1).padding(Space.s)
             }
             .background(Palette.field)
-            .cornerRadius(8)
+            .cornerRadius(Radius.control)
         }
     }
 

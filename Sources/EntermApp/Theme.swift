@@ -1,7 +1,8 @@
 import AppKit
+import EntermCore
 import SwiftUI
 
-/// The tokens of `tasarim/kabuk-olculeri.md`. The terminal keeps its own two colours.
+/// The shared design language (`EntermCore/DesignTokens.swift`) in the Mac's colours. The terminal keeps its own two.
 struct Palette {
     let terminal, terminalText: NSColor
     let surface0, surface1, surface2, surface3: NSColor
@@ -15,25 +16,24 @@ struct Palette {
     let shadowBox, shadowFloat: NSColor
 
     static let dark = Palette(
-        terminal: .hex(0x07090A), terminalText: .hex(0xE7EBE6),
-        surface0: .hex(0x0B0E0F), surface1: .hex(0x14181A), surface2: .hex(0x1C2123), surface3: .hex(0x262C2E),
-        text1: .hex(0xECEFEC), text2: .hex(0xAEB7B3), text3: .hex(0x858F8B),
-        hair: .white(0.08), hair2: .white(0.16), focus: .white(0.40), fill: .white(0.07), fillSelected: .white(0.14), knob: .white(0.28),
-        need: .hex(0xD8EE4E), limit: .hex(0xF2A552), err: .hex(0xF47F78), add: .hex(0x86D19A),
-        btn: .hex(0xD8EE4E), btnfg: .hex(0x10140A), g1: .hex(0x7FA6FF), g2: .hex(0xB79CFF),
+        terminal: .dark(.field), terminalText: .dark(.fieldText),
+        surface0: .dark(.surface0), surface1: .dark(.surface1), surface2: .dark(.surface2), surface3: .dark(.surface3),
+        text1: .dark(.text1), text2: .dark(.text2), text3: .dark(.text3),
+        hair: .dark(.hair), hair2: .dark(.hair2), focus: .dark(.focus), fill: .dark(.fill), fillSelected: .dark(.fillSelected), knob: .dark(.knob),
+        need: .dark(.need), limit: .dark(.limit), err: .dark(.err), add: .dark(.add),
+        btn: .dark(.btn), btnfg: .dark(.btnfg), g1: .dark(.g1), g2: .dark(.g2),
         scrim: NSColor(srgbRed: 3 / 255, green: 5 / 255, blue: 5 / 255, alpha: 0.60),
         shadowBox: NSColor.black.withAlphaComponent(0.35), shadowFloat: NSColor.black.withAlphaComponent(0.45))
 
     static let light = Palette(
-        terminal: .hex(0xECEBE4), terminalText: .hex(0x161C1A),
-        surface0: .hex(0xE4E3DC), surface1: .hex(0xF4F3EE), surface2: .hex(0xFFFFFF), surface3: .hex(0xE9E8E1),
-        text1: .hex(0x161C1A), text2: .hex(0x4C5652), text3: .hex(0x5C6662),
-        hair: .black(0.10), hair2: .black(0.18), focus: .black(0.45), fill: .black(0.05), fillSelected: .black(0.10), knob: .black(0.28),
-        need: .hex(0x556300), limit: .hex(0x9C4E08), err: .hex(0xAE241C), add: .hex(0x1B7038),
-        btn: .hex(0xD8EE4E), btnfg: .hex(0x10140A), g1: .hex(0x2C57C4), g2: .hex(0x6A45C4),
+        terminal: .light(.field), terminalText: .light(.fieldText),
+        surface0: .light(.surface0), surface1: .light(.surface1), surface2: .light(.surface2), surface3: .light(.surface3),
+        text1: .light(.text1), text2: .light(.text2), text3: .light(.text3),
+        hair: .light(.hair), hair2: .light(.hair2), focus: .light(.focus), fill: .light(.fill), fillSelected: .light(.fillSelected), knob: .light(.knob),
+        need: .light(.need), limit: .light(.limit), err: .light(.err), add: .light(.add),
+        btn: .light(.btn), btnfg: .light(.btnfg), g1: .light(.g1), g2: .light(.g2),
         scrim: NSColor(srgbRed: 60 / 255, green: 62 / 255, blue: 50 / 255, alpha: 0.35),
-        shadowBox: NSColor(srgbRed: 40 / 255, green: 44 / 255, blue: 30 / 255, alpha: 0.12),
-        shadowFloat: NSColor(srgbRed: 40 / 255, green: 44 / 255, blue: 30 / 255, alpha: 0.16))
+        shadowBox: NSColor(srgbRed: 40 / 255, green: 44 / 255, blue: 30 / 255, alpha: 0.12), shadowFloat: NSColor(srgbRed: 40 / 255, green: 44 / 255, blue: 30 / 255, alpha: 0.16))
 
     // The names most pages were written with.
     var fg: NSColor { text1 }
@@ -109,9 +109,9 @@ enum Theme {
     static func uiFont(_ style: TextStyle = .body, weight: Font.Weight = .regular) -> Font {
         Font.system(size: style.size, weight: weight)
     }
-    static let cornerControl: CGFloat = 6
-    static let cornerCard: CGFloat = 8
-    static let cornerFloat: CGFloat = 12
+    static let cornerControl = Radius.small
+    static let cornerCard = Radius.control
+    static let cornerFloat = Radius.card
 }
 
 extension NSColor {
@@ -120,6 +120,8 @@ extension NSColor {
                 green: CGFloat((value >> 8) & 0xff) / 255,
                 blue: CGFloat(value & 0xff) / 255, alpha: 1)
     }
+    static func dark(_ tone: Tone) -> NSColor { hex(tone.dark).withAlphaComponent(tone.darkAlpha) }
+    static func light(_ tone: Tone) -> NSColor { hex(tone.light).withAlphaComponent(tone.lightAlpha) }
     static func white(_ alpha: CGFloat) -> NSColor { NSColor(srgbRed: 1, green: 1, blue: 1, alpha: alpha) }
     static func black(_ alpha: CGFloat) -> NSColor { NSColor(srgbRed: 0, green: 0, blue: 0, alpha: alpha) }
 }

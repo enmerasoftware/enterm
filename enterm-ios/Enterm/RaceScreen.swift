@@ -6,8 +6,8 @@ import SwiftUI
 struct RaceScreen: View {
     @EnvironmentObject var model: PhoneModel
     var body: some View {
-        VStack(spacing: 0) {
-            RouteHeader(back: "Ayarlar", trailing: "Yarışlar")
+        VStack(spacing: Space.none) {
+            RouteHeader(back: "Geri", trailing: "Yarışlar")
             Loaded(call: PhoneCall("races"), type: [Race].self) { races, reload in
                 RaceList(races: races, reload: reload)
             }
@@ -25,22 +25,22 @@ private struct RaceList: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: Space.m) {
                 if races.isEmpty {
-                    VStack(spacing: 12) {
-                        Image(systemName: "flag.checkered").font(.system(size: 34)).foregroundColor(Palette.text3)
+                    VStack(spacing: Space.m) {
+                        Image(systemName: Icon.races).font(.symbol).foregroundColor(Palette.text3)
                         Txt("Henüz Yarış Yok", bold: true)
                         DimTxt("Mac'te ⋯ menüsünden Yarış Başlat'ı seçin. Aynı görev birkaç ajana verilir, kazananı buradan da seçersiniz.")
                             .multilineTextAlignment(.center)
                     }
                     .frame(maxWidth: .infinity)
-                    .padding(.top, 48)
+                    .padding(.top, Space.xxl)
                 } else {
                     ForEach(races) { race in RaceCard(race: race, reload: reload) }
                 }
             }
-            .padding(.horizontal, 16)
-            .padding(.bottom, 24)
+            .padding(.horizontal, Space.l)
+            .padding(.bottom, Space.xl)
         }
         .onReceive(tick) { _ in
             if races.contains(where: { !$0.closed && !$0.isFinished }) { reload() }
@@ -59,11 +59,11 @@ private struct RaceCard: View {
     var body: some View {
         Card {
             Txt(race.task, bold: true).lineLimit(3)
-            HStack(spacing: 6) {
+            HStack(spacing: Space.s) {
                 Circle().fill(statusColor).frame(width: 7, height: 7)
                 Txt(status, color: Palette.text2, style: .subheadline)
             }
-            VStack(spacing: 0) {
+            VStack(spacing: Space.none) {
                 ForEach(Array(race.standings.enumerated()), id: \.element.id) { index, entrant in
                     if index > 0 { Rectangle().fill(Palette.hair).frame(height: 1) }
                     row(entrant)
@@ -111,38 +111,38 @@ private struct RaceCard: View {
     private func row(_ entrant: RaceEntrant) -> some View {
         let place = race.place(of: entrant.branch)
         let winner = race.winner == entrant.branch
-        return HStack(spacing: 12) {
+        return HStack(spacing: Space.m) {
             ZStack {
                 Circle().fill(Self.medal(place)).frame(width: 30, height: 30)
                 Text(verbatim: place.map { "\($0)" } ?? "…")
                     .font(.subheadline.weight(.bold))
                     .foregroundColor(place == nil ? Palette.text2 : Palette.btnfg)
             }
-            VStack(alignment: .leading, spacing: 2) {
-                HStack(spacing: 6) {
+            VStack(alignment: .leading, spacing: Space.xxs) {
+                HStack(spacing: Space.s) {
                     Txt(entrant.title, weight: .semibold).lineLimit(1)
-                    if winner { Image(systemName: "trophy.fill").font(.caption).foregroundColor(Palette.need) }
+                    if winner { Image(systemName: Icon.winner).font(.caption).foregroundColor(Palette.need) }
                 }
                 Txt("\(Self.clock(entrant.duration)) · \(Self.files(entrant.stat.files)) · +\(entrant.stat.insertions) −\(entrant.stat.deletions)",
                     color: Palette.text2, style: .footnote).lineLimit(1)
+                if let touched = entrant.touchedTests, !touched.isEmpty {
+                    // Not a verdict: an existing test can change for a good reason. The person reads the diff on the Mac.
+                    Txt("⚠ Var olan testleri değiştirdi", color: Palette.limit, style: .footnote, weight: .semibold)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Txt(touched.prefix(3).joined(separator: ", ") + (touched.count > 3 ? " +\(touched.count - 3)" : ""), color: Palette.text2, style: .footnote)
+                        .lineLimit(1).truncationMode(.middle)
+                }
                 if let tests = entrant.tests {
                     Txt(tests == .passed ? "✓ Testler Geçti" : (tests == .failed ? "✗ Testler Kaldı" : "Test Sürüyor…"),
                         color: tests == .passed ? Palette.add : (tests == .failed ? Palette.err : Palette.text2), style: .footnote, weight: .medium)
                 }
             }
-            Spacer(minLength: 8)
+            Spacer(minLength: Space.s)
             if !race.closed, race.isFinished {
-                Button { merging = entrant } label: {
-                    Txt("Kazanan Bu", color: Palette.btnfg, style: .subheadline, weight: .semibold)
-                        .padding(.horizontal, 12)
-                        .frame(minHeight: 36)
-                        .background(Palette.btn)
-                        .clipShape(Capsule())
-                }
-                .buttonStyle(.plain)
+                PillButton(title: "Kazanan Bu") { merging = entrant }
             }
         }
-        .padding(.vertical, 10)
+        .padding(.vertical, Space.s)
     }
 
     private func send(_ call: PhoneCall, success: Bool = false) {
@@ -159,13 +159,8 @@ private struct RaceCard: View {
     }
 
     static func medal(_ place: Int?) -> Color {
-        switch place {
-        case 1?: return Color(hex: 0xF4C84A)
-        case 2?: return Color(hex: 0xC9D1D6)
-        case 3?: return Color(hex: 0xD39A6A)
-        case _?: return Palette.text3
-        case nil: return Palette.fill
-        }
+        guard let place else { return Palette.fill }
+        return Tone.medal(place).map { Color($0) } ?? Palette.text3
     }
 
     static func clock(_ seconds: TimeInterval?) -> String {

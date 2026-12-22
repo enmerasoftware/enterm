@@ -2,16 +2,17 @@ import EntermCore
 import SwiftUI
 import UIKit
 
-/// The Mac's tokens (`tasarim/kabuk-olculeri.md`). The terminal has its own colours and stays dark in both themes.
+/// The shared design language (`Sources/EntermCore/DesignTokens.swift`) in the phone's colours.
+/// The terminal has its own colours and stays dark in both themes.
 enum Palette {
-    static let surface0 = pair(0x0B0E0F, 0xE4E3DC), surface1 = pair(0x14181A, 0xF4F3EE), surface2 = pair(0x1C2123, 0xFFFFFF)
-    static let text1 = pair(0xECEFEC, 0x161C1A), text2 = pair(0xAEB7B3, 0x4C5652), text3 = pair(0x858F8B, 0x5C6662)
-    static let hair = alpha(0.08, 0.10), hair2 = alpha(0.16, 0.18), fill = alpha(0.07, 0.05), fillSelected = alpha(0.14, 0.10)
-    static let need = pair(0xD8EE4E, 0x556300), limit = pair(0xF2A552, 0x9C4E08), err = pair(0xF47F78, 0xAE241C), add = pair(0x86D19A, 0x1B7038)
-    static let btn = Color(hex: 0xD8EE4E), btnfg = Color(hex: 0x10140A)
+    static let surface0 = Color(Tone.surface0), surface1 = Color(Tone.surface1), surface2 = Color(Tone.surface2)
+    static let text1 = Color(Tone.text1), text2 = Color(Tone.text2), text3 = Color(Tone.text3)
+    static let hair = Color(Tone.hair), hair2 = Color(Tone.hair2), fill = Color(Tone.fill), fillSelected = Color(Tone.fillSelected)
+    static let need = Color(Tone.need), limit = Color(Tone.limit), err = Color(Tone.err), add = Color(Tone.add)
+    static let btn = Color(Tone.btn), btnfg = Color(Tone.btnfg)
     /// Fields follow the theme. Only what a program wrote stays on the terminal's own ground.
-    static let field = pair(0x07090A, 0xECEBE4)
-    static let terminal = Color(hex: 0x000000), terminalText = Color(hex: 0xE7EBE6)
+    static let field = Color(Tone.field)
+    static let terminal = Color.black, terminalText = Color(uiColor: terminalForeground(dark: true))
 
     // The names the screens were written with.
     static var bg: Color { surface0 }
@@ -23,25 +24,19 @@ enum Palette {
     static var dim: Color { text2 }
 
     /// One colour around the terminal and under it: SwiftTerm's iOS renderer draws its cells on black.
-    static func terminalBackground(dark: Bool) -> UIColor { uiColor(0x000000) }
-    static func terminalForeground(dark: Bool) -> UIColor { uiColor(0xE7EBE6) }
+    static func terminalBackground(dark: Bool) -> UIColor { .black }
+    static func terminalForeground(dark: Bool) -> UIColor { UIColor(Tone.fieldText.dark, alpha: 1) }
+}
 
-    private static func pair(_ dark: UInt32, _ light: UInt32) -> Color {
-        Color(UIColor { $0.userInterfaceStyle == .light ? uiColor(light) : uiColor(dark) })
-    }
-
-    private static func alpha(_ dark: CGFloat, _ light: CGFloat) -> Color {
-        Color(UIColor { $0.userInterfaceStyle == .light ? UIColor(white: 0, alpha: light) : UIColor(white: 1, alpha: dark) })
-    }
-
-    private static func uiColor(_ hex: UInt32) -> UIColor {
-        UIColor(red: CGFloat((hex >> 16) & 0xff) / 255, green: CGFloat((hex >> 8) & 0xff) / 255, blue: CGFloat(hex & 0xff) / 255, alpha: 1)
+extension UIColor {
+    convenience init(_ hex: UInt32, alpha: Double) {
+        self.init(red: CGFloat((hex >> 16) & 0xff) / 255, green: CGFloat((hex >> 8) & 0xff) / 255, blue: CGFloat(hex & 0xff) / 255, alpha: alpha)
     }
 }
 
 extension Color {
-    init(hex: UInt32) {
-        self.init(red: Double((hex >> 16) & 0xff) / 255, green: Double((hex >> 8) & 0xff) / 255, blue: Double(hex & 0xff) / 255)
+    init(_ tone: Tone) {
+        self.init(uiColor: UIColor { $0.userInterfaceStyle == .light ? UIColor(tone.light, alpha: tone.lightAlpha) : UIColor(tone.dark, alpha: tone.darkAlpha) })
     }
 }
 
@@ -50,6 +45,9 @@ extension Font {
     static let mono = Font.system(.footnote, design: .monospaced)
     static let monoBold = Font.system(.footnote, design: .monospaced).weight(.semibold)
     static let monoLarge = Font.system(.largeTitle, design: .monospaced).weight(.semibold)
+    /// The sign on the first screens and the one symbol of an empty or locked page.
+    static let sign = Font.system(size: 34, weight: .semibold, design: .monospaced)
+    static let symbol = Font.system(size: 34)
 }
 
 /// All text outside the terminal. Sizes come from the iOS styles, so they follow the system setting.
@@ -98,11 +96,11 @@ struct ActionButton: View {
                 .font(.headline)
                 .multilineTextAlignment(.center)
                 .foregroundColor(style == .primary ? Palette.btnfg : (style == .destructive ? Palette.err : Palette.text1))
-                .padding(.horizontal, 8)
-                .padding(.vertical, 4)
-                .frame(maxWidth: .infinity, minHeight: 44)
+                .padding(.horizontal, Space.s)
+                .padding(.vertical, Space.xs)
+                .frame(maxWidth: .infinity, minHeight: Height.touch)
                 .background(style == .primary ? Palette.btn : (style == .plain ? Color.clear : Palette.fill))
-                .cornerRadius(8)
+                .cornerRadius(Radius.control)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -116,12 +114,12 @@ struct ButtonPair<Secondary: View, Main: View>: View {
     @ViewBuilder let main: () -> Main
     var body: some View {
         if size.isAccessibilitySize {
-            VStack(spacing: 8) {
+            VStack(spacing: Space.s) {
                 main()
                 secondary()
             }
         } else {
-            HStack(spacing: 8) {
+            HStack(spacing: Space.s) {
                 secondary()
                 main()
             }
@@ -132,12 +130,88 @@ struct ButtonPair<Secondary: View, Main: View>: View {
 struct Card<Content: View>: View {
     @ViewBuilder var content: () -> Content
     var body: some View {
-        VStack(alignment: .leading, spacing: 8, content: content)
-            .padding(12)
+        VStack(alignment: .leading, spacing: Space.s, content: content)
+            .padding(Space.m)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Palette.surface1)
-            .overlay(RoundedRectangle(cornerRadius: 12).stroke(Palette.hair))
-            .cornerRadius(12)
+            .cardGround()
+    }
+}
+
+extension View {
+    /// The ground of every card and group: one colour, one line, one corner.
+    func cardGround(_ fill: Color = Palette.surface1, line: Color = Palette.hair) -> some View {
+        background(fill).overlay(RoundedRectangle(cornerRadius: Radius.card).stroke(line)).cornerRadius(Radius.card)
+    }
+}
+
+/// The main action where a full-width button does not fit: a round-ended one as wide as its words, or as its row.
+struct PillButton: View {
+    let title: String
+    var symbol: String?
+    var wide = false
+    let action: () -> Void
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: Space.s) {
+                if let symbol { Image(systemName: symbol) }
+                Text(title)
+            }
+            .font(wide ? .headline : .subheadline.weight(.semibold))
+            .foregroundColor(Palette.btnfg)
+            .padding(.horizontal, Space.m)
+            .frame(maxWidth: wide ? .infinity : nil, minHeight: wide ? Height.row : Height.touch)
+            .background(Palette.btn)
+            .clipShape(Capsule())
+            .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+/// The round arrow at the end of every writing line.
+struct SendButton: View {
+    let label: String
+    let enabled: Bool
+    let action: () -> Void
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: Icon.up).font(.body.weight(.bold)).foregroundColor(Palette.btnfg)
+                .frame(width: Height.touch, height: Height.touch).background(Palette.btn).clipShape(Circle()).contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .opacity(enabled ? 1 : 0.4)
+        .disabled(!enabled)
+        .accessibilityLabel(label)
+    }
+}
+
+/// A setting with more choices than fit side by side: its value, and a menu behind it.
+struct MenuRow: View {
+    let title: String
+    let value: String
+    let options: [(String, () -> Void)]
+    var body: some View {
+        Menu {
+            ForEach(options.indices, id: \.self) { index in Button(L(options[index].0), action: options[index].1) }
+        } label: { MenuRowLabel(title: title, value: value) }
+    }
+}
+
+/// A menu shows the up-down mark iOS uses for a pop-up; what opens a page gets a chevron.
+struct MenuRowLabel: View {
+    let title: String
+    let value: String
+    var opensPage = false
+    var body: some View {
+        HStack(spacing: Space.s) {
+            Txt(title).lineLimit(1)
+            Spacer(minLength: Space.s)
+            Txt(value, color: Palette.text2).lineLimit(1).truncationMode(.middle)
+            Image(systemName: opensPage ? Icon.next : Icon.pick).font(.caption.weight(.semibold)).foregroundColor(Palette.text3)
+        }
+        .padding(.horizontal, Space.m)
+        .frame(minHeight: Height.row)
+        .contentShape(Rectangle())
     }
 }
 
@@ -145,8 +219,8 @@ struct ScreenTitle: View {
     let text: String
     var body: some View {
         Txt(text, style: .title3, weight: .semibold)
-            .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
-            .padding(.horizontal, 16)
+            .frame(maxWidth: .infinity, minHeight: Height.row, alignment: .leading)
+            .padding(.horizontal, Space.l)
     }
 }
 
@@ -154,12 +228,12 @@ struct ScreenTitle: View {
 struct BackLabel: View {
     let title: String
     var body: some View {
-        HStack(spacing: 4) {
-            Image(systemName: "chevron.left").font(.body.weight(.semibold))
+        HStack(spacing: Space.xs) {
+            Image(systemName: Icon.back).font(.body.weight(.semibold))
             Text(title).font(.body).lineLimit(1)
         }
         .foregroundColor(Palette.text1)
-        .frame(minHeight: 44)
+        .frame(minHeight: Height.touch)
         .contentShape(Rectangle())
     }
 }
@@ -186,20 +260,20 @@ struct TopBar<Leading: View, Trailing: View>: View {
     @ViewBuilder var trailing: () -> Trailing
     var body: some View {
         ZStack {
-            VStack(spacing: 1) {
+            VStack(spacing: Space.xxs) {
                 Txt(title, bold: true).lineLimit(1)
                 if let subtitle { Txt(subtitle, color: Palette.text2, style: .caption).lineLimit(1).truncationMode(.middle) }
             }
             .padding(.horizontal, 64)
             HStack {
                 // Fixed room on both sides, whatever is in it, so the middle is the middle.
-                leading().frame(width: 44, height: 44)
+                leading().frame(width: Height.touch, height: Height.touch)
                 Spacer()
-                trailing().frame(width: 44, height: 44)
+                trailing().frame(width: Height.touch, height: Height.touch)
             }
         }
-        .padding(.horizontal, 16)
-        .frame(minHeight: 56)
+        .padding(.horizontal, Space.l)
+        .frame(minHeight: Height.bar)
     }
 }
 
@@ -211,15 +285,15 @@ struct SwitchRow: View {
     @Binding var isOn: Bool
     var body: some View {
         Toggle(isOn: $isOn) {
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: Space.xxs) {
                 Txt(title)
                 if let note { Txt(note, color: Palette.text2, style: .footnote) }
             }
         }
         .tint(Palette.add)
-        .padding(.horizontal, 12)
-        .padding(.vertical, 10)
-        .frame(maxWidth: .infinity, minHeight: 44)
+        .padding(.horizontal, Space.m)
+        .padding(.vertical, Space.s)
+        .frame(maxWidth: .infinity, minHeight: Height.touch)
         .overlay(alignment: .top) { if grouped { Rectangle().fill(Palette.hair).frame(height: 1) } }
     }
 }
@@ -231,11 +305,11 @@ struct ChoiceRow<Value: Hashable>: View {
     let options: [(Value, String)]
     @Binding var value: Value
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: Space.s) {
             Txt(title)
             Choice(options: options, value: $value)
         }
-        .padding(12)
+        .padding(Space.m)
         .frame(maxWidth: .infinity, alignment: .leading)
         .overlay(alignment: .top) { if grouped { Rectangle().fill(Palette.hair).frame(height: 1) } }
     }
@@ -248,33 +322,33 @@ struct GroupLabel: View {
     var body: some View {
         Txt(text, color: Palette.text3, style: .footnote, weight: .semibold)
             .textCase(nil)
-            .padding(.horizontal, 4)
-            .padding(.top, 12)
+            .padding(.horizontal, Space.xs)
+            .padding(.top, Space.m)
     }
 }
 
 /// What a list says when it has nothing: a quiet symbol and one line, where the list would be.
 struct EmptyNote: View {
     let text: String
-    var symbol = "tray"
-    init(_ text: String, symbol: String = "tray") {
+    var symbol = Icon.empty
+    init(_ text: String, symbol: String = Icon.empty) {
         self.text = text
         self.symbol = symbol
     }
     var body: some View {
-        VStack(spacing: 8) {
+        VStack(spacing: Space.s) {
             Image(systemName: symbol).font(.title3).foregroundColor(Palette.text3)
             DimTxt(text).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
         }
-        .padding(16)
+        .padding(Space.l)
         .frame(maxWidth: .infinity, minHeight: 112)
-        .overlay(RoundedRectangle(cornerRadius: 12).stroke(Palette.hair, style: StrokeStyle(lineWidth: 1, dash: [4, 4])))
+        .overlay(RoundedRectangle(cornerRadius: Radius.card).stroke(Palette.hair, style: StrokeStyle(lineWidth: 1, dash: [4, 4])))
     }
 }
 
 extension View {
     /// The one margin of every scrolling page: 16 at the sides, room under the last row.
-    func page() -> some View { padding(.horizontal, 16).padding(.top, 8).padding(.bottom, 24) }
+    func page() -> some View { padding(.horizontal, Space.l).padding(.top, Space.s).padding(.bottom, Space.xl) }
 }
 
 /// A decision is felt as well as seen: success when allowed, a warning when denied.

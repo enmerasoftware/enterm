@@ -93,6 +93,8 @@ targets:
     sources:
       - path: EntermWidgets
       - path: Shared
+      # The design language alone: the extension has no other use for EntermCore.
+      - path: ../Sources/EntermCore/DesignTokens.swift
     dependencies:
       - sdk: WidgetKit.framework
       - sdk: SwiftUI.framework

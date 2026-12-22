@@ -14,15 +14,15 @@ struct RouteHeader: View {
     var action: (symbol: String, label: String, run: () -> Void)?
     var body: some View {
         TopBar(title: trailing ?? "", subtitle: subtitle) {
-            CircleControl(symbol: "chevron.left", label: back) { if !model.route.isEmpty { model.route.removeLast() } }
+            CircleControl(symbol: Icon.back, label: back) { if !model.route.isEmpty { model.route.removeLast() } }
         } trailing: {
             if let action {
                 CircleControl(symbol: action.symbol, label: action.label, action: action.run)
             } else if asksApproval {
-                Image(systemName: "diamond.fill")
+                Image(systemName: Icon.needsApproval)
                     .font(.footnote)
                     .foregroundColor(Palette.need)
-                    .frame(width: 44, height: 44)
+                    .frame(width: Height.touch, height: Height.touch)
                     .background(Palette.need.opacity(0.16))
                     .clipShape(Circle())
                     .accessibilityLabel(L("Onay İstiyor"))
@@ -48,11 +48,9 @@ extension EnvironmentValues {
 struct NavGroup<Content: View>: View {
     @ViewBuilder let content: () -> Content
     var body: some View {
-        VStack(spacing: 0, content: content)
+        VStack(spacing: Space.none, content: content)
             .environment(\.navGrouped, true)
-            .background(Palette.surface1)
-            .overlay(RoundedRectangle(cornerRadius: 12).stroke(Palette.hair))
-            .cornerRadius(12)
+            .cardGround()
     }
 }
 
@@ -69,15 +67,15 @@ struct NavRow: View {
     }
     var body: some View {
         Button(action: action) {
-            HStack(spacing: 12) {
+            HStack(spacing: Space.m) {
                 if let icon { Image(systemName: icon).foregroundColor(Palette.text2).frame(width: iconBox) }
                 Txt(title).multilineTextAlignment(.leading)
-                Spacer(minLength: 8)
-                Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundColor(Palette.text3)
+                Spacer(minLength: Space.s)
+                Image(systemName: Icon.next).font(.footnote.weight(.semibold)).foregroundColor(Palette.text3)
             }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 8)
-            .frame(maxWidth: .infinity, minHeight: 44)
+            .padding(.horizontal, Space.m)
+            .padding(.vertical, Space.s)
+            .frame(maxWidth: .infinity, minHeight: Height.touch)
             .background(grouped ? Color.clear : Palette.surface1)
             .overlay(alignment: .top) { if grouped { Rectangle().fill(Palette.hair).frame(height: 1) } }
             .cornerRadius(grouped ? 0 : 12)
@@ -96,17 +94,17 @@ struct PickRow: View {
     let action: () -> Void
     var body: some View {
         Button(action: action) {
-            HStack(spacing: 12) {
-                VStack(alignment: .leading, spacing: 2) {
+            HStack(spacing: Space.m) {
+                VStack(alignment: .leading, spacing: Space.xxs) {
                     Txt(title, weight: selected ? .medium : nil).lineLimit(2).truncationMode(.middle).multilineTextAlignment(.leading)
                     if let note { Txt(note, color: Palette.text2, style: .footnote).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true) }
                 }
-                Spacer(minLength: 8)
-                Image(systemName: "checkmark").font(.footnote.weight(.semibold)).foregroundColor(Palette.text1).opacity(selected ? 1 : 0)
+                Spacer(minLength: Space.s)
+                Image(systemName: Icon.check).font(.footnote.weight(.semibold)).foregroundColor(Palette.text1).opacity(selected ? 1 : 0)
             }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 10)
-            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+            .padding(.horizontal, Space.m)
+            .padding(.vertical, Space.s)
+            .frame(maxWidth: .infinity, minHeight: Height.touch, alignment: .leading)
             .background(selected ? Palette.fillSelected : Color.clear)
             .overlay(alignment: .top) { if grouped { Rectangle().fill(Palette.hair).frame(height: 1) } }
             .contentShape(Rectangle())
@@ -122,14 +120,14 @@ struct ValueRow: View {
     let title: String
     let value: String
     var body: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: Space.m) {
             Txt(title).lineLimit(1)
-            Spacer(minLength: 8)
+            Spacer(minLength: Space.s)
             Txt(value, color: Palette.text2, style: .subheadline).lineLimit(1).truncationMode(.middle)
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 8)
-        .frame(maxWidth: .infinity, minHeight: 44)
+        .padding(.horizontal, Space.m)
+        .padding(.vertical, Space.s)
+        .frame(maxWidth: .infinity, minHeight: Height.touch)
         .overlay(alignment: .top) { if grouped { Rectangle().fill(Palette.hair).frame(height: 1) } }
     }
 }
@@ -141,19 +139,17 @@ struct ChoiceCard: View {
     let action: () -> Void
     var body: some View {
         Button(action: action) {
-            HStack(spacing: 12) {
-                VStack(alignment: .leading, spacing: 2) {
+            HStack(spacing: Space.m) {
+                VStack(alignment: .leading, spacing: Space.xxs) {
                     Txt(title, bold: true).multilineTextAlignment(.leading)
                     DimTxt(note).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
                 }
-                Spacer(minLength: 8)
-                Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundColor(Palette.text3)
+                Spacer(minLength: Space.s)
+                Image(systemName: Icon.next).font(.footnote.weight(.semibold)).foregroundColor(Palette.text3)
             }
-            .padding(12)
-            .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
-            .background(Palette.surface1)
-            .overlay(RoundedRectangle(cornerRadius: 12).stroke(Palette.hair))
-            .cornerRadius(12)
+            .padding(Space.m)
+            .frame(maxWidth: .infinity, minHeight: Height.bar, alignment: .leading)
+            .cardGround()
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -164,9 +160,9 @@ struct ChoiceCard: View {
 struct BottomAction<Content: View>: View {
     @ViewBuilder let content: () -> Content
     var body: some View {
-        VStack(spacing: 8, content: content)
-            .padding(.horizontal, 16)
-            .padding(.vertical, 8)
+        VStack(spacing: Space.s, content: content)
+            .padding(.horizontal, Space.l)
+            .padding(.vertical, Space.s)
             .frame(maxWidth: .infinity)
             .background(Palette.bg)
             .overlay(alignment: .top) { Rectangle().fill(Palette.hair).frame(height: 1) }
@@ -179,25 +175,25 @@ struct Choice<Value: Hashable>: View {
     let options: [(Value, String)]
     @Binding var value: Value
     var body: some View {
-        let layout = size.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 2)) : AnyLayout(HStackLayout(spacing: 2))
+        let layout = size.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: Space.xxs)) : AnyLayout(HStackLayout(spacing: Space.xxs))
         layout {
             ForEach(options, id: \.0) { option in
                 let on = option.0 == value
                 Button { value = option.0 } label: {
                     Txt(option.1, color: on ? Palette.text1 : Palette.text2, style: .subheadline, weight: on ? .medium : .regular)
                         .multilineTextAlignment(.center)
-                        .padding(.horizontal, 4)
-                        .frame(maxWidth: .infinity, minHeight: 40)
+                        .padding(.horizontal, Space.xs)
+                        .frame(maxWidth: .infinity, minHeight: Height.choice)
                         .background(on ? Palette.fillSelected : Color.clear)
-                        .cornerRadius(6)
+                        .cornerRadius(Radius.small)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
             }
         }
-        .padding(2)
+        .padding(Space.xxs)
         .background(Palette.fill)
-        .cornerRadius(8)
+        .cornerRadius(Radius.control)
     }
 }
 
@@ -210,12 +206,12 @@ struct InputField: View {
             .foregroundColor(Palette.text1)
             .textInputAutocapitalization(.never)
             .autocorrectionDisabled()
-            .padding(.horizontal, 12)
-            .padding(.vertical, 8)
-            .frame(minHeight: 44)
+            .padding(.horizontal, Space.m)
+            .padding(.vertical, Space.s)
+            .frame(minHeight: Height.touch)
             .background(Palette.field)
-            .cornerRadius(8)
-            .overlay(RoundedRectangle(cornerRadius: 8).stroke(Palette.hair2))
+            .cornerRadius(Radius.control)
+            .overlay(RoundedRectangle(cornerRadius: Radius.control).stroke(Palette.hair2))
     }
 }
 
@@ -228,11 +224,11 @@ struct CommandText: View {
             .foregroundColor(Palette.terminalText)
             .textSelection(.enabled)
             .fixedSize(horizontal: false, vertical: true)
-            .padding(12)
+            .padding(Space.m)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(Palette.terminal)
-            .cornerRadius(8)
-            .overlay(RoundedRectangle(cornerRadius: 8).stroke(Palette.hair2))
+            .cornerRadius(Radius.control)
+            .overlay(RoundedRectangle(cornerRadius: Radius.control).stroke(Palette.hair2))
     }
 }
 
@@ -258,14 +254,14 @@ struct Loaded<T: Decodable, Content: View>: View {
                         generation += 1
                     }
                 }
-                .padding(16)
+                .padding(Space.l)
             } else {
-                HStack(spacing: 8) {
+                HStack(spacing: Space.s) {
                     ProgressView().controlSize(.small)
                     DimTxt("Bilgisayardan Okunuyor")
                 }
-                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                .padding(16)
+                .frame(maxWidth: .infinity, minHeight: Height.touch, alignment: .leading)
+                .padding(Space.l)
             }
         }
         .task(id: generation) {
@@ -294,7 +290,7 @@ struct FoundCardView: View {
 
     var body: some View {
         // A stack, not a group: an empty group is no view at all, and its task would never run.
-        VStack(spacing: 0) {
+        VStack(spacing: Space.none) {
             if let card, !dismissed {
                 Card {
                     Txt(card.title, bold: true)
@@ -345,7 +341,6 @@ struct RouteScreen: View {
             case .teamRoster: TeamRosterScreen()
             case .teamDecisions: TeamDecisionsScreen()
             case .report(let id): ReportScreen(id: id)
-            case .newOptions: NewOptionsScreen()
             case .install(let tool): InstallScreen(tool: tool)
             case .approval(let id): ApprovalDetailScreen(id: id)
             case .queued(let id): QueuedScreen(id: id)
@@ -367,15 +362,15 @@ struct DetailsScreen: View {
     @EnvironmentObject var model: PhoneModel
     let number: UInt32
     var body: some View {
-        VStack(spacing: 0) {
+        VStack(spacing: Space.none) {
             RouteHeader(back: "Oturum", trailing: "Ayrıntılar")
             if let info = model.session(number) {
                 ScrollView {
-                    VStack(alignment: .leading, spacing: 12) {
+                    VStack(alignment: .leading, spacing: Space.m) {
                         Card {
-                            HStack(spacing: 8) {
+                            HStack(spacing: Space.s) {
                                 Txt(model.title(info), bold: true).lineLimit(1)
-                                Spacer(minLength: 8)
+                                Spacer(minLength: Space.s)
                                 StatusText(info: info).fixedSize()
                             }
                             DimTxt(info.cwd).lineLimit(1).truncationMode(.middle)
@@ -385,35 +380,35 @@ struct DetailsScreen: View {
                                 Txt("Model ve Akış · \(info.tool.title)", bold: true)
                                 DimTxt(flow(info))
                                 ForEach(info.subagents ?? []) { agent in
-                                    HStack(spacing: 8) {
+                                    HStack(spacing: Space.s) {
                                         Txt(agent.type ?? "Alt Ajan").lineLimit(1)
-                                        Spacer(minLength: 8)
+                                        Spacer(minLength: Space.s)
                                         DimTxt(agent.running ? "● Çalışıyor" : "✓ Bitti")
                                     }
-                                    .frame(minHeight: 32)
+                                    .frame(minHeight: Height.line)
                                 }
                                 if info.tool == .codex { DimTxt("Codex alt ajan bilgisi kısmen gelir.") }
                                 LimitLines(limit: info.limit)
                             }
                         }
                         NavGroup {
-                            NavRow("Değişiklikler", icon: "arrow.triangle.branch") { model.route.append(.changes(number)) }
-                            NavRow("Tarayıcı", icon: "safari") { model.route.append(.browser(number)) }
-                            NavRow("Bağlantı Kur", icon: "link") { model.route.append(.linkTarget(number)) }
-                            NavRow("Mesajlar", icon: "bubble.left.and.bubble.right") { model.route.append(.messages(number)) }
-                            if info.tool != .terminal { NavRow("Yetki Kartı", icon: "checkmark.shield") { model.route.append(.card(number)) } }
+                            NavRow("Değişiklikler", icon: Icon.changes) { model.route.append(.changes(number)) }
+                            NavRow("Tarayıcı", icon: Icon.browser) { model.route.append(.browser(number)) }
+                            NavRow("Bağlantı Kur", icon: Icon.link) { model.route.append(.linkTarget(number)) }
+                            NavRow("Mesajlar", icon: Icon.messages) { model.route.append(.messages(number)) }
+                            if info.tool != .terminal { NavRow("Yetki Kartı", icon: Icon.approvals) { model.route.append(.card(number)) } }
                         }
                         ActionButton("Oturumu Kapat", style: .destructive) {
                             model.close(number)
                             model.route = []
                             model.openSession = nil
                         }
-                        .padding(.top, 8)
+                        .padding(.top, Space.s)
                     }
                     .page()
                 }
             } else {
-                EmptyNote("Oturum Bulunamadı", symbol: "questionmark.square.dashed").page()
+                EmptyNote("Oturum Bulunamadı", symbol: Icon.unknown).page()
             }
         }
     }
@@ -435,7 +430,7 @@ struct LimitLines: View {
     }
     @ViewBuilder private func line(_ title: String, _ window: LimitWindow) -> some View {
         if size.isAccessibilitySize {
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: Space.xxs) {
                 DimTxt("\(title) \(Loc.percent(Int(window.usedPercent)))")
                 if let resets = window.resetsAt { DimTxt(resets.turkish()) }
             }
@@ -457,22 +452,22 @@ struct ChangesScreen: View {
     let number: UInt32
     @State private var note = ""
     var body: some View {
-        VStack(spacing: 0) {
+        VStack(spacing: Space.none) {
             RouteHeader(back: model.session(number).map { model.title($0) } ?? "Oturum", trailing: "Değişiklikler")
             Loaded(call: PhoneCall("changes", number: number), type: PhoneChanges.self) { changes, reload in
                 ScrollView {
-                    VStack(alignment: .leading, spacing: 8) {
+                    VStack(alignment: .leading, spacing: Space.s) {
                         if !changes.isRepository {
-                            EmptyNote("Bu klasör bir git deposu değil.", symbol: "folder")
+                            EmptyNote("Bu klasör bir git deposu değil.", symbol: Icon.folder)
                         } else {
-                            HStack(spacing: 8) {
+                            HStack(spacing: Space.s) {
                                 Txt("\(changes.files.count) Dosya", bold: true)
-                                Spacer(minLength: 8)
+                                Spacer(minLength: Space.s)
                                 DimTxt(changes.branch).lineLimit(1).truncationMode(.middle)
                             }
-                            .frame(minHeight: 32)
+                            .frame(minHeight: Height.line)
                             if changes.files.isEmpty {
-                                EmptyNote("Değişiklik Yok.", symbol: "checkmark")
+                                EmptyNote("Değişiklik Yok.", symbol: Icon.check)
                             } else {
                                 NavGroup {
                                     ForEach(changes.files) { file in fileRow(file) }
@@ -482,7 +477,7 @@ struct ChangesScreen: View {
                         }
                         GroupLabel("Oturuma Not Bırak")
                         InputField(placeholder: "Not yazın", text: $note)
-                        Txt("Oturuma sizin yazınız olarak gider.", color: Palette.text2, style: .footnote).padding(.horizontal, 4)
+                        Txt("Oturuma sizin yazınız olarak gider.", color: Palette.text2, style: .footnote).padding(.horizontal, Space.xs)
                         ActionButton("Gönder", style: .primary) {
                             guard !note.isEmpty else { return }
                             model.input(number, Data((note + "\r").utf8))
@@ -500,15 +495,15 @@ struct ChangesScreen: View {
     /// The file's own name is the end of the path, so a long path loses its start, not its name.
     private func fileRow(_ file: PhoneChangedFile) -> some View {
         Button { model.route.append(.diff(number, file.path)) } label: {
-            HStack(spacing: 8) {
+            HStack(spacing: Space.s) {
                 Txt(file.path).lineLimit(1).truncationMode(.head)
-                Spacer(minLength: 8)
+                Spacer(minLength: Space.s)
                 if file.added > 0 { Txt("+\(file.added)", color: Palette.add, style: .subheadline) }
                 if file.removed > 0 { Txt("-\(file.removed)", color: Palette.err, style: .subheadline) }
-                Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundColor(Palette.text3)
+                Image(systemName: Icon.next).font(.footnote.weight(.semibold)).foregroundColor(Palette.text3)
             }
-            .padding(.horizontal, 12)
-            .frame(maxWidth: .infinity, minHeight: 44)
+            .padding(.horizontal, Space.m)
+            .frame(maxWidth: .infinity, minHeight: Height.touch)
             .overlay(alignment: .top) { Rectangle().fill(Palette.hair).frame(height: 1) }
             .contentShape(Rectangle())
         }
@@ -521,15 +516,15 @@ struct DiffScreen: View {
     let number: UInt32
     let path: String
     var body: some View {
-        VStack(spacing: 0) {
+        VStack(spacing: Space.none) {
             RouteHeader(back: "Değişiklikler", trailing: URL(fileURLWithPath: path).lastPathComponent)
             Loaded(call: PhoneCall("diff", number: number, args: ["path": path]), type: String.self) { text, _ in
                 if text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                    EmptyNote("Değişiklik Yok.", symbol: "checkmark").page()
+                    EmptyNote("Değişiklik Yok.", symbol: Icon.check).page()
                 } else {
                     // Lines are never wrapped: a diff reads by column.
                     ScrollView([.vertical, .horizontal]) {
-                        VStack(alignment: .leading, spacing: 0) {
+                        VStack(alignment: .leading, spacing: Space.none) {
                             ForEach(Array(text.split(separator: "\n", omittingEmptySubsequences: false).enumerated()), id: \.offset) { _, line in
                                 Text(verbatim: String(line))
                                     .font(.mono)
@@ -538,9 +533,9 @@ struct DiffScreen: View {
                                     .fixedSize()
                             }
                         }
-                        .padding(.horizontal, 16)
-                        .padding(.top, 8)
-                        .padding(.bottom, 24)
+                        .padding(.horizontal, Space.l)
+                        .padding(.top, Space.s)
+                        .padding(.bottom, Space.xl)
                     }
                 }
             }
@@ -566,11 +561,11 @@ struct BrowserScreen: View {
     @State private var text = ""
 
     var body: some View {
-        VStack(spacing: 0) {
+        VStack(spacing: Space.none) {
             RouteHeader(back: model.session(number).map { model.title($0) } ?? "Oturum",
                         trailing: state?.agent != nil && state?.userHasControl == false ? "● Ajan Kullanıyor" : "Tarayıcı")
-            VStack(alignment: .leading, spacing: 8) {
-                HStack(spacing: 8) {
+            VStack(alignment: .leading, spacing: Space.s) {
+                HStack(spacing: Space.s) {
                     InputField(placeholder: "localhost:5173", text: $address)
                     ActionButton("Aç") {
                         Task { _ = await model.call(PhoneCall("browserOpen", args: ["address": address]), as: PhoneNothing.self) }
@@ -592,17 +587,15 @@ struct BrowserScreen: View {
                         })
                     }
                     .background(Palette.surface1)
-                    .cornerRadius(12)
+                    .cornerRadius(Radius.card)
                 } else {
-                    VStack(spacing: 8) {
-                        Image(systemName: "safari").font(.title2).foregroundColor(Palette.text3)
+                    VStack(spacing: Space.s) {
+                        Image(systemName: Icon.browser).font(.title2).foregroundColor(Palette.text3)
                         DimTxt(state?.isOpen == true ? "Görüntü Bekleniyor" : "Tarayıcı Kapalı. Adres Yazıp Açın.").multilineTextAlignment(.center)
                     }
-                    .padding(16)
+                    .padding(Space.l)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .background(Palette.surface1)
-                    .overlay(RoundedRectangle(cornerRadius: 12).stroke(Palette.hair))
-                    .cornerRadius(12)
+                    .cardGround()
                 }
                 Txt("Görüntü bilgisayardan gelir. Devralınca parmakla kaydırın. İki parmakla yakınlaştırın.", color: Palette.text2, style: .footnote)
                     .fixedSize(horizontal: false, vertical: true)
@@ -610,7 +603,7 @@ struct BrowserScreen: View {
                     DimTxt("\(agent): \(step)").lineLimit(2).truncationMode(.tail)
                 }
                 if state?.userHasControl == true {
-                    HStack(spacing: 8) {
+                    HStack(spacing: Space.s) {
                         InputField(placeholder: "Odaktaki alana yaz", text: $text)
                         ActionButton("Yaz") {
                             let value = text
@@ -624,9 +617,9 @@ struct BrowserScreen: View {
                     ActionButton("Devral", style: .primary) { control(true) }
                 }
             }
-            .padding(.horizontal, 16)
-            .padding(.top, 8)
-            .padding(.bottom, 12)
+            .padding(.horizontal, Space.l)
+            .padding(.top, Space.s)
+            .padding(.bottom, Space.m)
         }
         .task {
             // Stops by itself when the screen goes away.
@@ -679,29 +672,27 @@ struct ZoomableImage: View {
 struct LinkTargetScreen: View {
     @EnvironmentObject var model: PhoneModel
     let number: UInt32
-    private let columns = [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)]
+    private let columns = [GridItem(.flexible(), spacing: Space.s), GridItem(.flexible(), spacing: Space.s)]
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
+        VStack(alignment: .leading, spacing: Space.none) {
             RouteHeader(back: "Vazgeç", trailing: "Bağlantı Kur", subtitle: "Adım 1 / 2")
             ScrollView {
-                VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: Space.s) {
                     Txt("\(model.session(number).map { model.title($0) } ?? "") Kime Bağlansın?", bold: true).lineLimit(2)
                     DimTxt("Sürükleme yok: kutuya dokunun.")
                     if model.sessions.count < 2 {
-                        EmptyNote("Bağlanacak Başka Oturum Yok.", symbol: "link")
+                        EmptyNote("Bağlanacak Başka Oturum Yok.", symbol: Icon.link)
                     } else {
-                        LazyVGrid(columns: columns, spacing: 8) {
+                        LazyVGrid(columns: columns, spacing: Space.s) {
                             ForEach(model.sessions.filter { $0.number != number }) { info in
                                 Button { model.route.append(.linkPermission(number, info.number)) } label: {
-                                    VStack(alignment: .leading, spacing: 8) {
+                                    VStack(alignment: .leading, spacing: Space.s) {
                                         Txt(model.title(info), bold: true).lineLimit(1)
                                         StatusText(info: info).lineLimit(1)
                                     }
-                                    .padding(12)
+                                    .padding(Space.m)
                                     .frame(maxWidth: .infinity, minHeight: 80, alignment: .topLeading)
-                                    .background(Palette.panel)
-                                    .overlay(RoundedRectangle(cornerRadius: 12).stroke(Palette.hair))
-                                    .cornerRadius(12)
+                                    .cardGround()
                                     .contentShape(Rectangle())
                                 }
                                 .buttonStyle(.plain)
@@ -709,7 +700,7 @@ struct LinkTargetScreen: View {
                         }
                     }
                     Loaded(call: PhoneCall("links"), type: [PhoneLink].self) { links, reload in
-                        VStack(alignment: .leading, spacing: 8) {
+                        VStack(alignment: .leading, spacing: Space.s) {
                             if !links.isEmpty { GroupLabel("Bağlantılar") }
                             ForEach(links) { link in
                                 Card {
@@ -741,10 +732,10 @@ struct LinkPermissionScreen: View {
     @State private var bothWays = false
     @State private var problem: String?
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
+        VStack(alignment: .leading, spacing: Space.none) {
             RouteHeader(back: "Geri", trailing: "Bağlantı Kur", subtitle: "Adım 2 / 2")
             ScrollView {
-                VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: Space.s) {
                     Txt("\(model.session(from).map { model.title($0) } ?? "") → \(model.session(to).map { model.title($0) } ?? "")", bold: true).lineLimit(2)
                     GroupLabel("Ne Yapabilsin?")
                     NavGroup {
@@ -756,7 +747,7 @@ struct LinkPermissionScreen: View {
                     Choice(options: [(false, "Tek Yön"), (true, "Çift Yön")], value: $bothWays)
                     Txt("Bağlantı yetki vermez, ajan mesajı onay sayılmaz.", color: Palette.text2, style: .footnote)
                         .fixedSize(horizontal: false, vertical: true)
-                        .padding(.horizontal, 4)
+                        .padding(.horizontal, Space.xs)
                     if let problem { Txt(problem, color: Palette.err) }
                 }
                 .page()
@@ -784,17 +775,17 @@ struct MessagesScreen: View {
     let number: UInt32
     @EnvironmentObject var model: PhoneModel
     var body: some View {
-        VStack(spacing: 0) {
+        VStack(spacing: Space.none) {
             RouteHeader(back: model.session(number).map { model.title($0) } ?? "Oturum", trailing: "Mesajlar")
             Loaded(call: PhoneCall("messages", number: number), type: [AgentMail].self) { mails, _ in
                 ScrollView {
-                    VStack(alignment: .leading, spacing: 8) {
-                        if mails.isEmpty { EmptyNote("Henüz Mesaj Yok.", symbol: "bubble.left.and.bubble.right") }
+                    VStack(alignment: .leading, spacing: Space.s) {
+                        if mails.isEmpty { EmptyNote("Henüz Mesaj Yok.", symbol: Icon.messages) }
                         ForEach(mails) { mail in
                             Card {
-                                HStack(spacing: 8) {
+                                HStack(spacing: Space.s) {
                                     Txt("\(mail.fromName) → \(mail.toName)", bold: true).lineLimit(1)
-                                    Spacer(minLength: 8)
+                                    Spacer(minLength: Space.s)
                                     DimTxt(mail.at.turkish(date: .omitted)).fixedSize()
                                 }
                                 Txt(mail.text).fixedSize(horizontal: false, vertical: true)
@@ -821,25 +812,25 @@ struct PermissionCardScreen: View {
     let number: UInt32
     @State private var open: PermissionCategory?
     var body: some View {
-        VStack(spacing: 0) {
+        VStack(spacing: Space.none) {
             RouteHeader(back: model.session(number).map { model.title($0) } ?? "Oturum", trailing: "Yetki Kartı")
             Loaded(call: PhoneCall("card", number: number), type: PermissionCard.self) { card, reload in
                 ScrollView {
-                    VStack(alignment: .leading, spacing: 8) {
+                    VStack(alignment: .leading, spacing: Space.s) {
                         NavGroup {
                             ForEach(PermissionCategory.allCases) { category in
                                 Button { open = open == category ? nil : category } label: {
-                                    HStack(spacing: 8) {
+                                    HStack(spacing: Space.s) {
                                         Txt(category.title).lineLimit(1)
-                                        Spacer(minLength: 8)
+                                        Spacer(minLength: Space.s)
                                         Txt(card.mode(category).title, color: Palette.text2, style: .subheadline).lineLimit(1)
-                                        Image(systemName: "chevron.down")
+                                        Image(systemName: Icon.open)
                                             .font(.footnote.weight(.semibold))
                                             .foregroundColor(Palette.text3)
                                             .rotationEffect(.degrees(open == category ? 180 : 0))
                                     }
-                                    .padding(.horizontal, 12)
-                                    .frame(maxWidth: .infinity, minHeight: 44)
+                                    .padding(.horizontal, Space.m)
+                                    .frame(maxWidth: .infinity, minHeight: Height.touch)
                                     .overlay(alignment: .top) { Rectangle().fill(Palette.hair).frame(height: 1) }
                                     .contentShape(Rectangle())
                                 }
@@ -854,14 +845,14 @@ struct PermissionCardScreen: View {
                                                 reload()
                                             }
                                         }))
-                                    .padding(.horizontal, 12)
-                                    .padding(.bottom, 12)
+                                    .padding(.horizontal, Space.m)
+                                    .padding(.bottom, Space.m)
                                 }
                             }
                         }
                         Txt("Satıra dokununca üç seçenek açılır. Yetkiyi genişletmek doğrulama ister.", color: Palette.text2, style: .footnote)
                             .fixedSize(horizontal: false, vertical: true)
-                            .padding(.horizontal, 4)
+                            .padding(.horizontal, Space.xs)
                     }
                     .page()
                 }
@@ -875,11 +866,11 @@ struct LimitScreen: View {
     @EnvironmentObject var model: PhoneModel
     let number: UInt32
     var body: some View {
-        VStack(spacing: 0) {
+        VStack(spacing: Space.none) {
             RouteHeader(back: "Oturum", trailing: "■ Limit Doldu")
             Loaded(call: PhoneCall("limitChoices", number: number), type: [PhoneChoice].self) { choices, _ in
                 ScrollView {
-                    VStack(alignment: .leading, spacing: 8) {
+                    VStack(alignment: .leading, spacing: Space.s) {
                         DimTxt("İş kaybolmadı, oturum bekliyor.")
                         ForEach(choices) { choice in
                             ChoiceCard(title: choice.title, note: choice.note) {
@@ -892,7 +883,7 @@ struct LimitScreen: View {
                                 }
                             }
                         }
-                        Txt("Hesap Değişimi Yalnız Sizin Seçiminizle", color: Palette.text2, style: .footnote).padding(.horizontal, 4)
+                        Txt("Hesap Değişimi Yalnız Sizin Seçiminizle", color: Palette.text2, style: .footnote).padding(.horizontal, Space.xs)
                     }
                     .page()
                 }
@@ -907,13 +898,13 @@ struct LimitScreen: View {
 struct AccountsScreen: View {
     @EnvironmentObject var model: PhoneModel
     var body: some View {
-        VStack(spacing: 0) {
+        VStack(spacing: Space.none) {
             // Adding sits where every screen keeps its one action: the right-hand circle.
-            RouteHeader(back: "Ayarlar", trailing: "Hesaplar", action: ("plus", "Hesap Ekle", { model.route.append(.accountAdd) }))
+            RouteHeader(back: "Ayarlar", trailing: "Hesaplar", action: (Icon.add, "Hesap Ekle", { model.route.append(.accountAdd) }))
             Loaded(call: PhoneCall("accounts"), type: [PhoneAccount].self) { accounts, _ in
                 ScrollView {
-                    VStack(alignment: .leading, spacing: 8) {
-                        if accounts.isEmpty { EmptyNote("Henüz Bilgi Yok.", symbol: "person") }
+                    VStack(alignment: .leading, spacing: Space.s) {
+                        if accounts.isEmpty { EmptyNote("Henüz Bilgi Yok.", symbol: Icon.account) }
                         ForEach(accounts) { account in
                             Card {
                                 Txt(account.tool.title, bold: true)
@@ -931,7 +922,7 @@ struct AccountsScreen: View {
                         }
                         Txt("Hesap ekleme bilgisayarda sağlayıcının ekranında tamamlanır.", color: Palette.text2, style: .footnote)
                             .fixedSize(horizontal: false, vertical: true)
-                            .padding(.horizontal, 4)
+                            .padding(.horizontal, Space.xs)
                     }
                     .page()
                 }
@@ -946,10 +937,10 @@ struct AccountAddScreen: View {
     @State private var name = ""
     @State private var started = false
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
+        VStack(alignment: .leading, spacing: Space.none) {
             RouteHeader(back: "Hesaplar", trailing: "Hesap Ekle")
             ScrollView {
-                VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: Space.s) {
                     GroupLabel("Program")
                     Choice(options: [(ToolKind.claude, "Claude Code"), (ToolKind.codex, "Codex")], value: $tool)
                     GroupLabel("Hesap")
@@ -960,17 +951,17 @@ struct AccountAddScreen: View {
                             DimTxt("Bilgisayarda yeni bir terminal açıldı. Resmi program kendi giriş ekranını gösterir, giriş orada tamamlanır.")
                                 .fixedSize(horizontal: false, vertical: true)
                         }
-                        .padding(.top, 8)
+                        .padding(.top, Space.s)
                     } else {
                         Txt("Giriş sağlayıcının kendi ekranında tamamlanır. Enterm abonelik şifresi görmez.", color: Palette.text2, style: .footnote)
                             .fixedSize(horizontal: false, vertical: true)
-                            .padding(.horizontal, 4)
+                            .padding(.horizontal, Space.xs)
                         ActionButton("Girişi Başlat", style: .primary) {
                             Task {
                                 if case .success = await model.call(PhoneCall("accountAdd", args: ["tool": tool.rawValue, "name": name]), as: PhoneNothing.self) { started = true }
                             }
                         }
-                        .padding(.top, 8)
+                        .padding(.top, Space.s)
                     }
                 }
                 .page()
@@ -983,23 +974,23 @@ struct AccountAddScreen: View {
 struct CostScreen: View {
     @EnvironmentObject var model: PhoneModel
     var body: some View {
-        VStack(spacing: 0) {
+        VStack(spacing: Space.none) {
             RouteHeader(back: "Ayarlar", trailing: "Model ve Maliyet")
             ScrollView {
-                VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: Space.s) {
                     let lines = PhoneCost.byModel(model.sessions)
                     GroupLabel("Model")
                     if lines.isEmpty {
-                        EmptyNote("Çalışan Ajan Yok.", symbol: "cpu")
+                        EmptyNote("Çalışan Ajan Yok.", symbol: Icon.model)
                     } else {
                         NavGroup {
                             ForEach(lines) { line in ValueRow(title: line.name, value: PhoneCost.short(line.tokens)) }
                         }
                     }
                     Card {
-                        HStack(spacing: 8) {
+                        HStack(spacing: Space.s) {
                             Txt("Danışman")
-                            Spacer(minLength: 8)
+                            Spacer(minLength: Space.s)
                             Txt("Ayrı Sayım Yok", color: Palette.text2, style: .subheadline)
                         }
                         DimTxt("Tüketim limit yüzdesine dahildir, ayrı okunamıyor. Toplam gerçek kullanımdan düşük görünebilir.")
@@ -1009,9 +1000,9 @@ struct CostScreen: View {
                     if !agents.isEmpty { GroupLabel("Oturumlar") }
                     ForEach(agents) { info in
                         Card {
-                            HStack(spacing: 8) {
+                            HStack(spacing: Space.s) {
                                 Txt(model.title(info), bold: true).lineLimit(1)
-                                Spacer(minLength: 8)
+                                Spacer(minLength: Space.s)
                                 DimTxt(info.contextTokens.map(PhoneCost.short) ?? "-")
                             }
                             if let name = info.model { DimTxt(name).lineLimit(1) }
@@ -1029,12 +1020,12 @@ struct CostScreen: View {
 struct PowerScreen: View {
     @EnvironmentObject var model: PhoneModel
     var body: some View {
-        VStack(spacing: 0) {
+        VStack(spacing: Space.none) {
             RouteHeader(back: "Ayarlar", trailing: "Güç Sınırı")
             Loaded(call: PhoneCall("power"), type: PhonePower.self) { power, reload in
                 ScrollView {
-                    VStack(alignment: .leading, spacing: 8) {
-                        DimTxt("Bilgisayardaki Enterm'e uygulanır.").padding(.horizontal, 4)
+                    VStack(alignment: .leading, spacing: Space.s) {
+                        DimTxt("Bilgisayardaki Enterm'e uygulanır.").padding(.horizontal, Space.xs)
                         NavGroup {
                             // On or off is a switch, as everywhere else in settings.
                             SwitchRow(title: "Düşük Güçlü Bilgisayar", isOn: Binding(
@@ -1049,7 +1040,7 @@ struct PowerScreen: View {
                         }
                         Txt("Üst hedeftir, kesin ölçüm değildir. Yeni iş sıraya girer, düz terminallere dokunulmaz.", color: Palette.text2, style: .footnote)
                             .fixedSize(horizontal: false, vertical: true)
-                            .padding(.horizontal, 4)
+                            .padding(.horizontal, Space.xs)
                         GroupLabel("Şu Anki Kullanım")
                         NavGroup {
                             ValueRow(title: "Enterm", value: power.enterm)
@@ -1069,92 +1060,15 @@ struct PowerScreen: View {
     }
 }
 
-// MARK: New session
-
-/// 3.2T
-struct NewOptionsScreen: View {
-    @EnvironmentObject var model: PhoneModel
-    @State private var name = ""
-    @State private var folder = ""
-    @State private var tool = ToolKind.terminal
-    @State private var account = ""
-    @State private var template = PermissionTemplate.development
-    @State private var modelName = ""
-    @State private var effort = ""
-    @State private var picking = false
-
-    var body: some View {
-        VStack(spacing: 0) {
-            RouteHeader(back: "Vazgeç", trailing: "Yeni Oturum")
-            Loaded(call: PhoneCall("options"), type: PhoneOptions.self) { options, _ in
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 8) {
-                        GroupLabel("Oturum Adı")
-                        InputField(placeholder: "İsteğe Bağlı", text: $name)
-                        GroupLabel("Çalışma Alanı")
-                        InputField(placeholder: "~/projeler/magaza", text: $folder)
-                        ActionButton("Klasör Seç", style: .plain) { picking = true }
-                        if !options.folders.isEmpty {
-                            // Recent folders are one choice among several, so they are rows with a check, not buttons.
-                            NavGroup {
-                                ForEach(options.folders, id: \.self) { path in
-                                    PickRow(title: path, selected: folder == path) { folder = path }
-                                }
-                            }
-                        }
-                        GroupLabel("Araç")
-                        Choice(options: ToolKind.allCases.map { kind in
-                            let note = options.notes[kind.rawValue] ?? ""
-                            return (kind, note.isEmpty ? kind.title : "\(kind.title) · \(note)")
-                        }, value: Binding(get: { tool }, set: { tool = $0; account = "" }))
-                        if tool != .terminal {
-                            GroupLabel("Hesap")
-                            Choice(options: options.accounts.filter { $0.tool == tool }.map { ($0.id, title($0)) }, value: Binding(
-                                get: { account.isEmpty ? "system-\(tool.rawValue)" : account },
-                                set: { account = $0 }))
-                            GroupLabel("Model Davranışı")
-                            Choice(options: [("", "Otomatik"), ("haiku", "Haiku"), ("sonnet", "Sonnet"), ("opus", "Opus")], value: $modelName)
-                            GroupLabel("Efor")
-                            Choice(options: [("", "Otomatik"), ("medium", "Orta"), ("high", "Yüksek")], value: $effort)
-                            GroupLabel("Yetki Şablonu")
-                            Choice(options: PermissionTemplate.allCases.map { ($0, $0.title) }, value: $template)
-                        }
-                        Txt("Oturum bilgisayarda başlar, telefon bağlanır.", color: Palette.text2, style: .footnote)
-                            .padding(.horizontal, 4)
-                            .padding(.top, 8)
-                        ActionButton("Başlat", style: .primary) {
-                            Task {
-                                await model.start(tool: tool, name: name, folder: folder, account: account,
-                                                  template: tool == .terminal ? "" : template.rawValue, model: modelName, effort: effort)
-                            }
-                        }
-                    }
-                    .page()
-                }
-            }
-        }
-        .sheet(isPresented: $picking) {
-            FilePicker(start: folder.isEmpty ? "~" : folder, foldersOnly: true) { folder = $0 }.environmentObject(model)
-        }
-#if DEBUG
-        .onAppear { if TestForm.values == "pick" { picking = true } }
-#endif
-    }
-    private func title(_ item: PhoneAccount) -> String {
-        if let window = item.limit?.fiveHour { return "\(item.name) · \(Loc.percent(Int(window.usedPercent))) Dolu" }
-        return item.name
-    }
-}
-
 /// 1.4T when the program was chosen rather than typed.
 struct InstallScreen: View {
     @EnvironmentObject var model: PhoneModel
     let tool: ToolKind
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
+        VStack(alignment: .leading, spacing: Space.none) {
             RouteHeader(back: "Vazgeç", trailing: "Kurulum")
             ScrollView {
-                VStack(alignment: .leading, spacing: 12) {
+                VStack(alignment: .leading, spacing: Space.m) {
                     Txt("\(tool.title) Bilgisayarda Kurulu Değil", bold: true)
                     CommandText(text: ToolPresence.installCommand(tool) ?? "")
                     DimTxt("Siz onaylamadan çalışmaz, önce doğrulama ister. Onaylarsanız bilgisayarda yeni terminalde görünür şekilde çalışır.")
@@ -1191,10 +1105,10 @@ struct TeamStartScreen: View {
     @State private var key = "software"
     @State private var picking = false
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
+        VStack(alignment: .leading, spacing: Space.none) {
             RouteHeader(back: "Ayarlar", trailing: "Ekibini Kur", subtitle: "Adım 1 / 3")
             ScrollView {
-                VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: Space.s) {
                     GroupLabel("Projeyi Bir Cümleyle Anlatın")
                     InputField(placeholder: "Kuponlu e-ticaret sitesine iade akışı", text: $draft.brief)
                     GroupLabel("Ya da Şablon Seçin")
@@ -1212,8 +1126,8 @@ struct TeamStartScreen: View {
                     }
                     .disabled(draft.folder.isEmpty)
                     .opacity(draft.folder.isEmpty ? 0.5 : 1)
-                    .padding(.top, 8)
-                    if draft.folder.isEmpty { Txt("Önce klasör yazın.", color: Palette.text2, style: .footnote).padding(.horizontal, 4) }
+                    .padding(.top, Space.s)
+                    if draft.folder.isEmpty { Txt("Önce klasör yazın.", color: Palette.text2, style: .footnote).padding(.horizontal, Space.xs) }
                 }
                 .page()
             }
@@ -1232,27 +1146,27 @@ struct TeamRosterScreen: View {
     @State private var problem: String?
     @State private var picking: String?
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
+        VStack(alignment: .leading, spacing: Space.none) {
             RouteHeader(back: "Geri", trailing: "Kadro Önerisi", subtitle: "Adım 2 / 3")
             ScrollView {
-                VStack(alignment: .leading, spacing: 8) {
-                    if draft.members.isEmpty { EmptyNote("Üye Yok", symbol: "person.3") }
+                VStack(alignment: .leading, spacing: Space.s) {
+                    if draft.members.isEmpty { EmptyNote("Üye Yok", symbol: Icon.team) }
                     ForEach($draft.members) { $member in
                         // The member and, when open, its editor share one card, so it is clear what is being edited.
-                        VStack(alignment: .leading, spacing: 8) {
+                        VStack(alignment: .leading, spacing: Space.s) {
                             Button { open = open == member.id ? nil : member.id } label: {
-                                HStack(spacing: 8) {
-                                    VStack(alignment: .leading, spacing: 2) {
+                                HStack(spacing: Space.s) {
+                                    VStack(alignment: .leading, spacing: Space.xxs) {
                                         Txt("\(member.name) · \(member.role)", bold: true).lineLimit(1)
-                                        DimTxt("\(member.tool.title) · \(member.model) · Kart: \(member.template.title)").lineLimit(1)
+                                        DimTxt(summary(member)).lineLimit(1)
                                     }
-                                    Spacer(minLength: 8)
-                                    Image(systemName: "chevron.down")
+                                    Spacer(minLength: Space.s)
+                                    Image(systemName: Icon.open)
                                         .font(.footnote.weight(.semibold))
                                         .foregroundColor(Palette.text3)
                                         .rotationEffect(.degrees(open == member.id ? 180 : 0))
                                 }
-                                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                                .frame(maxWidth: .infinity, minHeight: Height.touch, alignment: .leading)
                                 .contentShape(Rectangle())
                             }
                             .buttonStyle(.plain)
@@ -1261,7 +1175,9 @@ struct TeamRosterScreen: View {
                                 InputField(placeholder: "Rol", text: $member.role)
                                 Choice(options: [(ToolKind.claude, "Claude"), (ToolKind.codex, "Codex")], value: $member.tool)
                                 InputField(placeholder: "Model", text: $member.model)
-                                Choice(options: PermissionTemplate.allCases.map { ($0, $0.title) }, value: $member.template)
+                                MenuRow(title: "Yetki", value: member.template.title, options: PermissionTemplate.allCases.map { item in (item.title, { member.template = item }) })
+                                    .background(Palette.fill)
+                                    .cornerRadius(Radius.control)
                                 InputField(placeholder: "Kaynak Dosyalar", text: $member.sources)
                                 ButtonPair {
                                     ActionButton("Üyeyi Çıkar", style: .destructive) { draft.members.removeAll { $0.id == member.id } }
@@ -1270,18 +1186,16 @@ struct TeamRosterScreen: View {
                                 }
                             }
                         }
-                        .padding(12)
-                        .background(Palette.surface1)
-                        .overlay(RoundedRectangle(cornerRadius: 12).stroke(Palette.hair))
-                        .cornerRadius(12)
+                        .padding(Space.m)
+                        .cardGround()
                     }
                     ActionButton("Üye Ekle") { draft.members.append(TeamMember(name: "Yeni Üye", role: "Geliştirici")) }
                     Txt("Satıra dokununca rol, araç, model, yetki kartı ve kaynak dosyalar açılır.", color: Palette.text2, style: .footnote)
                         .fixedSize(horizontal: false, vertical: true)
-                        .padding(.horizontal, 4)
+                        .padding(.horizontal, Space.xs)
                     Txt("Onayınız Olmadan Hiçbir Ajan Başlamaz", color: Palette.need, style: .subheadline, weight: .medium)
-                        .padding(.horizontal, 4)
-                        .padding(.top, 8)
+                        .padding(.horizontal, Space.xs)
+                        .padding(.top, Space.s)
                     if let problem { Txt(problem, color: Palette.err) }
                     ActionButton("Onayla ve Ekibi Kur", style: .primary) { build() }
                 }
@@ -1297,6 +1211,11 @@ struct TeamRosterScreen: View {
             .environmentObject(model)
         }
     }
+    /// A member without a model of its own runs on the account's default; nothing is said about it then.
+    private func summary(_ member: TeamMember) -> String {
+        [member.tool.title, member.model, L("Kart: \(member.template.title)")].filter { !$0.isEmpty }.joined(separator: " · ")
+    }
+
     private func build() {
         guard let data = try? JSONEncoder().encode(draft.members) else { return }
         let args = ["brief": draft.brief, "folder": draft.folder, "members": String(decoding: data, as: UTF8.self)]
@@ -1315,19 +1234,19 @@ struct TeamRosterScreen: View {
 struct TeamDecisionsScreen: View {
     @EnvironmentObject var model: PhoneModel
     var body: some View {
-        VStack(spacing: 0) {
+        VStack(spacing: Space.none) {
             RouteHeader(back: "Ayarlar", trailing: "Kararlar", subtitle: "Adım 3 / 3")
             Loaded(call: PhoneCall("team"), type: Team.self) { team, reload in
                 ScrollView {
-                    VStack(alignment: .leading, spacing: 8) {
+                    VStack(alignment: .leading, spacing: Space.s) {
                         if team.members.isEmpty {
-                            EmptyNote("Henüz Ekip Yok.", symbol: "person.3")
-                            NavRow("Ekibini Kur", icon: "person.3") { model.route.append(.teamStart) }
+                            EmptyNote("Henüz Ekip Yok.", symbol: Icon.team)
+                            NavRow("Ekibini Kur", icon: Icon.team) { model.route.append(.teamStart) }
                         } else {
                             Txt("\(team.name) Ekibi", bold: true).lineLimit(1)
                             let pending = model.waitingApprovals
                             GroupLabel("Bekleyen Kararlar \(pending.count)")
-                            if pending.isEmpty { EmptyNote("Bekleyen Karar Yok.", symbol: "checkmark.shield") }
+                            if pending.isEmpty { EmptyNote("Bekleyen Karar Yok.", symbol: Icon.approvals) }
                             ForEach(pending) { info in
                                 if let approval = info.pendingApproval { ApprovalCard(info: info, approval: approval) }
                             }
@@ -1345,31 +1264,31 @@ struct TeamDecisionsScreen: View {
                             NavGroup {
                                 ForEach(team.members) { member in
                                     let info = model.sessions.first { $0.id == member.sessionID }
-                                    HStack(spacing: 8) {
-                                        VStack(alignment: .leading, spacing: 2) {
+                                    HStack(spacing: Space.s) {
+                                        VStack(alignment: .leading, spacing: Space.xxs) {
                                             Txt(member.name).lineLimit(1)
                                             Txt(member.role, color: Palette.text2, style: .footnote).lineLimit(1)
                                         }
-                                        Spacer(minLength: 8)
+                                        Spacer(minLength: Space.s)
                                         if let info { StatusText(info: info).fixedSize() } else { DimTxt("Çalışmıyor") }
                                     }
-                                    .padding(.horizontal, 12)
-                                    .padding(.vertical, 8)
-                                    .frame(maxWidth: .infinity, minHeight: 44)
+                                    .padding(.horizontal, Space.m)
+                                    .padding(.vertical, Space.s)
+                                    .frame(maxWidth: .infinity, minHeight: Height.touch)
                                     .overlay(alignment: .top) { Rectangle().fill(Palette.hair).frame(height: 1) }
                                 }
                             }
                             GroupLabel("Raporlar \(team.reports.count)")
                             if team.reports.isEmpty {
-                                EmptyNote("Henüz Rapor Gelmedi.", symbol: "doc.text")
+                                EmptyNote("Henüz Rapor Gelmedi.", symbol: Icon.report)
                             } else {
                                 NavGroup {
                                     ForEach(team.reports) { report in
-                                        NavRow("\(report.author): \(report.changed)", icon: "doc.text") { model.route.append(.report(report.id)) }
+                                        NavRow("\(report.author): \(report.changed)", icon: Icon.report) { model.route.append(.report(report.id)) }
                                     }
                                 }
                             }
-                            Txt("Ajan mesajı onay sayılmaz.", color: Palette.text2, style: .footnote).padding(.horizontal, 4)
+                            Txt("Ajan mesajı onay sayılmaz.", color: Palette.text2, style: .footnote).padding(.horizontal, Space.xs)
                             ActionButton("Yenile", style: .plain, action: reload)
                         }
                     }
@@ -1385,20 +1304,20 @@ struct ReportScreen: View {
     @EnvironmentObject var model: PhoneModel
     let id: String
     var body: some View {
-        VStack(spacing: 0) {
+        VStack(spacing: Space.none) {
             RouteHeader(back: "Kararlar", trailing: "Ajan Raporu")
             Loaded(call: PhoneCall("team"), type: Team.self) { team, _ in
                 ScrollView {
-                    VStack(alignment: .leading, spacing: 8) {
+                    VStack(alignment: .leading, spacing: Space.s) {
                         if let report = team.reports.first(where: { $0.id == id }) {
                             Txt(report.author, bold: true).lineLimit(1)
                             section("Ne Değişti", report.changed)
                             section("Ne Denendi", report.tried)
                             section("Ne Denenmedi", report.notTried)
                             section("Ne Bekliyor", report.waiting)
-                            Txt("Bu kart ajan mesajıdır, onay sayılmaz.", color: Palette.text2, style: .footnote).padding(.horizontal, 4)
+                            Txt("Bu kart ajan mesajıdır, onay sayılmaz.", color: Palette.text2, style: .footnote).padding(.horizontal, Space.xs)
                         } else {
-                            EmptyNote("Rapor Bulunamadı.", symbol: "doc.text")
+                            EmptyNote("Rapor Bulunamadı.", symbol: Icon.report)
                         }
                     }
                     .page()
@@ -1427,13 +1346,13 @@ struct FilePicker: View {
     @State private var path = ""
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
+        VStack(alignment: .leading, spacing: Space.none) {
             // The same top as every screen: close on the left, the folder in the middle, up on the right.
             TopBar(title: folderName) {
-                CircleControl(symbol: "xmark", label: "Vazgeç") { dismiss() }
+                CircleControl(symbol: Icon.close, label: "Vazgeç") { dismiss() }
             } trailing: {
                 if !path.isEmpty, path != "/" {
-                    CircleControl(symbol: "arrow.up", label: "Üst Klasör") { path = (path as NSString).deletingLastPathComponent }
+                    CircleControl(symbol: Icon.up, label: "Üst Klasör") { path = (path as NSString).deletingLastPathComponent }
                 } else {
                     Color.clear
                 }
@@ -1441,14 +1360,14 @@ struct FilePicker: View {
             Loaded(call: PhoneCall("files", args: ["path": path.isEmpty ? start : path]), type: PhoneFiles.self) { files, _ in
                 let shown = files.items.filter { !foldersOnly || $0.isDirectory }
                 ScrollView {
-                    VStack(alignment: .leading, spacing: 8) {
-                        DimTxt(files.display).lineLimit(1).truncationMode(.head).padding(.horizontal, 4)
+                    VStack(alignment: .leading, spacing: Space.s) {
+                        DimTxt(files.display).lineLimit(1).truncationMode(.head).padding(.horizontal, Space.xs)
                         if files.items.isEmpty {
-                            EmptyNote("Bu Klasör Boş.", symbol: "folder")
+                            EmptyNote("Bu Klasör Boş.", symbol: Icon.folder)
                         } else if !shown.isEmpty {
                             NavGroup {
                                 ForEach(shown) { item in
-                                    NavRow(item.isDirectory ? "\(item.name)/" : item.name, icon: item.isDirectory ? "folder" : "doc") {
+                                    NavRow(item.isDirectory ? "\(item.name)/" : item.name, icon: item.isDirectory ? Icon.folder : Icon.file) {
                                         let full = (files.path as NSString).appendingPathComponent(item.name)
                                         if item.isDirectory {
                                             path = full
@@ -1493,10 +1412,10 @@ struct ApprovalDetailScreen: View {
     @EnvironmentObject var model: PhoneModel
     let id: String
     var body: some View {
-        VStack(spacing: 0) {
+        VStack(spacing: Space.none) {
             RouteHeader(back: "Onaylar", trailing: "Onay", asksApproval: true)
             if let info = model.sessions.first(where: { $0.pendingApproval?.id == id }), let approval = info.pendingApproval {
-                VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: Space.s) {
                     Txt("\(model.title(info)) İzin İstiyor", bold: true).lineLimit(2)
                     GroupLabel("Hangi Komut")
                     ScrollView {
@@ -1504,18 +1423,18 @@ struct ApprovalDetailScreen: View {
                             .font(.mono)
                             .foregroundColor(Palette.terminalText)
                             .textSelection(.enabled)
-                            .padding(12)
+                            .padding(Space.m)
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
                     .background(Palette.terminal)
-                    .cornerRadius(8)
-                    .overlay(RoundedRectangle(cornerRadius: 8).stroke(Palette.hair2))
+                    .cornerRadius(Radius.control)
+                    .overlay(RoundedRectangle(cornerRadius: Radius.control).stroke(Palette.hair2))
                     DimTxt("Yetki: \(approval.category.title)")
-                    NavRow("Yetki Kartını Aç", icon: "checkmark.shield") { model.route.append(.card(info.number)) }
+                    NavRow("Yetki Kartını Aç", icon: Icon.approvals) { model.route.append(.card(info.number)) }
                 }
-                .padding(.horizontal, 16)
-                .padding(.top, 8)
-                .padding(.bottom, 12)
+                .padding(.horizontal, Space.l)
+                .padding(.top, Space.s)
+                .padding(.bottom, Space.m)
                 .safeAreaInset(edge: .bottom) {
                     BottomAction {
                         ButtonPair {
@@ -1532,7 +1451,7 @@ struct ApprovalDetailScreen: View {
                     }
                 }
             } else {
-                EmptyNote("Bu istek artık bekliyor değil.", symbol: "checkmark.shield").page()
+                EmptyNote("Bu istek artık bekliyor değil.", symbol: Icon.approvals).page()
             }
         }
     }
@@ -1543,10 +1462,10 @@ struct QueuedScreen: View {
     @EnvironmentObject var model: PhoneModel
     let id: String
     var body: some View {
-        VStack(spacing: 0) {
+        VStack(spacing: Space.none) {
             RouteHeader(back: "Oturumlar", trailing: "◷ Sırada")
             ScrollView {
-                VStack(alignment: .leading, spacing: 12) {
+                VStack(alignment: .leading, spacing: Space.m) {
                     if let item = model.attention.queue.first(where: { $0.id == id }) {
                         Card {
                             Txt(item.name, bold: true).lineLimit(1)
@@ -1561,9 +1480,9 @@ struct QueuedScreen: View {
                                 if case .success = result, !model.route.isEmpty { model.route.removeLast() }
                             }
                         }
-                        NavRow("Güç Sınırı", icon: "gauge.with.needle") { model.route.append(.power) }
+                        NavRow("Güç Sınırı", icon: Icon.power) { model.route.append(.power) }
                     } else {
-                        EmptyNote("Bu oturum artık sırada değil.", symbol: "clock")
+                        EmptyNote("Bu oturum artık sırada değil.", symbol: Icon.queued)
                     }
                 }
                 .page()
@@ -1576,10 +1495,10 @@ struct QueuedScreen: View {
 struct LimitOpenedScreen: View {
     @EnvironmentObject var model: PhoneModel
     var body: some View {
-        VStack(spacing: 0) {
+        VStack(spacing: Space.none) {
             RouteHeader(back: "Onaylar", trailing: "✓ Limit Açıldı")
             ScrollView {
-                VStack(alignment: .leading, spacing: 12) {
+                VStack(alignment: .leading, spacing: Space.m) {
                     if let account = model.attention.limitReturnAccount {
                         Txt("Başladığınız hesabın limiti açıldı, dönülsün mü?", bold: true).fixedSize(horizontal: false, vertical: true)
                         DimTxt("Dönülecek: \(account). Dönüş, hesap değişimi gibi ilk mesajda konuşmayı baştan okur.").fixedSize(horizontal: false, vertical: true)
@@ -1599,9 +1518,9 @@ struct LimitOpenedScreen: View {
                                 }
                             }
                         }
-                        .padding(.top, 4)
+                        .padding(.top, Space.xs)
                     } else {
-                        EmptyNote("Bekleyen Bir Şey Yok.", symbol: "checkmark")
+                        EmptyNote("Bekleyen Bir Şey Yok.", symbol: Icon.check)
                     }
                 }
                 .page()
@@ -1615,11 +1534,11 @@ struct ResumeFailedScreen: View {
     @EnvironmentObject var model: PhoneModel
     let number: UInt32
     var body: some View {
-        VStack(spacing: 0) {
+        VStack(spacing: Space.none) {
             RouteHeader(back: "Onaylar", trailing: "■ Durdu")
             Loaded(call: PhoneCall("resumeChoices", number: number), type: [PhoneChoice].self) { choices, _ in
                 ScrollView {
-                    VStack(alignment: .leading, spacing: 8) {
+                    VStack(alignment: .leading, spacing: Space.s) {
                         Txt(model.session(number).map { model.title($0) } ?? "Oturum", bold: true).lineLimit(1)
                         DimTxt("Konuşma bu hesapta açılmadı. İş kaybolmadı.")
                         ForEach(choices) { choice in
@@ -1643,10 +1562,10 @@ struct CodexLimitScreen: View {
     @EnvironmentObject var model: PhoneModel
     let number: UInt32
     var body: some View {
-        VStack(spacing: 0) {
+        VStack(spacing: Space.none) {
             RouteHeader(back: "Onaylar", trailing: "■ Kontrol Edin")
             ScrollView {
-                VStack(alignment: .leading, spacing: 12) {
+                VStack(alignment: .leading, spacing: Space.m) {
                     Card {
                         Txt(model.session(number).map { "\(model.title($0)) · Codex" } ?? "Codex", bold: true).lineLimit(1)
                         Txt("Limit Dolmuş Olabilir, Kontrol Edin", color: Palette.limit, style: .subheadline, weight: .semibold)

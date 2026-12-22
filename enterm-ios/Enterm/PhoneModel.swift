@@ -25,7 +25,6 @@ enum PhoneRoute: Hashable {
     case teamRoster
     case teamDecisions
     case report(String)
-    case newOptions
     case install(ToolKind)
     case approval(String)
     case queued(String)

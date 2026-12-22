@@ -6,10 +6,6 @@ import UserNotifications
 
 /// A test hook for the simulator, active only when `ENTERM_TEST` names a command file on the Mac.
 /// Debug builds only. It drives the same model the screens drive.
-enum TestForm {
-    static var values = ""
-}
-
 /// Any answer, kept as text for the test log.
 struct RawAnswer: Decodable {
     let text: String
@@ -49,7 +45,6 @@ enum TestDriver {
         case "teamStart": return .teamStart
         case "teamRoster": return .teamRoster
         case "teamDecisions": return .teamDecisions
-        case "newOptions": return .newOptions
         case "install": return ToolKind(rawValue: second).map { .install($0) }
         case "approval": return second.isEmpty ? nil : .approval(second)
         case "firstapproval": return PhoneModel.shared.waitingApprovals.first?.pendingApproval.map { .approval($0.id) }
@@ -94,7 +89,6 @@ enum TestDriver {
             case "pop":
                 if !model.route.isEmpty { model.route.removeLast() }
             case "clearroutes": model.route = []
-            case "form": TestForm.values = rest
             case "call":
                 let bits = rest.split(separator: " ").map(String.init)
                 var args: [String: String] = [:]

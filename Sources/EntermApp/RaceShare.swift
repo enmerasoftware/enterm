@@ -50,12 +50,12 @@ extension RaceCenter {
 struct RaceCard: View {
     let share: RaceShare
 
-    private static let background = Color(red: 0.055, green: 0.067, blue: 0.075)
-    private static let panel = Color(red: 0.09, green: 0.105, blue: 0.118)
-    private static let text = Color(red: 0.91, green: 0.93, blue: 0.94)
-    private static let dim = Color(red: 0.58, green: 0.63, blue: 0.65)
-    private static let green = Color(red: 0.53, green: 0.82, blue: 0.6)
-    private static let red = Color(red: 1, green: 0.48, blue: 0.48)
+    private static let background = Color(NSColor.dark(.surface0))
+    private static let panel = Color(NSColor.dark(.surface1))
+    private static let text = Color(NSColor.dark(.text1))
+    private static let dim = Color(NSColor.dark(.text2))
+    private static let green = Color(NSColor.dark(.add))
+    private static let red = Color(NSColor.dark(.err))
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {

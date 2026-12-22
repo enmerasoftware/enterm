@@ -13,7 +13,7 @@ struct CircleControl: View {
             Image(systemName: symbol)
                 .font(.body.weight(.medium))
                 .foregroundColor(Palette.text1)
-                .frame(width: 44, height: 44)
+                .frame(width: Height.touch, height: Height.touch)
                 .background(Palette.surface1)
                 .overlay(Circle().stroke(Palette.hair2))
                 .clipShape(Circle())
@@ -30,7 +30,7 @@ struct ShellTitle: View {
     let text: String
     var body: some View {
         TopBar(title: text) {
-            CircleControl(symbol: "line.3.horizontal", label: "Oturumlar") { model.setDrawer(true) }
+            CircleControl(symbol: Icon.menu, label: "Oturumlar") { model.setDrawer(true) }
         } trailing: {
             Color.clear
         }
@@ -102,30 +102,30 @@ struct HomeScreen: View {
     @FocusState private var typing: Bool
 
     var body: some View {
-        VStack(spacing: 8) {
+        VStack(spacing: Space.s) {
             ConnectionBanner()
             // The Mac in the middle, a round control on each side: the drawer and every box at a glance.
             ZStack {
                 macPill.padding(.horizontal, 64)
                 HStack {
-                    CircleControl(symbol: "line.3.horizontal", label: "Oturumlar") { model.setDrawer(true) }
+                    CircleControl(symbol: Icon.menu, label: "Oturumlar") { model.setDrawer(true) }
                     Spacer()
-                    CircleControl(symbol: "square.grid.2x2", label: "Tuval") { model.tab = 1 }
+                    CircleControl(symbol: Icon.canvas, label: "Tuval") { model.tab = 1 }
                 }
             }
-            .padding(.horizontal, 16)
-            .frame(minHeight: 56)
-            Spacer(minLength: 0)
+            .padding(.horizontal, Space.l)
+            .frame(minHeight: Height.bar)
+            Spacer(minLength: Space.none)
             OfflineCard()
             if !typing { hero }
-            Spacer(minLength: 0)
+            Spacer(minLength: Space.none)
             problems
             if let waiting = model.waitingApprovals.first {
                 approvalStrip(waiting)
             }
             composer
         }
-        .padding(.bottom, 8)
+        .padding(.bottom, Space.s)
         .background(Palette.bg.ignoresSafeArea())
         .sheet(isPresented: $adding) {
             AddSheet().environmentObject(model).presentationDetents([.large]).presentationDragIndicator(.visible)
@@ -135,12 +135,12 @@ struct HomeScreen: View {
     private var macPill: some View {
         let on = model.connection == .connected
         return Button { model.tab = 1 } label: {
-            HStack(spacing: 8) {
+            HStack(spacing: Space.s) {
                 Circle().fill(on ? Palette.add : Palette.text3).frame(width: 8, height: 8).pulse(on ? Palette.add : .clear, radius: 8)
                 Txt(model.peer?.name ?? "Bilgisayar", style: .subheadline, weight: .medium).lineLimit(1)
             }
-            .padding(.horizontal, 14)
-            .frame(minHeight: 44)
+            .padding(.horizontal, Space.m)
+            .frame(minHeight: Height.touch)
             .background(Palette.surface1)
             .overlay(Capsule().stroke(Palette.hair2))
             .clipShape(Capsule())
@@ -149,11 +149,11 @@ struct HomeScreen: View {
     }
 
     private var hero: some View {
-        VStack(spacing: 16) {
+        VStack(spacing: Space.l) {
             ZStack {
                 Circle().fill(Palette.need.opacity(0.18)).frame(width: 72, height: 72).blur(radius: 12)
                     .scaleEffect(breathing ? 1.14 : 0.92)
-                Text("❯_").font(.system(size: 34, weight: .semibold, design: .monospaced)).foregroundColor(Palette.need)
+                Text("❯_").font(.sign).foregroundColor(Palette.need)
                     .shadow(color: Palette.need.opacity(0.7), radius: 10)
             }
             .onAppear {
@@ -179,58 +179,58 @@ struct HomeScreen: View {
     @ViewBuilder private var problems: some View {
         if let problem = model.startProblem {
             Button { model.startProblem = nil } label: {
-                Txt(problem, color: Palette.err, style: .subheadline).frame(maxWidth: .infinity, minHeight: 44, alignment: .leading).padding(.horizontal, 16)
+                Txt(problem, color: Palette.err, style: .subheadline).frame(maxWidth: .infinity, minHeight: Height.touch, alignment: .leading).padding(.horizontal, Space.l)
             }
             .buttonStyle(.plain)
         }
         if model.showQueuedNote {
             DimTxt("Sırada: Yer açılınca kendiliğinden başlar. Çalışan iş durmadı.")
-                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                .padding(.horizontal, 16)
+                .frame(maxWidth: .infinity, minHeight: Height.touch, alignment: .leading)
+                .padding(.horizontal, Space.l)
         }
     }
 
     private func approvalStrip(_ info: SessionInfo) -> some View {
         Button { model.sheetApproval = info.number } label: {
-            HStack(spacing: 10) {
-                Image(systemName: "diamond.fill").font(.caption).foregroundColor(Palette.need)
+            HStack(spacing: Space.s) {
+                Image(systemName: Icon.needsApproval).font(.caption).foregroundColor(Palette.need)
                 Txt("\(model.title(info)) izin istiyor", style: .subheadline, weight: .medium).lineLimit(1)
-                Spacer(minLength: 0)
-                Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundColor(Palette.need)
+                Spacer(minLength: Space.none)
+                Image(systemName: Icon.next).font(.caption.weight(.semibold)).foregroundColor(Palette.need)
             }
-            .padding(.horizontal, 14)
-            .frame(minHeight: 52)
+            .padding(.horizontal, Space.m)
+            .frame(minHeight: Height.row)
             .background(Palette.need.opacity(0.09))
-            .overlay(RoundedRectangle(cornerRadius: 16).stroke(Palette.need.opacity(0.45)))
-            .cornerRadius(16)
+            .overlay(RoundedRectangle(cornerRadius: Radius.card).stroke(Palette.need.opacity(0.45)))
+            .cornerRadius(Radius.card)
             .pulse(Palette.need, radius: 12)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .padding(.horizontal, 16)
+        .padding(.horizontal, Space.l)
         .transition(.move(edge: .bottom).combined(with: .opacity))
     }
 
     private var composer: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: Space.s) {
             if typing {
-                HStack(spacing: 6) {
+                HStack(spacing: Space.s) {
                     Button { adding = true } label: {
                         Txt("\(draft.tool.title) · \(draft.template.title)", color: Palette.text2, style: .footnote, weight: .medium)
-                            .padding(.horizontal, 10)
-                            .frame(minHeight: 32)
+                            .padding(.horizontal, Space.s)
+                            .frame(minHeight: Height.line)
                             .background(Palette.fill)
                             .clipShape(Capsule())
                     }
                     .buttonStyle(.plain)
                 }
-                .padding(.leading, 12)
+                .padding(.leading, Space.m)
                 .transition(.opacity)
             }
-            HStack(alignment: .bottom, spacing: 8) {
+            HStack(alignment: .bottom, spacing: Space.s) {
                 Button { adding = true } label: {
-                    Image(systemName: "plus").font(.title3).foregroundColor(Palette.text1)
-                        .frame(width: 44, height: 44).background(Palette.fill).clipShape(Circle()).contentShape(Circle())
+                    Image(systemName: Icon.add).font(.title3).foregroundColor(Palette.text1)
+                        .frame(width: Height.touch, height: Height.touch).background(Palette.fill).clipShape(Circle()).contentShape(Circle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Oturuma Ekle")
@@ -238,22 +238,16 @@ struct HomeScreen: View {
                     .focused($typing)
                     .lineLimit(1...5)
                     .foregroundColor(Palette.text1)
-                    .padding(.vertical, 11)
-                Button(action: send) {
-                    Image(systemName: "arrow.up").font(.body.weight(.bold)).foregroundColor(Palette.btnfg)
-                        .frame(width: 44, height: 44).background(Palette.btn).clipShape(Circle()).contentShape(Circle())
-                }
-                .buttonStyle(.plain)
-                .opacity(canSend ? 1 : 0.4)
-                .disabled(!canSend)
-                .accessibilityLabel("Başlat")
+                    .padding(.vertical, Space.s)
+                    .frame(minHeight: Height.touch)
+                SendButton(label: "Başlat", enabled: canSend, action: send)
             }
-            .padding(8)
+            .padding(Space.s)
         }
         .background(Palette.surface1)
-        .overlay(RoundedRectangle(cornerRadius: 30).stroke(Palette.hair2))
-        .cornerRadius(30)
-        .padding(.horizontal, 12)
+        .overlay(RoundedRectangle(cornerRadius: Radius.pill).stroke(Palette.hair2))
+        .cornerRadius(Radius.pill)
+        .padding(.horizontal, Space.m)
         .animation(.spring(response: 0.3, dampingFraction: 0.85), value: typing)
     }
 
@@ -284,50 +278,43 @@ struct SessionDrawer: View {
     }
 
     var body: some View {
-        VStack(spacing: 0) {
+        VStack(spacing: Space.none) {
             // Close on the left, the name in the middle, settings on the right: the same top as every screen.
             ZStack {
                 Text(verbatim: "enterm").font(.system(.title3, design: .monospaced).weight(.semibold)).foregroundColor(Palette.text1)
                 HStack {
-                    CircleControl(symbol: "xmark", label: "Kapat") { model.setDrawer(false) }
+                    CircleControl(symbol: Icon.close, label: "Kapat") { model.setDrawer(false) }
                     Spacer()
-                    CircleControl(symbol: "gearshape", label: "Ayarlar") { go { model.tab = 3 } }
+                    CircleControl(symbol: Icon.settings, label: "Ayarlar") { go { model.tab = 3 } }
                 }
             }
-            .padding(.horizontal, 16)
-            .frame(minHeight: 56)
+            .padding(.horizontal, Space.l)
+            .frame(minHeight: Height.bar)
             ScrollView {
-                VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: Space.s) {
                     NavGroup {
-                        NavRow("Tuval", icon: "square.grid.2x2") { go { model.tab = 1 } }
-                        NavRow("Onay Kutusu", icon: "checkmark.shield") { go { model.tab = 2 } }
-                        NavRow("Kullanım", icon: "chart.bar") { go { model.route.append(.usage) } }
+                        NavRow("Tuval", icon: Icon.canvas) { go { model.tab = 1 } }
+                        NavRow("Yarışlar", icon: Icon.races) { go { model.route.append(.races) } }
+                        NavRow("Onay Kutusu", icon: Icon.approvals) { go { model.tab = 2 } }
+                        NavRow("Kullanım", icon: Icon.usage) { go { model.route.append(.usage) } }
                     }
                     section("Sizi Bekliyor", needing)
                     section("Çalışıyor", working)
+                    queued
                     section("Son Oturumlar", others)
-                    if model.sessions.isEmpty { EmptyNote("Açık Oturum Yok.", symbol: "terminal").padding(.top, 12) }
+                    if model.sessions.isEmpty, model.attention.queue.isEmpty { EmptyNote("Açık Oturum Yok.", symbol: Icon.terminal).padding(.top, Space.m) }
                 }
-                .padding(.horizontal, 16)
-                .padding(.top, 8)
+                .padding(.horizontal, Space.l)
+                .padding(.top, Space.s)
                 // Room for the new-session button floating over the end of the list.
                 .padding(.bottom, 96)
             }
         }
         .overlay(alignment: .bottom) {
-            Button { go { model.tab = 0; model.openSession = nil } } label: {
-                Label("Yeni Oturum", systemImage: "plus")
-                    .font(.headline)
-                    .foregroundColor(Palette.btnfg)
-                    .padding(.horizontal, 20)
-                    .frame(maxWidth: .infinity, minHeight: 52)
-                    .background(Palette.btn)
-                    .clipShape(Capsule())
-                    .pulse(Palette.need, radius: 12)
-            }
-            .buttonStyle(.plain)
-            .padding(.horizontal, 16)
-            .padding(.bottom, 16)
+            PillButton(title: "Yeni Oturum", symbol: Icon.add, wide: true) { go { model.tab = 0; model.openSession = nil } }
+            .pulse(Palette.need, radius: 12)
+            .padding(.horizontal, Space.l)
+            .padding(.bottom, Space.l)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Palette.bg)
@@ -348,6 +335,17 @@ struct SessionDrawer: View {
         }
     }
 
+    /// Work that waits for room on the Mac. Its page says why, and can start it anyway.
+    @ViewBuilder private var queued: some View {
+        let items = model.attention.queue
+        if !items.isEmpty {
+            GroupLabel("\(L("Sırada")) · \(items.count)")
+            NavGroup {
+                ForEach(items) { item in NavRow(item.name, icon: Icon.queued) { go { model.route.append(.queued(item.id)) } } }
+            }
+        }
+    }
+
     private func row(_ info: SessionInfo) -> some View {
         Button {
             guard model.connection == .connected else { return }
@@ -356,18 +354,18 @@ struct SessionDrawer: View {
                 if info.pendingApproval != nil { model.sheetApproval = info.number } else { model.openSession = info.number }
             }
         } label: {
-            HStack(spacing: 12) {
+            HStack(spacing: Space.m) {
                 dot(info)
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: Space.xxs) {
                     Txt(model.title(info), weight: info.pendingApproval != nil ? .semibold : .regular).lineLimit(1)
                     Txt(model.folder(info), color: Palette.text3, style: .caption).lineLimit(1).truncationMode(.middle)
                 }
-                Spacer(minLength: 8)
+                Spacer(minLength: Space.s)
                 mark(info)
             }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 8)
-            .frame(maxWidth: .infinity, minHeight: 52)
+            .padding(.horizontal, Space.m)
+            .padding(.vertical, Space.s)
+            .frame(maxWidth: .infinity, minHeight: Height.row)
             .overlay(alignment: .top) { Rectangle().fill(Palette.hair).frame(height: 1) }
             .contentShape(Rectangle())
         }
@@ -391,7 +389,7 @@ struct SessionDrawer: View {
         } else if info.status == .limitReached {
             Txt("■ Limit", color: Palette.limit, style: .subheadline, weight: .medium)
         } else if info.status == .failed {
-            Image(systemName: "xmark").font(.caption.weight(.bold)).foregroundColor(Palette.err)
+            Image(systemName: Icon.failed).font(.caption.weight(.bold)).foregroundColor(Palette.err)
         } else if info.status == .running {
             ProgressView().tint(Palette.add).controlSize(.small)
         }
@@ -408,27 +406,27 @@ struct ApprovalSheet: View {
     /// How tall the content is, so the sheet rises exactly that far.
     @Binding var height: CGFloat
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: Space.m) {
             Txt("◆ İzin İstiyor", color: Palette.need, style: .subheadline, weight: .semibold)
             Txt("\(model.title(info)) izin bekliyor", style: .title2, weight: .semibold)
             Text(approval.summary)
                 .font(.mono)
                 .foregroundColor(Palette.text1)
                 .lineLimit(6)
-                .padding(14)
+                .padding(Space.m)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(Palette.field)
-                .cornerRadius(12)
+                .cornerRadius(Radius.card)
             HStack {
                 DimTxt("Yetki: \(approval.category.title)")
                 Spacer()
                 Button {
                     model.sheetApproval = nil
                     model.route.append(.approval(approval.id))
-                } label: { Txt("Ayrıntı", style: .subheadline).frame(minHeight: 44) }
+                } label: { Txt("Ayrıntı", style: .subheadline).frame(minHeight: Height.touch) }
                     .buttonStyle(.plain)
             }
-            HStack(spacing: 8) {
+            HStack(spacing: Space.s) {
                 ActionButton("Reddet") {
                     Haptic.warning()
                     model.decide(id: approval.id, decision: "deny")
@@ -442,8 +440,8 @@ struct ApprovalSheet: View {
                 .pulse(Palette.need)
             }
         }
-        .padding(16)
-        .padding(.top, 8)
+        .padding(Space.l)
+        .padding(.top, Space.s)
         .frame(maxWidth: .infinity, alignment: .top)
         .fixedSize(horizontal: false, vertical: true)
         .background(GeometryReader { proxy in
@@ -466,42 +464,42 @@ struct AddSheet: View {
     @State private var picking = false
 
     var body: some View {
-        VStack(spacing: 0) {
+        VStack(spacing: Space.none) {
             TopBar(title: "Oturuma Ekle") {
-                CircleControl(symbol: "xmark", label: "Kapat") { dismiss() }
+                CircleControl(symbol: Icon.close, label: "Kapat") { dismiss() }
             } trailing: {
                 Color.clear
             }
-            .padding(.top, 8)
+            .padding(.top, Space.s)
             ScrollView {
-                VStack(spacing: 12) {
+                VStack(spacing: Space.m) {
                     group {
                         Button { picking = true } label: {
-                            row("Klasör", value: draft.folder.isEmpty ? "Ana Klasör" : URL(fileURLWithPath: draft.folder).lastPathComponent, opensPage: true)
+                            MenuRowLabel(title: "Klasör", value: draft.folder.isEmpty ? "Ana Klasör" : URL(fileURLWithPath: draft.folder).lastPathComponent, opensPage: true)
                         }.buttonStyle(.plain)
                     }
                     group {
-                        menu("Program", value: draft.tool.title, ToolKind.allCases.map { kind in (kind.title, { draft.tool = kind; draft.account = "" }) })
+                        MenuRow(title: "Program", value: draft.tool.title, options: ToolKind.allCases.map { kind in (kind.title, { draft.tool = kind; draft.account = "" }) })
                         if draft.tool != .terminal {
                             divider
-                            menu("Yetki", value: draft.template.title, PermissionTemplate.allCases.map { item in (item.title, { draft.template = item }) })
+                            MenuRow(title: "Yetki", value: draft.template.title, options: PermissionTemplate.allCases.map { item in (item.title, { draft.template = item }) })
                         }
                     }
                     if draft.tool != .terminal {
                         group {
-                            menu("Model", value: title(of: draft.modelName, in: Self.models), Self.models.map { item in (item.1, { draft.modelName = item.0 }) })
+                            MenuRow(title: "Model", value: title(of: draft.modelName, in: Self.models), options: Self.models.map { item in (item.1, { draft.modelName = item.0 }) })
                             divider
-                            menu("Efor", value: title(of: draft.effort, in: Self.efforts), Self.efforts.map { item in (item.1, { draft.effort = item.0 }) })
+                            MenuRow(title: "Efor", value: title(of: draft.effort, in: Self.efforts), options: Self.efforts.map { item in (item.1, { draft.effort = item.0 }) })
                             let mine = accounts.filter { $0.tool == draft.tool }
                             if mine.count > 1 {
                                 divider
-                                menu("Hesap", value: mine.first { $0.id == draft.account }?.name ?? mine[0].name, mine.map { item in (item.name, { draft.account = item.id }) })
+                                MenuRow(title: "Hesap", value: mine.first { $0.id == draft.account }?.name ?? mine[0].name, options: mine.map { item in (item.name, { draft.account = item.id }) })
                             }
                         }
                     }
                     Txt("Oturum bilgisayarda başlar, telefon bağlanır.", color: Palette.text2, style: .footnote)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.horizontal, 4)
+                        .padding(.horizontal, Space.xs)
                 }
                 .page()
             }
@@ -518,32 +516,11 @@ struct AddSheet: View {
     private static let models = [("", "Otomatik"), ("haiku", "Haiku"), ("sonnet", "Sonnet"), ("opus", "Opus")]
     private static let efforts = [("", "Otomatik"), ("medium", "Orta"), ("high", "Yüksek")]
     private func title(of value: String, in list: [(String, String)]) -> String { list.first { $0.0 == value }?.1 ?? "Otomatik" }
-    private var divider: some View { Rectangle().fill(Palette.hair).frame(height: 1).padding(.leading, 12) }
+    private var divider: some View { Rectangle().fill(Palette.hair).frame(height: 1).padding(.leading, Space.m) }
 
     private func group<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
-        VStack(spacing: 0, content: content)
-            .background(Palette.raise)
-            .overlay(RoundedRectangle(cornerRadius: 12).stroke(Palette.hair))
-            .cornerRadius(12)
-    }
-
-    /// A menu shows the up-down mark iOS uses for a pop-up; the folder opens a page, so it gets a chevron.
-    private func row(_ title: String, value: String, opensPage: Bool = false) -> some View {
-        HStack(spacing: 8) {
-            Txt(title).lineLimit(1)
-            Spacer(minLength: 8)
-            Txt(value, color: Palette.text2).lineLimit(1).truncationMode(.middle)
-            Image(systemName: opensPage ? "chevron.right" : "chevron.up.chevron.down").font(.caption.weight(.semibold)).foregroundColor(Palette.text3)
-        }
-        .padding(.horizontal, 12)
-        .frame(minHeight: 48)
-        .contentShape(Rectangle())
-    }
-
-    private func menu(_ title: String, value: String, _ options: [(String, () -> Void)]) -> some View {
-        Menu {
-            ForEach(options.indices, id: \.self) { index in Button(options[index].0, action: options[index].1) }
-        } label: { row(title, value: value) }
+        VStack(spacing: Space.none, content: content)
+            .cardGround(Palette.raise)
     }
 }
 
@@ -551,19 +528,19 @@ struct AddSheet: View {
 
 struct UsageScreen: View {
     var body: some View {
-        VStack(spacing: 0) {
+        VStack(spacing: Space.none) {
             RouteHeader(back: "Geri", trailing: "Kullanım")
             Loaded(call: PhoneCall("options"), type: PhoneOptions.self) { options, _ in
                 let known = options.accounts.filter { $0.limit?.fiveHour != nil || $0.limit?.sevenDay != nil }
                 ScrollView {
-                    VStack(alignment: .leading, spacing: 8) {
-                        Txt(Self.sentence(known)).fixedSize(horizontal: false, vertical: true).padding(.horizontal, 4)
+                    VStack(alignment: .leading, spacing: Space.s) {
+                        Txt(Self.sentence(known)).fixedSize(horizontal: false, vertical: true).padding(.horizontal, Space.xs)
                         ForEach(known) { account in
                             GroupLabel(account.isAPIKey ? "\(account.tool.title) · \(account.name)" : account.tool.title)
                             if let window = account.limit?.fiveHour { card("5 Saatlik", window) }
                             if let window = account.limit?.sevenDay { card("Haftalık", window) }
                         }
-                        if known.isEmpty { EmptyNote("Henüz Bilinmiyor. İlk Yanıttan Sonra Görünür.", symbol: "chart.bar") }
+                        if known.isEmpty { EmptyNote("Henüz Bilinmiyor. İlk Yanıttan Sonra Görünür.", symbol: Icon.usage) }
                     }
                     .page()
                 }
@@ -573,9 +550,9 @@ struct UsageScreen: View {
 
     private func card(_ title: String, _ window: LimitWindow) -> some View {
         Card {
-            HStack(spacing: 8) {
+            HStack(spacing: Space.s) {
                 Txt(title)
-                Spacer(minLength: 8)
+                Spacer(minLength: Space.s)
                 DimTxt("\(Loc.percent(Int(window.usedPercent))) Dolu")
             }
             Bar(percent: window.usedPercent)

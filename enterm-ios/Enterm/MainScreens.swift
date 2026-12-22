@@ -6,15 +6,15 @@ struct LockGate: View {
     @EnvironmentObject var model: PhoneModel
     var body: some View {
         if model.locked, model.peer != nil {
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: Space.m) {
                 Spacer()
-                Image(systemName: "lock.fill").font(.system(size: 32)).foregroundColor(Palette.text2)
+                Image(systemName: Icon.locked).font(.symbol).foregroundColor(Palette.text2)
                 Txt("Uygulama Kilitli", style: .title3, weight: .semibold)
                 Txt("Bu telefon bilgisayarda komut çalıştırabilir. Açmak için doğrulayın.", color: Palette.text2)
                 Spacer()
                 ActionButton("Kilidi Aç", style: .primary) { Task { await model.unlock() } }
             }
-            .padding(16)
+            .padding(Space.l)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
             .background(Palette.surface0)
             .task { await model.unlock() }
@@ -43,13 +43,13 @@ struct RootScreen: View {
 struct ConnectingScreen: View {
     @EnvironmentObject var model: PhoneModel
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: Space.l) {
             Spacer()
             Txt("Bilgisayara Bağlanılıyor", bold: true)
             ActionButton("Vazgeç", style: .plain) { model.cancelPairing() }
             Spacer()
         }
-        .padding(16)
+        .padding(Space.l)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         .background(Palette.bg)
     }
@@ -64,7 +64,7 @@ struct MainTabs: View {
 
     var body: some View {
         ZStack(alignment: .leading) {
-            VStack(spacing: 0) {
+            VStack(spacing: Space.none) {
                 if let route = model.route.last {
                     RouteScreen(route: route)
                 } else if let number = model.openSession, let info = model.sessions.first(where: { $0.number == number }) {
@@ -128,8 +128,8 @@ struct ConnectionBanner: View {
     }
     private func bar(_ text: String, color: Color) -> some View {
         Txt(text, color: color, style: .subheadline, weight: .medium)
-            .frame(maxWidth: .infinity, minHeight: 32, alignment: .leading)
-            .padding(.horizontal, 16)
+            .frame(maxWidth: .infinity, minHeight: Height.line, alignment: .leading)
+            .padding(.horizontal, Space.l)
             .background(Palette.panel)
     }
 }
@@ -147,7 +147,7 @@ struct OfflineCard: View {
                 ActionButton("Şimdi Dene") { model.retryNow() }
                 DimTxt("Bağlantı yokken onay verilemez. Onaylar bağlantı dönünce düşer.")
             }
-            .padding(.horizontal, 16)
+            .padding(.horizontal, Space.l)
         case .sleeping(let since):
             Card {
                 Txt("Bilgisayar Uyku Modunda", bold: true)
@@ -155,7 +155,7 @@ struct OfflineCard: View {
                 DimTxt("Son Görülme: \(since.turkish(date: .omitted))")
                 DimTxt("Bir dahaki sefer için bilgisayarda: Ayarlar › Uyku.")
             }
-            .padding(.horizontal, 16)
+            .padding(.horizontal, Space.l)
         default:
             EmptyView()
         }
@@ -167,25 +167,25 @@ struct StatusText: View {
     let info: SessionInfo
     @ScaledMetric private var symbol: CGFloat = 9
     var body: some View {
-        HStack(spacing: 6) {
+        HStack(spacing: Space.xs) {
             Image(systemName: icon).font(.system(size: symbol, weight: .semibold)).foregroundColor(symbolColor)
             Txt(info.status.title, color: textColor, style: .footnote, weight: strong ? .semibold : .medium).lineLimit(1)
         }
-        .padding(.leading, 6)
-        .padding(.trailing, 8)
-        .frame(minHeight: 24)
+        .padding(.leading, Space.s)
+        .padding(.trailing, Space.s)
+        .frame(minHeight: Height.badge)
         .background(ground)
-        .cornerRadius(6)
+        .cornerRadius(Radius.small)
     }
     private var icon: String {
         switch info.status {
-        case .running: return "circle.fill"
-        case .queued: return "clock"
-        case .needsApproval: return "diamond.fill"
-        case .limitReached: return "square.fill"
-        case .failed, .notFound: return "xmark"
-        case .exited: return "checkmark"
-        default: return "circle"
+        case .running: return Icon.running
+        case .queued: return Icon.queued
+        case .needsApproval: return Icon.needsApproval
+        case .limitReached: return Icon.limit
+        case .failed, .notFound: return Icon.failed
+        case .exited: return Icon.done
+        default: return Icon.idle
         }
     }
     private var strong: Bool { [.needsApproval, .limitReached, .failed, .notFound].contains(info.status) }
@@ -204,112 +204,6 @@ struct StatusText: View {
     private var ground: Color { strong ? accent.opacity(0.16) : Palette.fill }
 }
 
-/// 2.1T
-struct SessionsScreen: View {
-    @EnvironmentObject var model: PhoneModel
-    @Environment(\.dynamicTypeSize) private var size
-
-    var body: some View {
-        VStack(spacing: 0) {
-            ConnectionBanner()
-            if let problem = model.startProblem {
-                Button { model.startProblem = nil } label: {
-                    Txt(problem, color: Palette.err)
-                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                        .padding(.horizontal, 16)
-                }
-                .buttonStyle(.plain)
-            }
-            if model.showQueuedNote {
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Image(systemName: "clock").font(.footnote).foregroundColor(Palette.text2)
-                    DimTxt("Sırada: Yer açılınca kendiliğinden başlar. Çalışan iş durmadı.")
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                .padding(.horizontal, 16)
-                .padding(.vertical, 8)
-                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-            }
-            HStack {
-                ScreenTitle(text: model.connection == .connected ? "Oturumlar" : "Son Bilinen Durum")
-                if model.connection == .connected {
-                    Button { model.route.append(.newOptions) } label: {
-                        Image(systemName: "plus").font(.headline).foregroundColor(Palette.text1).frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
-                    }
-                    .accessibilityLabel("Yeni Oturum")
-                    .padding(.trailing, 8)
-                }
-            }
-            ScrollView {
-                VStack(spacing: 8) {
-                    OfflineCard()
-                    ForEach(model.sessions) { info in
-                        Button { if model.connection == .connected { model.openSession = info.number } } label: { row(info) }
-                            .buttonStyle(.plain)
-                    }
-                    ForEach(model.attention.queue) { item in
-                        Button { model.route.append(.queued(item.id)) } label: {
-                            VStack(alignment: .leading, spacing: 4) {
-                                HStack {
-                                    Txt(item.name, bold: true).lineLimit(1)
-                                    Spacer()
-                                    HStack(spacing: 6) {
-                                        Image(systemName: "clock").font(.caption2).foregroundColor(Palette.text2)
-                                        Txt("Sırada", color: Palette.text2, style: .footnote, weight: .medium)
-                                    }
-                                    .padding(.leading, 6)
-                                    .padding(.trailing, 8)
-                                    .frame(minHeight: 24)
-                                    .background(Palette.fill)
-                                    .cornerRadius(6)
-                                }
-                                if !item.folder.isEmpty { DimTxt(item.folder).lineLimit(1) }
-                            }
-                            .padding(12)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .background(Palette.surface1)
-                            .overlay(RoundedRectangle(cornerRadius: 12).stroke(Palette.hair))
-                            .cornerRadius(12)
-                            .padding(.horizontal, 16)
-                            .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                    }
-                    if model.sessions.isEmpty {
-                        DimTxt(model.connection == .connected ? "Açık Oturum Yok." : "Henüz Bilgi Yok.")
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(.horizontal, 16)
-                    }
-                }
-            }
-        }
-    }
-
-    private func row(_ info: SessionInfo) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            if size.isAccessibilitySize {
-                Txt(model.title(info), bold: true).lineLimit(2)
-                StatusText(info: info)
-            } else {
-                HStack {
-                    Txt(model.title(info), bold: true).lineLimit(1)
-                    Spacer()
-                    StatusText(info: info)
-                }
-            }
-            DimTxt(model.folder(info)).lineLimit(1)
-            if let activity = info.lastActivity { DimTxt(activity).lineLimit(1) }
-        }
-        .padding(12)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Palette.surface1)
-        .overlay(RoundedRectangle(cornerRadius: 12).stroke(info.pendingApproval != nil ? Palette.need : Palette.hair))
-        .cornerRadius(12)
-        .padding(.horizontal, 16)
-        .contentShape(Rectangle())
-    }
-}
-
 /// 0.1T and 4.1T: the session itself, with the keys a phone keyboard lacks.
 struct SessionScreen: View {
     @EnvironmentObject var model: PhoneModel
@@ -324,15 +218,15 @@ struct SessionScreen: View {
 
     var body: some View {
         let terminal = model.host(for: info.number)
-        VStack(spacing: 0) {
+        VStack(spacing: Space.none) {
             // Back on the left, the session in the middle, its details on the right.
             TopBar(title: model.title(info), subtitle: model.folder(info)) {
-                CircleControl(symbol: "chevron.left", label: "Geri") { model.openSession = nil }
+                CircleControl(symbol: Icon.back, label: "Geri") { model.openSession = nil }
             } trailing: {
-                CircleControl(symbol: "info", label: "Ayrıntılar") { model.route.append(.details(info.number)) }
+                CircleControl(symbol: Icon.info, label: "Ayrıntılar") { model.route.append(.details(info.number)) }
             }
             // How it is doing, and how to look at it: a conversation or the terminal itself.
-            HStack(spacing: 12) {
+            HStack(spacing: Space.m) {
                 StatusText(info: info).fixedSize()
                 if canChat {
                     Choice(options: [(true, "Sohbet"), (false, "Terminal")], value: Binding(get: { showsChat }, set: { chatChoice = $0 }))
@@ -340,34 +234,34 @@ struct SessionScreen: View {
                 }
             }
             .frame(maxWidth: .infinity)
-            .padding(.horizontal, 16)
-            .padding(.bottom, 8)
+            .padding(.horizontal, Space.l)
+            .padding(.bottom, Space.s)
             .overlay(alignment: .bottom) {
                 if info.status == .running { ScanLine() } else { Rectangle().fill(Palette.hair).frame(height: 1) }
             }
             if let other = model.waitingApprovals.first(where: { $0.number != info.number }) {
                 Button { model.openSession = nil; model.tab = 2 } label: {
-                    HStack(alignment: .firstTextBaseline, spacing: 8) {
-                        Image(systemName: "diamond.fill").font(.caption2).foregroundColor(Palette.need)
+                    HStack(alignment: .firstTextBaseline, spacing: Space.s) {
+                        Image(systemName: Icon.needsApproval).font(.caption2).foregroundColor(Palette.need)
                         Txt("\(model.title(other)) onay istiyor", color: Palette.need, style: .subheadline, weight: .medium)
                             .multilineTextAlignment(.leading)
-                        Spacer(minLength: 0)
-                        Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundColor(Palette.need)
+                        Spacer(minLength: Space.none)
+                        Image(systemName: Icon.next).font(.caption.weight(.semibold)).foregroundColor(Palette.need)
                     }
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 8)
-                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                    .padding(.horizontal, Space.l)
+                    .padding(.vertical, Space.s)
+                    .frame(maxWidth: .infinity, minHeight: Height.touch, alignment: .leading)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
             }
             if let approval = info.pendingApproval {
-                ApprovalCard(info: info, approval: approval, showsName: false).padding(8)
+                ApprovalCard(info: info, approval: approval, showsName: false).padding(Space.s)
             }
             if info.status == .limitReached {
-                ActionButton("■ Limit Doldu: Seçenekleri Gör") { model.route.append(.limit(info.number)) }.padding(8)
+                ActionButton("■ Limit Doldu: Seçenekleri Gör") { model.route.append(.limit(info.number)) }.padding(Space.s)
             }
-            FoundCardView(info: info).padding(.horizontal, 8)
+            FoundCardView(info: info).padding(.horizontal, Space.s)
             if showsChat {
                 ChatPane(info: info)
             } else {
@@ -385,7 +279,7 @@ struct SessionScreen: View {
     }
 
     private func keyRow(_ terminal: PhoneTerminal) -> some View {
-        let first = HStack(spacing: 4) {
+        let first = HStack(spacing: Space.xs) {
             key("Esc") { terminal.press("\u{1b}") }
             key("Tab") { terminal.press("\t") }
             key("Ctrl", on: controlOn) {
@@ -393,25 +287,25 @@ struct SessionScreen: View {
                 terminal.view.controlModifier = controlOn
             }
         }
-        let second = HStack(spacing: 4) {
-            key(symbol: "arrow.up", label: "Yukarı") { terminal.press("\u{1b}[A") }
-            key(symbol: "arrow.down", label: "Aşağı") { terminal.press("\u{1b}[B") }
-            key(symbol: "return", label: "Enter") { terminal.press("\r") }
+        let second = HStack(spacing: Space.xs) {
+            key(symbol: Icon.up, label: "Yukarı") { terminal.press("\u{1b}[A") }
+            key(symbol: Icon.down, label: "Aşağı") { terminal.press("\u{1b}[B") }
+            key(symbol: Icon.enter, label: "Enter") { terminal.press("\r") }
         }
         return Group {
             if size.isAccessibilitySize {
-                VStack(spacing: 4) {
+                VStack(spacing: Space.xs) {
                     first
                     second
                 }
             } else {
-                HStack(spacing: 4) {
+                HStack(spacing: Space.xs) {
                     first
                     second
                 }
             }
         }
-        .padding(4)
+        .padding(Space.xs)
         .background(Palette.surface1)
         .onReceive(NotificationCenter.default.publisher(for: .terminalViewControlModifierReset)) { _ in controlOn = false }
     }
@@ -423,9 +317,9 @@ struct SessionScreen: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
                 .foregroundColor(on ? Palette.text1 : Palette.text1)
-                .frame(maxWidth: .infinity, minHeight: 44)
+                .frame(maxWidth: .infinity, minHeight: Height.touch)
                 .background(on ? Palette.fillSelected : Palette.fill)
-                .cornerRadius(8)
+                .cornerRadius(Radius.control)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -436,9 +330,9 @@ struct SessionScreen: View {
             Image(systemName: symbol)
                 .font(.subheadline.weight(.medium))
                 .foregroundColor(Palette.text1)
-                .frame(maxWidth: .infinity, minHeight: 44)
+                .frame(maxWidth: .infinity, minHeight: Height.touch)
                 .background(Palette.fill)
-                .cornerRadius(8)
+                .cornerRadius(Radius.control)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -458,10 +352,10 @@ struct ApprovalCard: View {
             HStack {
                 if showsName {
                     Txt(model.title(info), bold: true).lineLimit(1)
-                    Spacer(minLength: 8)
+                    Spacer(minLength: Space.s)
                 }
                 Txt("◆ Onay", color: Palette.need, bold: true).fixedSize()
-                if !showsName { Spacer(minLength: 0) }
+                if !showsName { Spacer(minLength: Space.none) }
             }
             Text(verbatim: approval.summary).font(.mono).foregroundColor(Palette.text1).lineLimit(4)
             DimTxt("Yetki: \(approval.category.title)")
@@ -488,11 +382,11 @@ struct ApprovalCard: View {
 struct ApprovalsScreen: View {
     @EnvironmentObject var model: PhoneModel
     var body: some View {
-        VStack(spacing: 0) {
+        VStack(spacing: Space.none) {
             ConnectionBanner()
             ShellTitle(text: "Onay Kutusu")
             ScrollView {
-                VStack(spacing: 8) {
+                VStack(spacing: Space.s) {
                     ForEach(model.waitingApprovals) { info in
                         if let approval = info.pendingApproval { ApprovalCard(info: info, approval: approval) }
                     }
@@ -520,7 +414,7 @@ struct ApprovalsScreen: View {
                         DimTxt("Bekleyen Karar Yok.").frame(maxWidth: .infinity, alignment: .leading)
                     }
                 }
-                .padding(.horizontal, 16)
+                .padding(.horizontal, Space.l)
             }
         }
     }
@@ -536,14 +430,14 @@ struct CanvasScreen: View {
         stride(from: 0, to: model.sessions.count, by: perRow).map { Array(model.sessions[$0..<min($0 + perRow, model.sessions.count)]) }
     }
     var body: some View {
-        VStack(spacing: 0) {
+        VStack(spacing: Space.none) {
             ConnectionBanner()
             ShellTitle(text: "Tuval")
             ScrollView {
                 if model.sessions.isEmpty {
-                    EmptyNote(model.connection == .connected ? "Açık Oturum Yok." : "Henüz Bilgi Yok.", symbol: "square.grid.2x2").page()
+                    EmptyNote(model.connection == .connected ? "Açık Oturum Yok." : "Henüz Bilgi Yok.", symbol: Icon.canvas).page()
                 } else {
-                    Grid(horizontalSpacing: 8, verticalSpacing: 8) {
+                    Grid(horizontalSpacing: Space.s, verticalSpacing: Space.s) {
                         ForEach(rows, id: \.first?.number) { row in
                             GridRow {
                                 ForEach(row) { info in box(info) }
@@ -560,23 +454,23 @@ struct CanvasScreen: View {
 
     private func box(_ info: SessionInfo) -> some View {
         Button { if model.connection == .connected { model.tab = 0; model.openSession = info.number } } label: {
-            VStack(alignment: .leading, spacing: 8) {
-                VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: Space.s) {
+                VStack(alignment: .leading, spacing: Space.xxs) {
                     Txt(model.title(info), bold: true).lineLimit(1)
                     DimTxt(model.folder(info)).lineLimit(1).truncationMode(.middle)
                 }
                 StatusText(info: info).lineLimit(1)
                 if let activity = info.lastActivity {
                     Text(verbatim: activity).font(.caption2.monospaced()).foregroundColor(Palette.text2).lineLimit(5)
-                        .padding(8)
+                        .padding(Space.s)
                         .frame(maxWidth: .infinity, alignment: .topLeading)
                         .background(Palette.field)
-                        .cornerRadius(8)
+                        .cornerRadius(Radius.control)
                 }
-                Spacer(minLength: 0)
+                Spacer(minLength: Space.none)
                 if let approval = info.pendingApproval {
                     // Side by side, as on every other decision.
-                    HStack(spacing: 6) {
+                    HStack(spacing: Space.s) {
                         ActionButton("Reddet") {
                             Haptic.warning()
                             model.decide(id: approval.id, decision: "deny")
@@ -588,12 +482,12 @@ struct CanvasScreen: View {
                     }
                 }
             }
-            .padding(12)
+            .padding(Space.m)
             // As tall as what it shows, never shorter than a tidy row; the row's taller box sets the height.
             .frame(maxWidth: .infinity, minHeight: 140, maxHeight: .infinity, alignment: .topLeading)
             .background(Palette.surface1)
-            .overlay(RoundedRectangle(cornerRadius: 16).stroke(info.pendingApproval != nil ? Palette.need : (info.status == .running ? Palette.add : Palette.hair2)))
-            .cornerRadius(16)
+            .overlay(RoundedRectangle(cornerRadius: Radius.card).stroke(info.pendingApproval != nil ? Palette.need : (info.status == .running ? Palette.add : Palette.hair2)))
+            .cornerRadius(Radius.card)
             .pulse(info.pendingApproval != nil ? Palette.need : (info.status == .running ? Palette.add : .clear), radius: 12)
             .contentShape(Rectangle())
         }
@@ -607,44 +501,41 @@ struct MoreScreen: View {
     @State private var confirming = false
 
     var body: some View {
-        VStack(spacing: 0) {
+        VStack(spacing: Space.none) {
             ConnectionBanner()
             ShellTitle(text: "Ayarlar")
             ScrollView {
-                VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: Space.s) {
                     // The Mac this phone belongs to, first.
-                    HStack(spacing: 12) {
-                        Image(systemName: "desktopcomputer")
+                    HStack(spacing: Space.m) {
+                        Image(systemName: Icon.computer)
                             .font(.title3)
                             .foregroundColor(Palette.text1)
-                            .frame(width: 44, height: 44)
+                            .frame(width: Height.touch, height: Height.touch)
                             .background(Palette.fill)
                             .clipShape(Circle())
-                        VStack(alignment: .leading, spacing: 2) {
+                        VStack(alignment: .leading, spacing: Space.xxs) {
                             Txt(model.peer?.name ?? "Bilgisayar", bold: true).lineLimit(1)
-                            HStack(spacing: 6) {
+                            HStack(spacing: Space.s) {
                                 Circle().fill(model.connection == .connected ? Palette.add : Palette.text3).frame(width: 7, height: 7)
                                 Txt(model.connection == .connected ? "Bağlı" : "Bağlı Değil", color: Palette.text2, style: .subheadline)
                                 if let peer = model.peer { Txt("· \(peer.pairedAt.turkish(date: .abbreviated, time: .omitted))", color: Palette.text3, style: .subheadline) }
                             }
                         }
-                        Spacer(minLength: 0)
+                        Spacer(minLength: Space.none)
                     }
-                    .padding(12)
-                    .background(Palette.surface1)
-                    .overlay(RoundedRectangle(cornerRadius: 12).stroke(Palette.hair))
-                    .cornerRadius(12)
+                    .padding(Space.m)
+                    .cardGround()
                     DimTxt("Telefon bu bilgisayara uçtan uca şifreli bağlanır. Oturumlar telefonda çalışmaz, yalnız görünür.")
-                        .padding(.horizontal, 4)
+                        .padding(.horizontal, Space.xs)
 
                     GroupLabel("Çalışma")
                     NavGroup {
-                        NavRow("Ekibini Kur", icon: "person.3") { model.route.append(.teamStart) }
-                        NavRow("Yönetici: Kararlar", icon: "checklist") { model.route.append(.teamDecisions) }
-                        NavRow("Hesaplar", icon: "person") { model.route.append(.accounts) }
-                        NavRow("Model ve Maliyet", icon: "chart.bar") { model.route.append(.cost) }
-                        NavRow("Güç Sınırı", icon: "gauge.with.needle") { model.route.append(.power) }
-                        NavRow("Yarışlar", icon: "flag.checkered") { model.route.append(.races) }
+                        NavRow("Ekibini Kur", icon: Icon.team) { model.route.append(.teamStart) }
+                        NavRow("Yönetici: Kararlar", icon: Icon.decisions) { model.route.append(.teamDecisions) }
+                        NavRow("Hesaplar", icon: Icon.account) { model.route.append(.accounts) }
+                        NavRow("Model ve Maliyet", icon: Icon.usage) { model.route.append(.cost) }
+                        NavRow("Güç Sınırı", icon: Icon.power) { model.route.append(.power) }
                     }
 
                     GroupLabel(L("Görünüm", context: "ayar"))
@@ -665,11 +556,11 @@ struct MoreScreen: View {
 
                     GroupLabel("Bildirimler")
                     NavGroup {
-                        NavRow("Bildirimlere İzin Ver", icon: "bell") { model.askForNotifications() }
+                        NavRow("Bildirimlere İzin Ver", icon: Icon.notifications) { model.askForNotifications() }
                     }
 
                     ActionButton("Bilgisayarı Kaldır", style: .destructive) { confirming = true }
-                        .padding(.top, 16)
+                        .padding(.top, Space.l)
                         .confirmationDialog(L("Bu Bilgisayar Kaldırılsın mı?"), isPresented: $confirming, titleVisibility: .visible) {
                             Button(L("Kaldır"), role: .destructive) { model.unpair() }
                             Button(L("Vazgeç"), role: .cancel) {}
@@ -677,8 +568,8 @@ struct MoreScreen: View {
                             Text("Tekrar kullanmak için yeniden eşleştirirsiniz. Oturumlar bilgisayarda çalışmaya devam eder.")
                         }
                 }
-                .padding(.horizontal, 16)
-                .padding(.bottom, 24)
+                .padding(.horizontal, Space.l)
+                .padding(.bottom, Space.xl)
             }
         }
     }

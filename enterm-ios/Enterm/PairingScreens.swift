@@ -1,4 +1,5 @@
 import AVFoundation
+import EntermCore
 import SwiftUI
 
 /// 12.0T: nothing is asked before the phone is actually wanted.
@@ -7,13 +8,13 @@ struct WelcomeScreen: View {
     @Environment(\.accessibilityReduceMotion) private var reduce
     @State private var breathing = false
     var body: some View {
-        VStack(spacing: 16) {
+        VStack(spacing: Space.l) {
             Spacer()
             // The same light as the home screen: this is where it will start.
             ZStack {
                 Circle().fill(Palette.need.opacity(0.18)).frame(width: 72, height: 72).blur(radius: 12)
                     .scaleEffect(breathing ? 1.14 : 0.92)
-                Text(verbatim: "❯_").font(.system(size: 34, weight: .semibold, design: .monospaced)).foregroundColor(Palette.need)
+                Text(verbatim: "❯_").font(.sign).foregroundColor(Palette.need)
                     .shadow(color: Palette.need.opacity(0.7), radius: 10)
             }
             .onAppear {
@@ -31,7 +32,7 @@ struct WelcomeScreen: View {
             ActionButton("Kodu Okut", style: .primary) { model.pairing = .scanning }
             ActionButton("Bilgisayar Olmadan Görün", style: .plain) { model.startDemo() }
         }
-        .padding(16)
+        .padding(Space.l)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Palette.bg)
     }
@@ -44,7 +45,7 @@ struct ScanScreen: View {
     @State private var text = ""
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: Space.m) {
             HStack {
                 Button { model.cancelPairing() } label: { BackLabel(title: "Geri") }.buttonStyle(.plain)
                 Spacer()
@@ -58,22 +59,22 @@ struct ScanScreen: View {
                     .foregroundColor(Palette.text1)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
-                    .padding(12)
+                    .padding(Space.m)
                     .frame(minHeight: 88, alignment: .topLeading)
-                    .overlay(RoundedRectangle(cornerRadius: 8).stroke(Palette.hair2))
+                    .overlay(RoundedRectangle(cornerRadius: Radius.control).stroke(Palette.hair2))
                 if case .failed(let reason) = model.pairing { Txt(reason, color: Palette.err) }
                 ActionButton("Kodu Kullan", style: .primary) { _ = model.read(code: text) }
                 ActionButton("Kameraya Dön", style: .plain) { typing = false }
             } else {
                 CodeCamera { code in _ = model.read(code: code) }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .cornerRadius(8)
-                    .overlay(RoundedRectangle(cornerRadius: 8).stroke(Palette.hair2))
+                    .cornerRadius(Radius.control)
+                    .overlay(RoundedRectangle(cornerRadius: Radius.control).stroke(Palette.hair2))
                 ActionButton("Kodu Elle Yaz") { typing = true }
             }
             DimTxt("Oturumlar bilgisayarda çalışır, telefon aynı arayüze bağlanır.")
         }
-        .padding(16)
+        .padding(Space.l)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(Palette.bg)
     }
@@ -86,7 +87,7 @@ struct CompareScreen: View {
     let waiting: Bool
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: Space.l) {
             HStack {
                 Button { model.cancelPairing() } label: { BackLabel(title: "Geri") }.buttonStyle(.plain)
                 Spacer()
@@ -97,7 +98,7 @@ struct CompareScreen: View {
                 .font(.monoLarge)
                 .foregroundColor(Palette.fg)
                 .frame(maxWidth: .infinity, minHeight: 120)
-                .overlay(RoundedRectangle(cornerRadius: 8).stroke(Palette.hair2))
+                .overlay(RoundedRectangle(cornerRadius: Radius.control).stroke(Palette.hair2))
             DimTxt("Bilgisayarda da bu sayı görünmeli.")
             Txt("Aynı değilse eşleştirmeyin.", color: Palette.limit)
             Spacer()
@@ -108,7 +109,7 @@ struct CompareScreen: View {
                 ActionButton("Hayır, Vazgeç") { model.cancelPairing() }
             }
         }
-        .padding(16)
+        .padding(Space.l)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(Palette.bg)
     }
@@ -118,14 +119,14 @@ struct PairingProblem: View {
     @EnvironmentObject var model: PhoneModel
     let reason: String
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: Space.l) {
             Spacer()
             Txt(reason, color: Palette.err)
             ActionButton("Tekrar Dene", style: .primary) { model.pairing = .scanning }
             ActionButton("Vazgeç", style: .plain) { model.cancelPairing() }
             Spacer()
         }
-        .padding(16)
+        .padding(Space.l)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         .background(Palette.bg)
     }
