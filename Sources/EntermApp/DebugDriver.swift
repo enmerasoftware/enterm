@@ -211,6 +211,20 @@ final class DebugDriver {
                 if let race = RaceCenter.shared.open.first { RaceCenter.shared.test(race.id) }
             case "racedrop":
                 if let race = RaceCenter.shared.open.first { RaceCenter.shared.drop(race.id) }
+            case "field":
+                // field <n>: puts the keyboard in the page's nth text field, as a click does in a window that has the keyboard.
+                if let window = NSApp.windows.first, let root = window.contentView {
+                    func fields(_ view: NSView) -> [NSTextField] { (view as? NSTextField).map { $0.isEditable ? [$0] : [] } ?? [] + view.subviews.flatMap(fields) }
+                    let all = fields(root).sorted { $0.convert($0.bounds, to: nil).maxY > $1.convert($1.bounds, to: nil).maxY }
+                    if let index = Int(rest), all.indices.contains(index) {
+                        window.makeFirstResponder(all[index])
+                        // The caret goes to the end, so typing adds to what is there. (A capture takes the keyboard away again.)
+                        all[index].currentEditor()?.selectedRange = NSRange(location: all[index].stringValue.utf16.count, length: 0)
+                    }
+                }
+            case "fieldtype":
+                // fieldtype <text>: typed into the field that has the keyboard, through its editor, so the page hears it.
+                (NSApp.windows.first?.firstResponder as? NSTextView)?.insertText(rest == "space" ? " " : rest, replacementRange: NSRange(location: NSNotFound, length: 0))
             case "racereplay":
                 // The latest race's replay, the page "Yarışı Tekrar İzle" opens.
                 if let race = RaceCenter.shared.book.races.last { AppModel.shared.page = .timeline("race:\(race.id)") }
@@ -315,7 +329,7 @@ final class DebugDriver {
         }
         let arrows: NSEvent.ModifierFlags = [.numericPad, .function]
         let named: [String: (code: UInt16, text: String, flags: NSEvent.ModifierFlags)] = [
-            "esc": (53, "\u{1b}", []), "enter": (36, "\r", []), "tab": (48, "\t", []), "delete": (51, "\u{7f}", []),
+            "space": (49, " ", []), "esc": (53, "\u{1b}", []), "enter": (36, "\r", []), "tab": (48, "\t", []), "delete": (51, "\u{7f}", []),
             "left": (123, "\u{F702}", arrows), "right": (124, "\u{F703}", arrows), "down": (125, "\u{F701}", arrows), "up": (126, "\u{F700}", arrows),
         ]
         let letters: [String: UInt16] = ["a": 0, "s": 1, "d": 2, "f": 3, "h": 4, "g": 5, "z": 6, "x": 7, "c": 8, "v": 9, "b": 11, "q": 12, "w": 13, "e": 14,
@@ -367,7 +381,10 @@ final class DebugDriver {
         terminals.forEach { $0.isHidden = true }
         cover?.isHidden = true
         window.displayIfNeeded()
-        guard let context = Self.context(size) else { return }
+        // ENTERM_SHOT_SCALE=2 makes pictures at twice the size, sharp enough to zoom into in a film.
+        let scale = CGFloat(Double(ProcessInfo.processInfo.environment["ENTERM_SHOT_SCALE"] ?? "") ?? 1)
+        guard let context = Self.context(CGSize(width: size.width * scale, height: size.height * scale)) else { return }
+        context.scaleBy(x: scale, y: scale)
         context.translateBy(x: 0, y: size.height)
         context.scaleBy(x: 1, y: -1)
         layer.render(in: context)
