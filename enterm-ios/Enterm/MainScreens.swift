@@ -469,16 +469,18 @@ struct CanvasScreen: View {
                 }
                 Spacer(minLength: Space.none)
                 if let approval = info.pendingApproval {
-                    // Side by side, as on every other decision.
+                    // Side by side, as on every other decision; half a screen has room for short words only.
                     HStack(spacing: Space.s) {
-                        ActionButton("Reddet", style: .destructive) {
+                        ActionButton("Red", style: .destructive) {
                             Haptic.warning()
                             model.decide(id: approval.id, decision: "deny")
                         }
-                        ActionButton("İzin Ver", style: .primary) {
+                        .accessibilityLabel(L("Reddet"))
+                        ActionButton("İzin", style: .primary) {
                             Haptic.success()
                             Approval.allow(id: approval.id)
                         }
+                        .accessibilityLabel(L("İzin Ver"))
                     }
                 }
             }
