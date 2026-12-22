@@ -185,7 +185,7 @@ struct Choice<Value: Hashable>: View {
                         .padding(.horizontal, Space.xs)
                         .frame(maxWidth: .infinity, minHeight: Height.choice)
                         .background(on ? Palette.fillSelected : Color.clear)
-                        .cornerRadius(Radius.small)
+                        .cornerRadius(Radius.control - Space.xxs)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)

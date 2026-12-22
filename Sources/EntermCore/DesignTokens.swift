@@ -66,10 +66,12 @@ public enum Space {
 
 /// The only corners.
 public enum Radius {
-    /// A badge, the chosen part of a picker; on the Mac every control.
+    /// A badge; on the Mac every control.
     public static let small: CGFloat = 6
-    /// A button, a field, a command; on the Mac a card.
-    public static let control: CGFloat = 8
+    /// The Mac's card.
+    public static let box: CGFloat = 8
+    /// A button, a field, a picker, a command: the same as the card they sit on.
+    public static let control: CGFloat = 12
     /// A card, a group, a chat bubble; on the Mac what floats.
     public static let card: CGFloat = 12
     /// The home screen's writing line: half its height, so its ends are round.

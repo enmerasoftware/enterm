@@ -31,8 +31,8 @@ Every colour is a `Tone`: a dark and a light value. Text reaches 4.5:1 on every 
 
 | `Space` | | `Radius` (phone) | | `Height` | |
 | --- | --- | --- | --- | --- | --- |
-| `xxs` 2 | a title and its line | `small` 6 | badge, chosen part | `badge` 24 | badge |
-| `xs` 4 | inside a control | `control` 8 | button, field, command | `line` 32 | text line, chip |
+| `xxs` 2 | a title and its line | `small` 6 | badge | `badge` 24 | badge |
+| `xs` 4 | inside a control | `control` 12 | button, field, picker, command | `line` 32 | text line, chip |
 | `s` 8 | things that belong together | `card` 12 | card, group, bubble | `choice` 40 | inside a picker |
 | `m` 12 | inside a card | `pill` 30 | writing line on the home screen | `touch` 44 | anything touched, at least |
 | `l` 16 | page edge | | | `row` 52 | tall row |

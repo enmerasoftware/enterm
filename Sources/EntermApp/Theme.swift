@@ -110,7 +110,7 @@ enum Theme {
         Font.system(size: style.size, weight: weight)
     }
     static let cornerControl = Radius.small
-    static let cornerCard = Radius.control
+    static let cornerCard = Radius.box
     static let cornerFloat = Radius.card
 }
 
