@@ -476,7 +476,7 @@ struct CanvasScreen: View {
                             model.decide(id: approval.id, decision: "deny")
                         }
                         .accessibilityLabel(L("Reddet"))
-                        ActionButton("İzin", style: .primary) {
+                        ActionButton(L("İzin", context: "onay"), style: .primary) {
                             Haptic.success()
                             Approval.allow(id: approval.id)
                         }

@@ -1552,6 +1552,7 @@
  "ai-design-check bir sonuç vermedi.": "ai-design-check returned no result.",
  "ai-design-check için Node.js gerekiyor. Kurmak için terminalde: brew install node": "ai-design-check needs Node.js. To install it, run in a terminal: brew install node",
  "ai-design-check, yapay zekâyla yapılmış bir arayüzü \"üretilmiş\" gösteren şeyleri bulur: erişilebilirlik, yerleşim, yazı, renk, metin. Web projeleri ile SwiftUI, Jetpack Compose, Flutter ve React Native uygulamalarını okur. Her zaman en son sürümü çalışır; projenizde siz bir düğmeye basmadan hiçbir şey değişmez.": "ai-design-check finds what makes an AI-built interface look generated: accessibility, layout, type, colour, copy. It reads web projects and SwiftUI, Jetpack Compose, Flutter and React Native apps. It always runs the latest release; nothing in your project changes until you press a button.",
+ "onay::İzin": "Allow",
  "ayar::Görünüm": "Appearance",
  "claude codex gemini grok cursor copilot opencode antigravity varsayılan": "claude codex gemini grok cursor copilot opencode antigravity default",
  "enterm notify \"Derleme bitti\"": "enterm notify \"Build finished\"",
