@@ -46,7 +46,7 @@ struct ConnectingScreen: View {
         VStack(alignment: .leading, spacing: Space.l) {
             Spacer()
             Txt("Bilgisayara Bağlanılıyor", bold: true)
-            ActionButton("Vazgeç", style: .plain) { model.cancelPairing() }
+            ActionButton("Vazgeç") { model.cancelPairing() }
             Spacer()
         }
         .padding(Space.l)
@@ -360,7 +360,7 @@ struct ApprovalCard: View {
             Text(verbatim: approval.summary).font(.mono).foregroundColor(Palette.text1).lineLimit(4)
             DimTxt("Yetki: \(approval.category.title)")
             ButtonPair {
-                ActionButton("Reddet") {
+                ActionButton("Reddet", style: .destructive) {
                     Haptic.warning()
                     model.decide(id: approval.id, decision: "deny")
                 }
@@ -370,7 +370,7 @@ struct ApprovalCard: View {
                     Approval.allow(id: approval.id)
                 }
             }
-            ActionButton("Ayrıntı", style: .plain) { model.route.append(.approval(approval.id)) }
+            ActionButton("Ayrıntı") { model.route.append(.approval(approval.id)) }
             if model.connection != .connected {
                 DimTxt("Bağlantı dönünce gider.")
             }
@@ -471,7 +471,7 @@ struct CanvasScreen: View {
                 if let approval = info.pendingApproval {
                     // Side by side, as on every other decision.
                     HStack(spacing: Space.s) {
-                        ActionButton("Reddet") {
+                        ActionButton("Reddet", style: .destructive) {
                             Haptic.warning()
                             model.decide(id: approval.id, decision: "deny")
                         }

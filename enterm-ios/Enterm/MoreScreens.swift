@@ -206,7 +206,7 @@ struct InputField: View {
             .foregroundColor(Palette.text1)
             .textInputAutocapitalization(.never)
             .autocorrectionDisabled()
-            .padding(.horizontal, Space.m)
+            .padding(.horizontal, Space.l)
             .padding(.vertical, Space.s)
             .frame(minHeight: Height.touch)
             .background(Palette.field)
@@ -303,7 +303,7 @@ struct FoundCardView: View {
                             dismissed = true
                         }
                     }
-                    ActionButton("Vazgeç", style: .plain) { dismissed = true }
+                    ActionButton("Vazgeç") { dismissed = true }
                 }
             }
         }
@@ -473,7 +473,7 @@ struct ChangesScreen: View {
                                     ForEach(changes.files) { file in fileRow(file) }
                                 }
                             }
-                            ActionButton("Yenile", style: .plain, action: reload)
+                            ActionButton("Yenile", action: reload)
                         }
                         GroupLabel("Oturuma Not Bırak")
                         InputField(placeholder: "Not yazın", text: $note)
@@ -1119,7 +1119,7 @@ struct TeamStartScreen: View {
                     }
                     GroupLabel("Klasör")
                     InputField(placeholder: "~/projeler/magaza", text: $draft.folder)
-                    ActionButton("Klasör Seç", style: .plain) { picking = true }
+                    ActionButton("Klasör Seç") { picking = true }
                     ActionButton("Kadro Öner", style: .primary) {
                         draft.members = Team.template(key)
                         model.route.append(.teamRoster)
@@ -1289,7 +1289,7 @@ struct TeamDecisionsScreen: View {
                                 }
                             }
                             Txt("Ajan mesajı onay sayılmaz.", color: Palette.text2, style: .footnote).padding(.horizontal, Space.xs)
-                            ActionButton("Yenile", style: .plain, action: reload)
+                            ActionButton("Yenile", action: reload)
                         }
                     }
                     .page()
@@ -1438,7 +1438,7 @@ struct ApprovalDetailScreen: View {
                 .safeAreaInset(edge: .bottom) {
                     BottomAction {
                         ButtonPair {
-                            ActionButton("Reddet") {
+                            ActionButton("Reddet", style: .destructive) {
                                 Haptic.warning()
                                 model.decide(id: id, decision: "deny")
                             }
@@ -1584,7 +1584,7 @@ struct CodexLimitScreen: View {
                             model.route.append(.limit(number))
                         }
                     }
-                    ActionButton("Sorun Yok", style: .plain) {
+                    ActionButton("Sorun Yok") {
                         clear()
                         model.route = []
                     }

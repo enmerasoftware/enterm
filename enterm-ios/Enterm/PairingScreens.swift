@@ -30,7 +30,7 @@ struct WelcomeScreen: View {
             DimTxt("Mac'te Enterm'in üst çubuğundaki telefon simgesine dokunun")
                 .multilineTextAlignment(.center)
             ActionButton("Kodu Okut", style: .primary) { model.pairing = .scanning }
-            ActionButton("Bilgisayar Olmadan Görün", style: .plain) { model.startDemo() }
+            ActionButton("Bilgisayar Olmadan Görün") { model.startDemo() }
         }
         .padding(Space.l)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -64,7 +64,7 @@ struct ScanScreen: View {
                     .overlay(RoundedRectangle(cornerRadius: Radius.control).stroke(Palette.hair2))
                 if case .failed(let reason) = model.pairing { Txt(reason, color: Palette.err) }
                 ActionButton("Kodu Kullan", style: .primary) { _ = model.read(code: text) }
-                ActionButton("Kameraya Dön", style: .plain) { typing = false }
+                ActionButton("Kameraya Dön") { typing = false }
             } else {
                 CodeCamera { code in _ = model.read(code: code) }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -123,7 +123,7 @@ struct PairingProblem: View {
             Spacer()
             Txt(reason, color: Palette.err)
             ActionButton("Tekrar Dene", style: .primary) { model.pairing = .scanning }
-            ActionButton("Vazgeç", style: .plain) { model.cancelPairing() }
+            ActionButton("Vazgeç") { model.cancelPairing() }
             Spacer()
         }
         .padding(Space.l)

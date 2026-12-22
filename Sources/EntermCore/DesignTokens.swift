@@ -33,6 +33,8 @@ public struct Tone: Equatable {
     // States. Yellow asks for a decision, orange is a limit, red is an error, green is alive or passed.
     public static let need = Tone(0xD8EE4E, 0x556300), limit = Tone(0xF2A552, 0x9C4E08)
     public static let err = Tone(0xF47F78, 0xAE241C), add = Tone(0x86D19A, 0x1B7038)
+    /// The ground of a button that refuses or cannot be undone.
+    public static let errFill = Tone(0xF47F78, 0xAE241C, darkAlpha: 0.16, lightAlpha: 0.14)
     // The main action, the same in both themes.
     public static let btn = Tone(0xD8EE4E, 0xD8EE4E), btnfg = Tone(0x10140A, 0x10140A)
     // Two more for telling things apart.

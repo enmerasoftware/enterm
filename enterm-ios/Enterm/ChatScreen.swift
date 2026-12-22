@@ -100,7 +100,7 @@ struct ChatPane: View {
             TextField("Yanıt yazın", text: $draft, axis: .vertical)
                 .lineLimit(1...5)
                 .focused($typing)
-                .padding(.horizontal, Space.m)
+                .padding(.horizontal, Space.l)
                 .padding(.vertical, Space.s)
                 .frame(minHeight: Height.touch)
                 .background(Palette.field)

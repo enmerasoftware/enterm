@@ -9,6 +9,7 @@ enum Palette {
     static let text1 = Color(Tone.text1), text2 = Color(Tone.text2), text3 = Color(Tone.text3)
     static let hair = Color(Tone.hair), hair2 = Color(Tone.hair2), fill = Color(Tone.fill), fillSelected = Color(Tone.fillSelected)
     static let need = Color(Tone.need), limit = Color(Tone.limit), err = Color(Tone.err), add = Color(Tone.add)
+    static let errFill = Color(Tone.errFill)
     static let btn = Color(Tone.btn), btnfg = Color(Tone.btnfg)
     /// Fields follow the theme. Only what a program wrote stays on the terminal's own ground.
     static let field = Color(Tone.field)
@@ -78,7 +79,8 @@ struct DimTxt: View {
     var body: some View { Txt(text, color: Palette.text2, style: .subheadline) }
 }
 
-enum ActionStyle { case primary, outline, plain, destructive }
+/// Yellow for the one main action, red for refusing and for what cannot be undone, grey for the rest.
+enum ActionStyle { case primary, outline, destructive }
 
 /// Every touch target is at least 44 points tall and grows with the text.
 struct ActionButton: View {
@@ -99,7 +101,7 @@ struct ActionButton: View {
                 .padding(.horizontal, Space.s)
                 .padding(.vertical, Space.xs)
                 .frame(maxWidth: .infinity, minHeight: Height.touch)
-                .background(style == .primary ? Palette.btn : (style == .plain ? Color.clear : Palette.fill))
+                .background(style == .primary ? Palette.btn : (style == .destructive ? Palette.errFill : Palette.fill))
                 .cornerRadius(Radius.control)
                 .contentShape(Rectangle())
         }
@@ -211,7 +213,7 @@ struct MenuRowLabel: View {
             Txt(value, color: Palette.text2).lineLimit(1).truncationMode(.middle)
             Image(systemName: opensPage ? Icon.next : Icon.pick).font(.caption.weight(.semibold)).foregroundColor(Palette.text3)
         }
-        .padding(.horizontal, Space.m)
+        .padding(.horizontal, Space.l)
         .frame(minHeight: Height.row)
         .contentShape(Rectangle())
     }

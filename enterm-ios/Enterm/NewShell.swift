@@ -427,7 +427,7 @@ struct ApprovalSheet: View {
                     .buttonStyle(.plain)
             }
             HStack(spacing: Space.s) {
-                ActionButton("Reddet") {
+                ActionButton("Reddet", style: .destructive) {
                     Haptic.warning()
                     model.decide(id: approval.id, decision: "deny")
                     model.sheetApproval = nil
@@ -516,7 +516,7 @@ struct AddSheet: View {
     private static let models = [("", "Otomatik"), ("haiku", "Haiku"), ("sonnet", "Sonnet"), ("opus", "Opus")]
     private static let efforts = [("", "Otomatik"), ("medium", "Orta"), ("high", "Yüksek")]
     private func title(of value: String, in list: [(String, String)]) -> String { list.first { $0.0 == value }?.1 ?? "Otomatik" }
-    private var divider: some View { Rectangle().fill(Palette.hair).frame(height: 1).padding(.leading, Space.m) }
+    private var divider: some View { Rectangle().fill(Palette.hair).frame(height: 1).padding(.leading, Space.l) }
 
     private func group<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
         VStack(spacing: Space.none, content: content)

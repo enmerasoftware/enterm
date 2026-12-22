@@ -23,6 +23,15 @@ import Testing
         }
     }
     #expect(contrast(Tone.btn.dark, Tone.btnfg.dark) >= 4.5)
+    // Red words on their own red ground, over a card.
+    func over(_ top: UInt32, _ alpha: Double, _ base: UInt32) -> UInt32 {
+        [16, 8, 0].reduce(0) { (sum: UInt32, shift: UInt32) in
+            let mixed = Double((top >> shift) & 0xff) * alpha + Double((base >> shift) & 0xff) * (1 - alpha)
+            return sum | (UInt32(mixed.rounded()) << shift)
+        }
+    }
+    #expect(contrast(Tone.err.dark, over(Tone.errFill.dark, Tone.errFill.darkAlpha, Tone.surface1.dark)) >= 4.5)
+    #expect(contrast(Tone.err.light, over(Tone.errFill.light, Tone.errFill.lightAlpha, Tone.surface1.light)) >= 4.5)
 }
 
 @Test func onlyTheFirstThreePlacesHaveAMedal() {

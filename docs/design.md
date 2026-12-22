@@ -24,7 +24,7 @@ Every colour is a `Tone`: a dark and a light value. Text reaches 4.5:1 on every 
 - **Text:** `text1` what matters, `text2` what explains, `text3` what only hints.
 - **Yellow** (`btn`, `need`): the one main action of a screen, and a decision that waits. Never a selection.
 - **Orange** (`limit`): limits, and a race entrant that changed existing tests.
-- **Red** (`err`): errors, and actions that cannot be undone.
+- **Red** (`err`, on `errFill`): errors, refusing, and actions that cannot be undone.
 - **Green** (`add`): alive, passed, added.
 
 ## Space, corners, heights
@@ -44,7 +44,7 @@ The Mac is denser: its controls use 6, its cards 8 and what floats 12.
 
 | Need | Use |
 | --- | --- |
-| Main, neutral, quiet or destructive action | `ActionButton` (`.primary`, `.outline`, `.plain`, `.destructive`); one `.primary` per screen |
+| Main or neutral action, or one that refuses or cannot be undone | `ActionButton` (`.primary`, `.outline`, `.destructive`); one `.primary` per screen |
 | Two actions side by side | `ButtonPair`: the main one on the right, on top under large text |
 | A main action that is not full width, or floats | `PillButton` |
 | End of a writing line | `SendButton` |
