@@ -1,4 +1,4 @@
-/* Enterm site: shared behaviour (strings, GitHub numbers, copy, reveal, menu). No trackers. */
+/* Enterm site: shared behaviour (strings, GitHub numbers, copy, reveal, menu, cookie choice). */
 (function () {
   "use strict";
   var doc = document.documentElement;
@@ -78,6 +78,42 @@
     var text = node ? node.textContent : btn.getAttribute("data-copy");
     if (text != null) window.Enterm.copy(target ? text : text.replace(/\\n/g, "\n"), btn);
   });
+
+  // ---------- cookie choice (Google Tag Manager is set up in layout.html; race pages have no gtag) ----------
+  var CONSENT_KEY = "enterm-consent";
+  function askConsent() {
+    if (document.querySelector(".consent")) return;
+    var t = window.Enterm.t;
+    var box = document.createElement("section");
+    box.className = "consent";
+    box.setAttribute("aria-label", t("ck_label", "Cookie choice"));
+    var p = document.createElement("p");
+    p.textContent = t("ck_text", "May we use analytics cookies to count visits? No ads.") + " ";
+    var more = document.createElement("a");
+    more.href = lang === "tr" ? "/tr/privacy" : "/privacy";
+    more.textContent = t("ft_privacy", "Privacy");
+    p.appendChild(more);
+    box.appendChild(p);
+    [["no", t("ck_no", "Decline")], ["yes", t("ck_yes", "Allow")]].forEach(function (c) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "btn btn-small";
+      b.textContent = c[1];
+      b.addEventListener("click", function () {
+        store(CONSENT_KEY, c[0]);
+        window.gtag("consent", "update", { analytics_storage: c[0] === "yes" ? "granted" : "denied" });
+        box.remove();
+      });
+      box.appendChild(b);
+    });
+    document.body.appendChild(box);
+  }
+  if (window.gtag) {
+    if (!store(CONSENT_KEY)) askConsent();
+    document.addEventListener("click", function (e) {
+      if (e.target.closest && e.target.closest("[data-consent-open]")) askConsent();
+    });
+  }
 
   // ---------- header ----------
   var top = document.querySelector(".top");

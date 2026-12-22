@@ -23,7 +23,7 @@ const META = {
   library: ['Enterm Library: prompts and race tasks for AI agents',
     'Reviewed and community prompts, race tasks and skill packs for Claude Code, Codex, Gemini and other coding agents. Copy them here or run them in Enterm.'],
   privacy: ['Privacy · Enterm',
-    'What the Enterm website, the Library server, shared race results and the relay keep and what they do not: no trackers, no analytics, only salted hashes.'],
+    'What the Enterm website, the Library server, shared race results and the relay keep and what they do not, and how to turn visit statistics off.'],
   download: ['Download Enterm for Mac: DMG or Homebrew',
     'Install Enterm, the free open-source canvas for AI coding agents, from a signed DMG or with Homebrew. Needs macOS 14 or later on Apple silicon; updates itself.'],
   docs: ['Enterm documentation',

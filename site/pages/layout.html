@@ -4,6 +4,23 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 {{head}}
+<script>
+/* Google Tag Manager. Storage stays denied until the visitor allows it (banner in site.js).
+   Shared races are unlisted, so their addresses are not sent to Google. */
+(function (w, d, id) {
+  if (/^\/(tr\/)?race\/./.test(location.pathname)) return;
+  w.dataLayer = w.dataLayer || [];
+  w.gtag = function () { w.dataLayer.push(arguments); };
+  var ok = false;
+  try { ok = localStorage.getItem("enterm-consent") === "yes"; } catch (e) {}
+  w.gtag("consent", "default", { ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied", analytics_storage: ok ? "granted" : "denied" });
+  w.dataLayer.push({ "gtm.start": Date.now(), event: "gtm.js" });
+  var s = d.createElement("script");
+  s.async = true;
+  s.src = "https://www.googletagmanager.com/gtm.js?id=" + id;
+  d.head.appendChild(s);
+})(window, document, "GTM-5CMJQ2SL");
+</script>
 <meta name="theme-color" content="#0a0c0d">
 <link rel="icon" href="/img/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="icon" href="/img/icon.png" type="image/png" sizes="256x256">
@@ -67,7 +84,7 @@
         <li><a href="https://github.com/enmerasoftware/enterm/blob/main/LICENSE" data-i18n="ft_license">MIT licence</a></li>
       </ul></div>
     </div>
-    <div class="fine"><span data-i18n="ft_made">Made by <a href="https://enmera.com.tr" rel="noopener">Enmera</a>. No trackers on this site.</span><span data-i18n="ft_aff">Claude Code, Codex, Gemini and the other CLIs belong to their vendors; Enterm is not affiliated with them.</span></div>
+    <div class="fine"><span data-i18n="ft_made">Made by <a href="https://enmera.com.tr" rel="noopener">Enmera</a>.</span><span data-i18n="ft_aff">Claude Code, Codex, Gemini and the other CLIs belong to their vendors; Enterm is not affiliated with them.</span></div>
   </div>
 </footer>
 </body>
