@@ -11,6 +11,10 @@ Downloads and the signed update feed for every version are on the
 
 ## [Unreleased]
 
+### Added
+
+- Race results warn when an entrant changed or deleted a test file that was in the repository when the race began: "⚠ Changed existing tests", with the files named. Tests the agent added are not flagged. The check is repeated right before your test command runs, so a passing result that rests on rewritten tests is visible before you merge.
+
 ## [0.1.7] - 2026-12-22
 
 ### Added

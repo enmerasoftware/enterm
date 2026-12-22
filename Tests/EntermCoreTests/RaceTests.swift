@@ -70,6 +70,20 @@ final class RaceTests: XCTestCase {
         XCTAssertNil(old.waited)
     }
 
+    func testOnlyTestsThatWereAlreadyThereCountAsTouched() {
+        for path in ["test/settings.test.js", "src/__tests__/a.ts", "Tests/EntermCoreTests/RaceTests.swift", "pkg/store_test.go",
+                     "tests/test_api.py", "spec/models/user_spec.rb", "src/__snapshots__/App.snap", "app/src/test/java/FooTest.java", "web/login.spec.ts"] {
+            XCTAssertTrue(RaceTestFiles.isTest(path), path)
+        }
+        for path in ["src/settings.js", "README.md", "src/latest.js", "docs/contest.md", "src/testimonials.tsx", "Sources/App/Race.swift"] {
+            XCTAssertFalse(RaceTestFiles.isTest(path), path)
+        }
+        let status = "M\tsrc/settings.js\nM\ttest/settings.test.js\nA\ttest/dark.test.js\nD\ttest/old.test.js\nA\tsrc/dark.js\n"
+        // A new test is the task; a changed or deleted one is what the person should look at.
+        XCTAssertEqual(RaceTestFiles.touched(nameStatus: status), ["test/settings.test.js", "test/old.test.js"])
+        XCTAssertEqual(RaceTestFiles.touched(nameStatus: ""), [])
+    }
+
     func testFinishGraceWaitsOnlyForProgramsReadFromTheScreen() {
         XCTAssertEqual(RaceRules.finishGrace(tool: .claude, hooksReported: false), 0)
         XCTAssertEqual(RaceRules.finishGrace(tool: .codex, hooksReported: false), 0)

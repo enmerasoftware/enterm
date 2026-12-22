@@ -20,6 +20,9 @@ public struct RaceEntrant: Codable, Equatable, Identifiable {
     public var waitingSince: Date?
     public var stat = DiffStat()
     public var tests: TestResult?
+    /// Test files that were there at the start and that this agent changed or deleted. Tests it added are not
+    /// here: writing a test is often the task. Changing the ones it is judged by is what the person should see.
+    public var touchedTests: [String]?
     /// The program's transcript, kept for the replay after the box is gone.
     public var transcript: String?
 
@@ -134,6 +137,34 @@ public struct DiffStat: Codable, Equatable {
             else if word.hasPrefix("deletion") { stat.deletions = number }
         }
         return stat
+    }
+}
+
+public enum RaceTestFiles {
+    /// Whether a path in the repository reads as a test, a spec or a stored snapshot, by the common conventions.
+    public static func isTest(_ path: String) -> Bool {
+        let parts = path.split(separator: "/").map { $0.lowercased() }
+        guard let file = parts.last else { return false }
+        let folders: Set<String> = ["test", "tests", "__tests__", "spec", "specs", "e2e", "__snapshots__", "uitests"]
+        if parts.dropLast().contains(where: { folders.contains($0) || $0.hasSuffix("tests") }) { return true }
+        let stem = file.split(separator: ".").first.map(String.init) ?? file
+        if file.contains(".test.") || file.contains(".spec.") || file.hasSuffix(".snap") { return true }
+        if stem.hasPrefix("test_") || stem.hasSuffix("_test") || stem.hasSuffix("_spec") || stem == "conftest" { return true }
+        // XCTest and JUnit: FooTests.swift, FooTest.java. The word must start with a capital, so "latest.js" is not one.
+        let name = Array(path.split(separator: "/").last.map(String.init)?.split(separator: ".").first.map(String.init) ?? "")
+        return ["tests", "test", "spec"].contains { word in
+            name.count > word.count && stem.hasSuffix(word) && name[name.count - word.count].isUppercase
+        }
+    }
+
+    /// From `git diff --name-status --no-renames <base>`: the test files that were changed or deleted, in order.
+    public static func touched(nameStatus: String) -> [String] {
+        nameStatus.split(separator: "\n").compactMap { line in
+            let fields = line.split(separator: "\t", maxSplits: 1)
+            guard fields.count == 2, let kind = fields[0].first, kind == "M" || kind == "D" || kind == "T" else { return nil }
+            let path = String(fields[1])
+            return isTest(path) ? path : nil
+        }
     }
 }
 

@@ -202,12 +202,14 @@ final class RaceCenter: ObservableObject {
             // New files count too: marked, not staged, so the diff sees them.
             Git.run(["add", "-A", "--intent-to-add"], runner: runner)
             let stat = DiffStat.parse(Git.run(["diff", "--shortstat", base], runner: runner).output)
+            let touched = Self.touchedTests(base: base, runner: runner)
             DispatchQueue.main.async {
                 guard let self else { return }
                 var crossed = false
                 self.change(id) { race in
                     guard let index = race.entrants.firstIndex(where: { $0.branch == entrant.branch }) else { return }
                     race.entrants[index].stat = stat
+                    race.entrants[index].touchedTests = touched
                     if let id = entrant.sessionID, let path = AppModel.shared.sessions.first(where: { $0.id == id })?.transcriptPath {
                         race.entrants[index].transcript = path
                     }
@@ -220,6 +222,11 @@ final class RaceCenter: ObservableObject {
                 if crossed { self.crossed(id, entrant) }
             }
         }
+    }
+
+    /// Test files from the starting commit that the agent changed or deleted, the working tree included.
+    private static func touchedTests(base: String, runner: CommandRunner) -> [String] {
+        RaceTestFiles.touched(nameStatus: Git.run(["diff", "--name-status", "--no-renames", base], runner: runner).output)
     }
 
     private func crossed(_ id: String, _ entrant: RaceEntrant) {
@@ -244,11 +251,16 @@ final class RaceCenter: ObservableObject {
             change(id) { race in
                 if let index = race.entrants.firstIndex(where: { $0.branch == entrant.branch }) { race.entrants[index].tests = .running }
             }
+            let base = race.base
             queue.async { [weak self] in
+                // Looked at again right before the run: these are the tests that are about to judge it.
+                let touched = Self.touchedTests(base: base, runner: CommandRunner(remote: nil, folder: entrant.folder))
                 let passed = Self.runTests(command, in: entrant.folder)
                 DispatchQueue.main.async {
                     self?.change(id) { race in
-                        if let index = race.entrants.firstIndex(where: { $0.branch == entrant.branch }) { race.entrants[index].tests = passed ? .passed : .failed }
+                        guard let index = race.entrants.firstIndex(where: { $0.branch == entrant.branch }) else { return }
+                        race.entrants[index].tests = passed ? .passed : .failed
+                        race.entrants[index].touchedTests = touched
                     }
                 }
             }
@@ -483,6 +495,15 @@ struct RaceResultPage: View {
                     if winner { T("Kazanan", color: palette.need, style: .secondary, weight: .semibold) }
                 }
                 Dim("\(RaceLaneView.clock(entrant.duration)) · \(RaceLaneView.files(entrant.stat.files)) · +\(entrant.stat.insertions) −\(entrant.stat.deletions)")
+                if let touched = entrant.touchedTests, !touched.isEmpty {
+                    // Not a verdict: an existing test can change for a good reason. The person reads the diff.
+                    HStack(spacing: 6) {
+                        T("⚠ Var olan testleri değiştirdi", color: palette.limit, style: .secondary, weight: .semibold)
+                        Text(verbatim: touched.prefix(3).joined(separator: ", ") + (touched.count > 3 ? " +\(touched.count - 3)" : ""))
+                            .font(Font(Theme.ui(.secondary))).foregroundColor(Color(palette.text2)).lineLimit(1).truncationMode(.middle)
+                    }
+                    .help(touched.joined(separator: "\n"))
+                }
             }
             Spacer()
             tests(entrant)

@@ -1750,6 +1750,7 @@
  "◷ Sırada %@": "◷ Queued %@",
  "◷ Sırada: %@. Çalışan iş durmadı.": "◷ Queued: %@. Running work wasn't interrupted.",
  "⚠ 2 uyarı": "⚠ 2 warnings",
+ "⚠ Var olan testleri değiştirdi": "⚠ Changed existing tests",
  "✓ 12 test geçti  ": "✓ 12 tests passed  ",
  "✓ Ajan mesajı onay sayılmaz. Karar düğmesine yalnız siz basarsınız.": "✓ An agent's message isn't approval. Only you press the decision button.",
  "✓ Alt ajanlar ekibe mesaj yazamaz (Claude Code).": "✓ Subagents can't message the team (Claude Code).",
