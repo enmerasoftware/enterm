@@ -33,6 +33,7 @@ extension PhoneModel {
             second.finishedAt = Date().addingTimeInterval(-12)
             second.stat = DiffStat(files: 6, insertions: 188, deletions: 21)
             second.tests = .passed
+            second.touchedTests = ["LoginTests.swift"]
             race.entrants = [second, first]
             guard let data = try? JSONEncoder().encode([race]), let value = try? JSONDecoder().decode(T.self, from: data) else {
                 return .failure(PhoneProblem(message: "Örnek Veri Okunamadı"))

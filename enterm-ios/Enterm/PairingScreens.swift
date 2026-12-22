@@ -5,23 +5,11 @@ import SwiftUI
 /// 12.0T: nothing is asked before the phone is actually wanted.
 struct WelcomeScreen: View {
     @EnvironmentObject var model: PhoneModel
-    @Environment(\.accessibilityReduceMotion) private var reduce
-    @State private var breathing = false
     var body: some View {
         VStack(spacing: Space.l) {
             Spacer()
-            // The same light as the home screen: this is where it will start.
-            ZStack {
-                Circle().fill(Palette.need.opacity(0.18)).frame(width: 72, height: 72).blur(radius: 12)
-                    .scaleEffect(breathing ? 1.14 : 0.92)
-                Text(verbatim: "❯_").font(.sign).foregroundColor(Palette.need)
-                    .shadow(color: Palette.need.opacity(0.7), radius: 10)
-            }
-            .onAppear {
-                guard !reduce else { return }
-                withAnimation(.easeInOut(duration: 1.6).repeatForever(autoreverses: true)) { breathing = true }
-            }
-            Txt("Bilgisayarınıza Bağlanın", style: .title2, weight: .semibold)
+            Sign()
+            Txt("Bilgisayarınıza Bağlanın", style: .title, weight: .bold)
                 .multilineTextAlignment(.center)
             DimTxt("Terminal bilgisayarınızda çalışır. Telefon aynı ekrana bağlanır, bir kez eşleştirmek yeter.")
                 .multilineTextAlignment(.center)
@@ -32,7 +20,7 @@ struct WelcomeScreen: View {
             ActionButton("Kodu Okut", style: .primary) { model.pairing = .scanning }
             ActionButton("Bilgisayar Olmadan Görün") { model.startDemo() }
         }
-        .padding(Space.l)
+        .padding(Space.page)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Palette.bg)
     }
@@ -51,7 +39,7 @@ struct ScanScreen: View {
                 Spacer()
                 DimTxt("Adım 1 / 2")
             }
-            Txt("Bilgisayarla Eşleştir", style: .title3, weight: .semibold)
+            Txt("Bilgisayarla Eşleştir", style: .title, weight: .bold)
             DimTxt("Bilgisayarda Enterm'de gösterilen kodu okutun.")
             if typing {
                 TextField("", text: $text, prompt: Text("enterm://pair?…").foregroundColor(Palette.dim), axis: .vertical)
@@ -61,7 +49,8 @@ struct ScanScreen: View {
                     .autocorrectionDisabled()
                     .padding(Space.m)
                     .frame(minHeight: 88, alignment: .topLeading)
-                    .overlay(RoundedRectangle(cornerRadius: Radius.control).stroke(Palette.hair2))
+                    .background(Palette.surface1)
+                    .cornerRadius(Radius.control)
                 if case .failed(let reason) = model.pairing { Txt(reason, color: Palette.err) }
                 ActionButton("Kodu Kullan", style: .primary) { _ = model.read(code: text) }
                 ActionButton("Kameraya Dön") { typing = false }
@@ -69,12 +58,11 @@ struct ScanScreen: View {
                 CodeCamera { code in _ = model.read(code: code) }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .cornerRadius(Radius.control)
-                    .overlay(RoundedRectangle(cornerRadius: Radius.control).stroke(Palette.hair2))
                 ActionButton("Kodu Elle Yaz") { typing = true }
             }
             DimTxt("Oturumlar bilgisayarda çalışır, telefon aynı arayüze bağlanır.")
         }
-        .padding(Space.l)
+        .padding(Space.page)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(Palette.bg)
     }
@@ -93,12 +81,13 @@ struct CompareScreen: View {
                 Spacer()
                 DimTxt("Adım 2 / 2")
             }
-            Txt("Sayılar Aynı mı?", style: .title3, weight: .semibold)
+            Txt("Sayılar Aynı mı?", style: .title, weight: .bold)
             Text(number)
                 .font(.monoLarge)
                 .foregroundColor(Palette.fg)
                 .frame(maxWidth: .infinity, minHeight: 120)
-                .overlay(RoundedRectangle(cornerRadius: Radius.control).stroke(Palette.hair2))
+                .background(Palette.surface1)
+                .cornerRadius(Radius.control)
             DimTxt("Bilgisayarda da bu sayı görünmeli.")
             Txt("Aynı değilse eşleştirmeyin.", color: Palette.limit)
             Spacer()
@@ -109,7 +98,7 @@ struct CompareScreen: View {
                 ActionButton("Hayır, Vazgeç") { model.cancelPairing() }
             }
         }
-        .padding(Space.l)
+        .padding(Space.page)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(Palette.bg)
     }
@@ -126,7 +115,7 @@ struct PairingProblem: View {
             ActionButton("Vazgeç") { model.cancelPairing() }
             Spacer()
         }
-        .padding(Space.l)
+        .padding(Space.page)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         .background(Palette.bg)
     }

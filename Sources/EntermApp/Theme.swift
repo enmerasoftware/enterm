@@ -109,9 +109,9 @@ enum Theme {
     static func uiFont(_ style: TextStyle = .body, weight: Font.Weight = .regular) -> Font {
         Font.system(size: style.size, weight: weight)
     }
-    static let cornerControl = Radius.small
-    static let cornerCard = Radius.box
-    static let cornerFloat = Radius.card
+    static let cornerControl = MacRadius.control
+    static let cornerCard = MacRadius.card
+    static let cornerFloat = MacRadius.float
 }
 
 extension NSColor {

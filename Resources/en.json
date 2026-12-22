@@ -1,4 +1,13 @@
 {
+ "Model: %@": "Model: %@",
+ "Ne yapılsın?": "What should it do?",
+ "İzin istiyor": "Asks for permission",
+ "İşi aşağıya yazın. Bilgisayarınızda başlar, burada izlersiniz.": "Type the task below. It starts on your computer and you follow it here.",
+ "%@: Kontrol Edin": "%@: Please Check",
+ "%@: Konuşma Sürdürülemedi": "%@: Conversation Couldn't Resume",
+ "Limit Açıldı, Dönülsün mü?": "Limit Reset. Switch Back?",
+ "Bu telefon bilgisayarda komut çalıştırabilir. Kilit, açılışta ve bir dakikadan uzun aradan sonra sizi doğrular.": "This phone can run commands on your computer. The lock checks it's you when the app opens and after more than a minute away.",
+ "%@ adım": "%@ steps",
  "\n\nİlk mesaj: %@": "\n\nFirst message: %@",
  "\r\n\u001b[2mBilgisayar yeniden başladı · Çalışan komutlar durdu · Yukarısı eski döküm · %@\u001b[0m\r\n": "\r\n\u001b[2mComputer restarted · Running commands stopped · Above is the old transcript · %@\u001b[0m\r\n",
  "\u001b[32m●\u001b[0m Tek kutulu projelerde çerçeveyi kaldırıyorum.\r\n\r\n  Read Workspace.swift\r\n  Edit CanvasView.swift\r\n  \u001b[32m+14\u001b[0m \u001b[31m-6\u001b[0m\r\n\r\n✻ Çalışıyor… (42s)\r\n\r\n❯ ": "\u001b[32m●\u001b[0m Removing the outline in single-box projects.\r\n\r\n  Read Workspace.swift\r\n  Edit CanvasView.swift\r\n  \u001b[32m+14\u001b[0m \u001b[31m-6\u001b[0m\r\n\r\n✻ Working… (42s)\r\n\r\n❯ ",

@@ -23,6 +23,10 @@ public struct Tone: Equatable {
     // Grounds, from the page up.
     public static let surface0 = Tone(0x0B0E0F, 0xE4E3DC), surface1 = Tone(0x14181A, 0xF4F3EE)
     public static let surface2 = Tone(0x1C2123, 0xFFFFFF), surface3 = Tone(0x262C2E, 0xE9E8E1)
+    // The phone's own grounds: a card stands out by its colour alone, so nothing needs an outline.
+    public static let page = Tone(0x0D1011, 0xF5F6F2), panel = Tone(0x1A1F21, 0xFFFFFF), raised = Tone(0x262D30, 0xECEEE8)
+    /// Where the person types and where a command is shown, cut into a card.
+    public static let well = Tone(0x0D1011, 0xF1F3ED)
     /// Where the person types. On the Mac the terminal shares it.
     public static let field = Tone(0x07090A, 0xECEBE4), fieldText = Tone(0xE7EBE6, 0x161C1A)
     // Text: what matters, what explains, what only hints.
@@ -53,7 +57,7 @@ public struct Tone: Equatable {
     }
 }
 
-/// The only gaps. Inside a control 4, between things that belong together 8, inside a card 12, the page's edge 16, between sections 24.
+/// The only gaps. Inside a control 4 or 8, between things that belong together 12, the page's edge and inside a card 20, between sections 24.
 public enum Space {
     public static let none: CGFloat = 0
     /// A title and the line right under it.
@@ -62,34 +66,43 @@ public enum Space {
     public static let s: CGFloat = 8
     public static let m: CGFloat = 12
     public static let l: CGFloat = 16
+    /// The edge of a page and the inside of a card.
+    public static let page: CGFloat = 20
     public static let xl: CGFloat = 24
     public static let xxl: CGFloat = 32
 }
 
-/// The only corners.
+/// The phone's only corners.
 public enum Radius {
-    /// A badge; on the Mac every control.
-    public static let small: CGFloat = 6
-    /// The Mac's card.
-    public static let box: CGFloat = 8
-    /// A button, a field, a picker, a command: the same as the card they sit on.
-    public static let control: CGFloat = 12
-    /// A card, a group, a chat bubble; on the Mac what floats.
-    public static let card: CGFloat = 12
-    /// The home screen's writing line: half its height, so its ends are round.
-    public static let pill: CGFloat = 30
+    /// A badge.
+    public static let small: CGFloat = 8
+    /// What sits inside a card: a command, a symbol's tile.
+    public static let inner: CGFloat = 14
+    /// A button, a field, a picker: the same as the card they sit on.
+    public static let control: CGFloat = 20
+    public static let card: CGFloat = 20
+    /// The writing line: half its height, so its ends are round.
+    public static let pill: CGFloat = 32
+}
+
+/// The Mac is denser, and so are its corners.
+public enum MacRadius {
+    public static let control: CGFloat = 6
+    public static let card: CGFloat = 8
+    public static let float: CGFloat = 12
 }
 
 /// Heights of what is touched. They are minimums: large text makes them grow.
 public enum Height {
     public static let badge: CGFloat = 24
     public static let line: CGFloat = 32
-    /// Inside a picker, whose own edge brings it to 44.
-    public static let choice: CGFloat = 40
     /// Nothing that can be touched is smaller.
     public static let touch: CGFloat = 44
-    public static let row: CGFloat = 52
-    public static let bar: CGFloat = 56
+    /// A round control, and the choices inside a picker.
+    public static let round: CGFloat = 48
+    /// A button or a field.
+    public static let button: CGFloat = 54
+    public static let row: CGFloat = 64
 }
 
 /// The symbols, by what they mean. All are Apple's SF Symbols, so weight and size follow the text beside them.
@@ -101,7 +114,7 @@ public enum Icon {
     // Places
     public static let canvas = "square.grid.2x2", races = "flag.checkered", approvals = "checkmark.shield", usage = "chart.bar"
     public static let settings = "gearshape", computer = "desktopcomputer", team = "person.3", decisions = "checklist"
-    public static let account = "person", power = "gauge.with.needle", notifications = "bell", terminal = "terminal"
+    public static let account = "person", power = "gauge.with.needle", notifications = "bell", theme = "circle.lefthalf.filled", language = "globe", terminal = "terminal"
     public static let changes = "arrow.triangle.branch", browser = "safari", link = "link", messages = "bubble.left.and.bubble.right"
     public static let folder = "folder", file = "doc", report = "doc.text", model = "cpu"
     // States
@@ -113,7 +126,7 @@ public enum Icon {
 
     /// Every symbol, for the test that asks the system whether it knows them.
     public static let all = [menu, close, back, next, open, pick, add, up, down, enter, info, check, canvas, races, approvals, usage, settings,
-                             computer, team, decisions, account, power, notifications, terminal, changes, browser, link, messages, folder, file,
+                             computer, team, decisions, account, power, notifications, theme, language, terminal, changes, browser, link, messages, folder, file,
                              report, model, running, idle, needsApproval, limit, failed, done, queued, winner, locked, warning, empty, unknown,
                              working, waiting]
 }

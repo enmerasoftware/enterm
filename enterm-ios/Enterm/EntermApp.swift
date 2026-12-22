@@ -76,7 +76,14 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
             case "deny":
                 if let id = notice.approvalID { model.decide(id: id, decision: "deny") }
             default:
-                if notice.approvalID != nil { model.tab = 2 } else { model.openSession = notice.number }
+                model.route = []
+                model.tab = 0
+                if notice.approvalID != nil {
+                    model.openSession = nil
+                    model.sheetApproval = notice.number
+                } else {
+                    model.openSession = notice.number
+                }
             }
         }
     }

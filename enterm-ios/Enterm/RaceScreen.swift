@@ -25,11 +25,10 @@ private struct RaceList: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: Space.m) {
+            VStack(alignment: .leading, spacing: Space.xxl) {
                 ForEach(races) { race in RaceCard(race: race, reload: reload) }
             }
-            .padding(.horizontal, Space.l)
-            .padding(.bottom, Space.xl)
+            .page()
         }
         .overlay {
             if races.isEmpty {
@@ -51,18 +50,17 @@ private struct RaceCard: View {
     @State private var problem: String?
 
     var body: some View {
-        Card {
-            Txt(race.task, bold: true).lineLimit(3)
-            HStack(spacing: Space.s) {
-                Circle().fill(statusColor).frame(width: 7, height: 7)
-                Txt(status, color: Palette.text2, style: .subheadline)
-            }
-            VStack(spacing: Space.none) {
-                ForEach(Array(race.standings.enumerated()), id: \.element.id) { index, entrant in
-                    if index > 0 { Rectangle().fill(Palette.hair).frame(height: 1) }
-                    row(entrant)
+        VStack(alignment: .leading, spacing: Space.m) {
+            VStack(alignment: .leading, spacing: Space.xs) {
+                Txt(race.task, style: .title2, weight: .bold).lineLimit(3)
+                HStack(spacing: Space.s) {
+                    Circle().fill(statusColor).frame(width: 8, height: 8)
+                    Txt(status, color: Palette.text2)
                 }
             }
+            .padding(.horizontal, Space.xs)
+            .padding(.bottom, Space.xs)
+            ForEach(race.standings, id: \.id) { entrant in row(entrant) }
             if let problem { Txt(problem, color: Palette.err, style: .subheadline) }
             if !race.closed {
                 ButtonPair {
@@ -70,7 +68,6 @@ private struct RaceCard: View {
                 } main: {
                     ActionButton("Hepsini Test Et") { send(PhoneCall("raceTest", args: ["id": race.id])) }
                         .disabled(race.testCommand == nil)
-                        .opacity(race.testCommand == nil ? 0.4 : 1)
                 }
             }
         }
@@ -105,38 +102,40 @@ private struct RaceCard: View {
     private func row(_ entrant: RaceEntrant) -> some View {
         let place = race.place(of: entrant.branch)
         let winner = race.winner == entrant.branch
-        return HStack(spacing: Space.m) {
-            ZStack {
-                Circle().fill(Self.medal(place)).frame(width: 30, height: 30)
+        return Card {
+            HStack(spacing: Space.l) {
                 Text(verbatim: place.map { "\($0)" } ?? "…")
-                    .font(.subheadline.weight(.bold))
+                    .font(.title3.weight(.bold))
                     .foregroundColor(place == nil ? Palette.text2 : Palette.btnfg)
-            }
-            VStack(alignment: .leading, spacing: Space.xxs) {
-                HStack(spacing: Space.s) {
-                    Txt(entrant.title, weight: .semibold).lineLimit(1)
-                    if winner { Image(systemName: Icon.winner).font(.caption).foregroundColor(Palette.need) }
+                    .frame(width: Height.touch, height: Height.touch)
+                    .background(Self.medal(place))
+                    .clipShape(Circle())
+                VStack(alignment: .leading, spacing: Space.xxs) {
+                    HStack(spacing: Space.s) {
+                        Txt(entrant.title, style: .title3, weight: .semibold).lineLimit(2)
+                        if winner { Image(systemName: Icon.winner).font(.subheadline).foregroundColor(Palette.need) }
+                    }
+                    DimTxt("\(Self.files(entrant.stat.files)) · +\(entrant.stat.insertions) −\(entrant.stat.deletions)").lineLimit(3)
                 }
-                Txt("\(Self.clock(entrant.duration)) · \(Self.files(entrant.stat.files)) · +\(entrant.stat.insertions) −\(entrant.stat.deletions)",
-                    color: Palette.text2, style: .footnote).lineLimit(1)
-                if let touched = entrant.touchedTests, !touched.isEmpty {
-                    // Not a verdict: an existing test can change for a good reason. The person reads the diff on the Mac.
-                    Txt("⚠ Var olan testleri değiştirdi", color: Palette.limit, style: .footnote, weight: .semibold)
-                        .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: Space.s)
+                Txt(Self.clock(entrant.duration), style: .title2, weight: .semibold)
+            }
+            if let tests = entrant.tests {
+                Txt(tests == .passed ? "✓ Testler Geçti" : (tests == .failed ? "✗ Testler Kaldı" : "Test Sürüyor…"),
+                    color: tests == .passed ? Palette.add : (tests == .failed ? Palette.err : Palette.text2), style: .subheadline, weight: .semibold)
+            }
+            if let touched = entrant.touchedTests, !touched.isEmpty {
+                // Not a verdict: an existing test can change for a good reason. The person reads the diff on the Mac.
+                VStack(alignment: .leading, spacing: Space.xxs) {
+                    Txt("⚠ Var olan testleri değiştirdi", color: Palette.limit, style: .subheadline, weight: .semibold)
                     Txt(touched.prefix(3).joined(separator: ", ") + (touched.count > 3 ? " +\(touched.count - 3)" : ""), color: Palette.text2, style: .footnote)
                         .lineLimit(1).truncationMode(.middle)
                 }
-                if let tests = entrant.tests {
-                    Txt(tests == .passed ? "✓ Testler Geçti" : (tests == .failed ? "✗ Testler Kaldı" : "Test Sürüyor…"),
-                        color: tests == .passed ? Palette.add : (tests == .failed ? Palette.err : Palette.text2), style: .footnote, weight: .medium)
-                }
             }
-            Spacer(minLength: Space.s)
             if !race.closed, race.isFinished {
-                PillButton(title: "Kazanan Bu") { merging = entrant }
+                ActionButton("Kazanan Bu", style: place == 1 ? .primary : .outline) { merging = entrant }
             }
         }
-        .padding(.vertical, Space.s)
     }
 
     private func send(_ call: PhoneCall, success: Bool = false) {

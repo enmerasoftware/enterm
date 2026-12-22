@@ -84,7 +84,6 @@ final class PhoneModel: ObservableObject {
     @Published private(set) var lastKnownAt: Date?
     @Published var pairing = Pairing.none
     @Published var tab = 0
-    @Published private(set) var drawerOpen = false
     /// The session whose decision is open in the sheet.
     @Published var sheetApproval: UInt32?
     /// Sample sessions, for someone who has no Mac paired yet. Nothing here reaches any computer.
@@ -98,9 +97,6 @@ final class PhoneModel: ObservableObject {
         locked = false
     }
 
-    func setDrawer(_ open: Bool) {
-        withAnimation(.spring(response: 0.36, dampingFraction: 0.86)) { drawerOpen = open }
-    }
     @Published var openSession: UInt32?
     @Published var missingProgram: String?
     @Published var route: [PhoneRoute] = []
@@ -157,9 +153,18 @@ final class PhoneModel: ObservableObject {
         if let screen = ProcessInfo.processInfo.environment["ENTERM_DEMO_SCREEN"] {
             startDemo()
             switch screen {
-            case "drawer": DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { self.setDrawer(true) }
             case "canvas": tab = 1
-            case "approvals": tab = 2
+            case "approval": route = [.approval("demo-approval")]
+            case "details": route = [.details(2)]
+            case "empty": beginDemo(sessions: [])
+            case "power": route = [.power]
+            case "accounts": route = [.accounts]
+            case "teamStart": route = [.teamStart]
+            case "report": route = [.report("x")]
+            case "queued": route = [.queued("x")]
+            case "emptycanvas":
+                beginDemo(sessions: [])
+                tab = 1
             case "settings": tab = 3
             case "usage": route = [.usage]
             case "races": route = [.races]

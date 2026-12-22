@@ -66,13 +66,13 @@ struct ChatPane: View {
         VStack(spacing: Space.none) {
             ScrollViewReader { reader in
                 ScrollView {
-                    LazyVStack(alignment: .leading, spacing: Space.m) {
+                    LazyVStack(alignment: .leading, spacing: Space.page) {
                         if feed.items.isEmpty {
                             DimTxt(feed.missing ? "Konuşma dosyası henüz yok. İlk yanıttan sonra burada görünür." : "Konuşma okunuyor.")
                                 .padding(.top, Space.xl)
                         }
-                        ForEach(feed.items) { item in
-                            PhoneChatRow(item: item)
+                        ForEach(ChatRun.runs(feed.items)) { run in
+                            if run.isTools { ToolSteps(items: run.items) } else { PhoneChatRow(item: run.items[0]) }
                         }
                         if info.status == .running {
                             HStack(spacing: Space.s) {
@@ -82,7 +82,7 @@ struct ChatPane: View {
                         }
                         Color.clear.frame(height: 1).id("end")
                     }
-                    .padding(Space.l)
+                    .padding(Space.page)
                 }
                 .scrollDismissesKeyboard(.interactively)
                 .onChange(of: feed.items.count) { _ in withAnimation(.easeOut(duration: 0.2)) { reader.scrollTo("end", anchor: .bottom) } }
@@ -112,6 +112,44 @@ struct ChatPane: View {
     }
 }
 
+/// Steps in a row are one thing to the reader: what was done between two sentences.
+private struct ChatRun: Identifiable {
+    let items: [ChatItem]
+    var id: Int { items[0].id }
+    var isTools: Bool { items[0].role == .tool }
+    static func runs(_ items: [ChatItem]) -> [ChatRun] {
+        var result: [[ChatItem]] = []
+        for item in items {
+            if item.role == .tool, result.last?.first?.role == .tool { result[result.count - 1].append(item) } else { result.append([item]) }
+        }
+        return result.map(ChatRun.init)
+    }
+}
+
+/// Closed it says how many steps there were; a tap shows them.
+private struct ToolSteps: View {
+    let items: [ChatItem]
+    @State private var open = false
+    var body: some View {
+        VStack(alignment: .leading, spacing: Space.s) {
+            Button { withAnimation(.easeOut(duration: 0.18)) { open.toggle() } } label: {
+                HStack(spacing: Space.s) {
+                    Image(systemName: Icon.check).font(.footnote.weight(.bold)).foregroundColor(Palette.add)
+                    DimTxt(items.count == 1 ? items[0].text : "\(items.count) adım").lineLimit(1)
+                    if items.count > 1 {
+                        Image(systemName: Icon.open).font(.caption.weight(.semibold)).foregroundColor(Palette.text3).rotationEffect(.degrees(open ? 180 : 0))
+                    }
+                }
+                .frame(minHeight: Height.touch)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .disabled(items.count == 1)
+            if open { ForEach(items) { PhoneChatRow(item: $0) } }
+        }
+    }
+}
+
 private struct PhoneChatRow: View {
     let item: ChatItem
     var body: some View {
@@ -123,9 +161,9 @@ private struct PhoneChatRow: View {
                     .font(.body)
                     .foregroundColor(Palette.text1)
                     .textSelection(.enabled)
-                    .padding(.horizontal, Space.m)
-                    .padding(.vertical, Space.s)
-                    .background(Palette.surface2)
+                    .padding(.horizontal, Space.l)
+                    .padding(.vertical, Space.m)
+                    .background(Palette.surface1)
                     .cornerRadius(Radius.card)
             }
         case .assistant:
@@ -154,11 +192,11 @@ private struct PhoneMarkdownBlock: View {
         case .heading(let text):
             Text(inline(text)).font(.headline).foregroundColor(Palette.text1)
         case .paragraph(let text):
-            Text(inline(text)).font(.body).foregroundColor(Palette.text1).textSelection(.enabled)
+            Text(inline(text)).font(.body).lineSpacing(4).foregroundColor(Palette.text1).textSelection(.enabled)
         case .bullet(let text):
             HStack(alignment: .firstTextBaseline, spacing: Space.s) {
                 Text("•").foregroundColor(Palette.text2)
-                Text(inline(text)).font(.body).foregroundColor(Palette.text1)
+                Text(inline(text)).font(.body).lineSpacing(4).foregroundColor(Palette.text1)
             }
         case .code(let text):
             ScrollView(.horizontal, showsIndicators: false) {

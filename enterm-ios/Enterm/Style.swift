@@ -5,14 +5,14 @@ import UIKit
 /// The shared design language (`Sources/EntermCore/DesignTokens.swift`) in the phone's colours.
 /// The terminal has its own colours and stays dark in both themes.
 enum Palette {
-    static let surface0 = Color(Tone.surface0), surface1 = Color(Tone.surface1), surface2 = Color(Tone.surface2)
+    static let surface0 = Color(Tone.page), surface1 = Color(Tone.panel), surface2 = Color(Tone.raised)
     static let text1 = Color(Tone.text1), text2 = Color(Tone.text2), text3 = Color(Tone.text3)
     static let hair = Color(Tone.hair), hair2 = Color(Tone.hair2), fill = Color(Tone.fill), fillSelected = Color(Tone.fillSelected)
     static let need = Color(Tone.need), limit = Color(Tone.limit), err = Color(Tone.err), add = Color(Tone.add)
     static let errFill = Color(Tone.errFill)
     static let btn = Color(Tone.btn), btnfg = Color(Tone.btnfg)
     /// Fields follow the theme. Only what a program wrote stays on the terminal's own ground.
-    static let field = Color(Tone.field)
+    static let field = Color(Tone.well)
     static let terminal = Color.black, terminalText = Color(uiColor: terminalForeground(dark: true))
 
     // The names the screens were written with.
@@ -84,6 +84,7 @@ enum ActionStyle { case primary, outline, destructive }
 
 /// Every touch target is at least 44 points tall and grows with the text.
 struct ActionButton: View {
+    @Environment(\.isEnabled) private var enabled
     let title: String
     var style = ActionStyle.outline
     let action: () -> Void
@@ -97,11 +98,11 @@ struct ActionButton: View {
             Text(title)
                 .font(.headline)
                 .multilineTextAlignment(.center)
-                .foregroundColor(style == .primary ? Palette.btnfg : (style == .destructive ? Palette.err : Palette.text1))
+                .foregroundColor(!enabled ? Palette.text3 : (style == .primary ? Palette.btnfg : (style == .destructive ? Palette.err : Palette.text1)))
                 .padding(.horizontal, Space.s)
                 .padding(.vertical, Space.xs)
-                .frame(maxWidth: .infinity, minHeight: Height.touch)
-                .background(style == .primary ? Palette.btn : (style == .destructive ? Palette.errFill : Palette.fill))
+                .frame(maxWidth: .infinity, minHeight: Height.button)
+                .background(!enabled ? Palette.fill : (style == .primary ? Palette.btn : (style == .destructive ? Palette.errFill : Palette.fill)))
                 .cornerRadius(Radius.control)
                 .contentShape(Rectangle())
         }
@@ -116,12 +117,12 @@ struct ButtonPair<Secondary: View, Main: View>: View {
     @ViewBuilder let main: () -> Main
     var body: some View {
         if size.isAccessibilitySize {
-            VStack(spacing: Space.s) {
+            VStack(spacing: Space.m) {
                 main()
                 secondary()
             }
         } else {
-            HStack(spacing: Space.s) {
+            HStack(spacing: Space.m) {
                 secondary()
                 main()
             }
@@ -132,44 +133,16 @@ struct ButtonPair<Secondary: View, Main: View>: View {
 struct Card<Content: View>: View {
     @ViewBuilder var content: () -> Content
     var body: some View {
-        VStack(alignment: .leading, spacing: Space.s, content: content)
-            .padding(Space.m)
+        VStack(alignment: .leading, spacing: Space.m, content: content)
+            .padding(Space.page)
             .frame(maxWidth: .infinity, alignment: .leading)
             .cardGround()
     }
 }
 
 extension View {
-    /// The ground of every card and group: one colour, one line, one corner.
-    func cardGround(_ fill: Color = Palette.surface1, line: Color = Palette.hair) -> some View {
-        background(fill).overlay(RoundedRectangle(cornerRadius: Radius.card).stroke(line)).cornerRadius(Radius.card)
-    }
-}
-
-/// The main action where a full-width button does not fit: a round-ended one as wide as its words, or as its row.
-struct PillButton: View {
-    let title: String
-    var symbol: String?
-    var wide = false
-    let action: () -> Void
-    var body: some View {
-        Button(action: action) {
-            HStack(spacing: Space.s) {
-                if let symbol { Image(systemName: symbol) }
-                Text(title)
-            }
-            .font(wide ? .headline : .subheadline.weight(.semibold))
-            .foregroundColor(Palette.btnfg)
-            .padding(.horizontal, Space.l)
-            .frame(maxWidth: wide ? .infinity : nil, minHeight: wide ? Height.row : Height.line)
-            .background(Palette.btn)
-            .clipShape(Capsule())
-            // The short one is drawn low and touched at full height.
-            .frame(minHeight: Height.touch)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-    }
+    /// The ground of every card and group: one colour and one corner. The colour alone tells it from the page.
+    func cardGround(_ fill: Color = Palette.surface1) -> some View { background(fill).cornerRadius(Radius.card) }
 }
 
 /// The round arrow at the end of every writing line.
@@ -179,11 +152,10 @@ struct SendButton: View {
     let action: () -> Void
     var body: some View {
         Button(action: action) {
-            Image(systemName: Icon.up).font(.body.weight(.bold)).foregroundColor(Palette.btnfg)
-                .frame(width: Height.touch, height: Height.touch).background(Palette.btn).clipShape(Circle()).contentShape(Circle())
+            Image(systemName: Icon.up).font(.body.weight(.bold)).foregroundColor(enabled ? Palette.btnfg : Palette.text3)
+                .frame(width: Height.touch, height: Height.touch).background(enabled ? Palette.btn : Palette.fill).clipShape(Circle()).contentShape(Circle())
         }
         .buttonStyle(.plain)
-        .opacity(enabled ? 1 : 0.4)
         .disabled(!enabled)
         .accessibilityLabel(label)
     }
@@ -194,37 +166,32 @@ struct MenuRow: View {
     let title: String
     let value: String
     let options: [(String, () -> Void)]
+    var icon: String?
     var body: some View {
         Menu {
             ForEach(options.indices, id: \.self) { index in Button(L(options[index].0), action: options[index].1) }
-        } label: { MenuRowLabel(title: title, value: value) }
+        } label: { MenuRowLabel(title: title, value: value, icon: icon) }
     }
 }
 
-/// A menu shows the up-down mark iOS uses for a pop-up; what opens a page gets a chevron.
+/// A menu shows the up-down mark iOS uses for a pop-up; what opens a page gets a chevron (`NavRow`).
 struct MenuRowLabel: View {
     let title: String
     let value: String
-    var opensPage = false
+    var icon: String?
+    @Environment(\.navGrouped) private var grouped
     var body: some View {
         HStack(spacing: Space.s) {
+            if let icon { Tile(symbol: icon).padding(.trailing, Space.s) }
             Txt(title).lineLimit(1)
             Spacer(minLength: Space.s)
             Txt(value, color: Palette.text2).lineLimit(1).truncationMode(.middle)
-            Image(systemName: opensPage ? Icon.next : Icon.pick).font(.caption.weight(.semibold)).foregroundColor(Palette.text3)
+            Image(systemName: Icon.pick).font(.caption.weight(.semibold)).foregroundColor(Palette.text3)
         }
         .padding(.horizontal, Space.l)
-        .frame(minHeight: Height.row)
+        .frame(minHeight: icon == nil ? Height.button : Height.row)
+        .overlay(alignment: .top) { if grouped { RowLine(inset: icon == nil ? Space.l : NavRow.textInset) } }
         .contentShape(Rectangle())
-    }
-}
-
-struct ScreenTitle: View {
-    let text: String
-    var body: some View {
-        Txt(text, style: .title3, weight: .semibold)
-            .frame(maxWidth: .infinity, minHeight: Height.row, alignment: .leading)
-            .padding(.horizontal, Space.l)
     }
 }
 
@@ -255,29 +222,59 @@ extension Text {
     init(_ content: String) { self.init(verbatim: L(content)) }
 }
 
-/// The top of every screen: a round control on each side, the title in the middle.
-/// A side with nothing to offer keeps the same room, so the title is always centred.
-struct TopBar<Leading: View, Trailing: View>: View {
+/// The top of every screen: the way back, the title beside it, and what the screen can do on the right.
+struct TopBar<Leading: View, Under: View, Trailing: View>: View {
     let title: String
-    var subtitle: String?
     @ViewBuilder var leading: () -> Leading
+    @ViewBuilder var under: () -> Under
     @ViewBuilder var trailing: () -> Trailing
     var body: some View {
-        ZStack {
-            VStack(spacing: Space.xxs) {
-                Txt(title, bold: true).lineLimit(1)
-                if let subtitle { Txt(subtitle, color: Palette.text2, style: .caption).lineLimit(1).truncationMode(.middle) }
+        HStack(spacing: Space.m) {
+            leading()
+            VStack(alignment: .leading, spacing: Space.xxs) {
+                Txt(title, style: .title3, weight: .semibold).lineLimit(1).truncationMode(.middle).accessibilityAddTraits(.isHeader)
+                under()
             }
-            .padding(.horizontal, 64)
-            HStack {
-                // Fixed room on both sides, whatever is in it, so the middle is the middle.
-                leading().frame(width: Height.touch, height: Height.touch)
-                Spacer()
-                trailing().frame(width: Height.touch, height: Height.touch)
-            }
+            Spacer(minLength: Space.s)
+            trailing()
         }
-        .padding(.horizontal, Space.l)
-        .frame(minHeight: Height.bar)
+        .padding(.horizontal, Space.page)
+        .padding(.top, Space.s)
+        .padding(.bottom, Space.m)
+        .frame(minHeight: Height.row)
+    }
+}
+
+/// A symbol on its own soft ground, at the start of a row.
+struct Tile: View {
+    @ScaledMetric private var side: CGFloat = 44
+    let symbol: String
+    var color = Palette.text1
+    var ground = Palette.fill
+    var body: some View {
+        Image(systemName: symbol).font(.body.weight(.medium)).foregroundColor(color)
+            .frame(width: side, height: side).background(ground).cornerRadius(Radius.inner)
+            .accessibilityHidden(true)
+    }
+}
+
+/// The line between two rows of a group. It starts where the words start.
+struct RowLine: View {
+    var inset = Space.page
+    var body: some View { Rectangle().fill(Palette.hair).frame(height: 1).padding(.leading, inset) }
+}
+
+/// What a program is asked to run, or was: cut into the card it sits on.
+struct CommandWell: View {
+    let text: String
+    var lines: Int? = 4
+    var body: some View {
+        Text(verbatim: text)
+            .font(.system(.subheadline, design: .monospaced)).foregroundColor(Palette.text1).lineLimit(lines)
+            .padding(Space.l)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Palette.field)
+            .cornerRadius(Radius.inner)
     }
 }
 
@@ -285,20 +282,20 @@ struct TopBar<Leading: View, Trailing: View>: View {
 struct SwitchRow: View {
     @Environment(\.navGrouped) private var grouped
     let title: String
-    var note: String?
+    var icon: String?
     @Binding var isOn: Bool
     var body: some View {
         Toggle(isOn: $isOn) {
-            VStack(alignment: .leading, spacing: Space.xxs) {
+            HStack(spacing: Space.l) {
+                if let icon { Tile(symbol: icon) }
                 Txt(title)
-                if let note { Txt(note, color: Palette.text2, style: .footnote) }
             }
         }
         .tint(Palette.add)
-        .padding(.horizontal, Space.m)
+        .padding(.horizontal, Space.l)
         .padding(.vertical, Space.s)
-        .frame(maxWidth: .infinity, minHeight: Height.touch)
-        .overlay(alignment: .top) { if grouped { Rectangle().fill(Palette.hair).frame(height: 1) } }
+        .frame(maxWidth: .infinity, minHeight: Height.row)
+        .overlay(alignment: .top) { if grouped { RowLine(inset: icon == nil ? Space.l : NavRow.textInset) } }
     }
 }
 
@@ -309,13 +306,13 @@ struct ChoiceRow<Value: Hashable>: View {
     let options: [(Value, String)]
     @Binding var value: Value
     var body: some View {
-        VStack(alignment: .leading, spacing: Space.s) {
+        VStack(alignment: .leading, spacing: Space.m) {
             Txt(title)
             Choice(options: options, value: $value)
         }
-        .padding(Space.m)
+        .padding(Space.l)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .overlay(alignment: .top) { if grouped { Rectangle().fill(Palette.hair).frame(height: 1) } }
+        .overlay(alignment: .top) { if grouped { RowLine(inset: Space.l) } }
     }
 }
 
@@ -324,8 +321,9 @@ struct GroupLabel: View {
     let text: String
     init(_ text: String) { self.text = text }
     var body: some View {
-        Txt(text, color: Palette.text3, style: .footnote, weight: .semibold)
+        Txt(text, style: .title3, weight: .semibold)
             .textCase(nil)
+            .accessibilityAddTraits(.isHeader)
             .padding(.horizontal, Space.xs)
             .padding(.top, Space.m)
     }
@@ -385,9 +383,9 @@ struct WritingLine<Above: View, Leading: View>: View {
             .padding(Space.s)
         }
         .background(Palette.surface1)
-        .overlay(RoundedRectangle(cornerRadius: Radius.pill).stroke(Palette.hair2))
         .cornerRadius(Radius.pill)
-        .padding(.horizontal, Space.m)
+        .shadow(color: .black.opacity(0.16), radius: 14, y: 6)
+        .padding(.horizontal, Space.l)
     }
 }
 
@@ -411,8 +409,11 @@ struct EmptyNote: View {
 }
 
 extension View {
-    /// The one margin of every scrolling page: 16 at the sides, room under the last row.
-    func page() -> some View { padding(.horizontal, Space.l).padding(.top, Space.s).padding(.bottom, Space.xl) }
+    /// The one margin of every scrolling page: 20 at the sides, room under the last row.
+    func page() -> some View {
+        // Full width even when empty: what lies over an empty page is as wide as the page.
+        frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, Space.page).padding(.top, Space.s).padding(.bottom, Space.xxl)
+    }
 }
 
 /// A decision is felt as well as seen: success when allowed, a warning when denied.

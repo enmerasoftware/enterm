@@ -4,57 +4,61 @@ Both apps are drawn from one file, [`Sources/EntermCore/DesignTokens.swift`](../
 
 `python3 scripts/design.py --check` lists anything that strays. CI runs it on every change.
 
+The phone aims for calm: few things on a screen, large type, room around everything, no outlines. A card stands out by its colour alone. The first screen shows what waits for the person and what runs, and decisions are taken right there.
+
 ## Text
 
 "Did a program write this, or will it be typed into one?" If so it is monospaced; everything else is the system font. Sizes on the phone come from the iOS text styles, so they follow the person's setting.
 
 | Use | iPhone | Mac |
 | --- | --- | --- |
-| Screen title in the bar, card title, button | `headline` 17/22 semibold | `section` 15/20 semibold |
-| Large question on a first screen | `title` 28/34, `title2` 22/28 semibold | `title` 26/32 semibold |
+| Name of the first screen | `largeTitle` 34/41 bold | `title` 26/32 semibold |
+| Large question, a race's task | `title` 28/34, `title2` 22/28 bold | `title` 26/32 semibold |
+| Title in the bar, heading over a group | `title3` 20/25 semibold | `section` 15/20 semibold |
+| Card title, button | `headline` 17/22 semibold | `section` 15/20 semibold |
 | Row, setting, message | `body` 17/22 | `body` 13/18 |
-| Folder, explanation, picker | `subheadline` 15/20 | `secondary` 12/16 |
-| Badge, note, date, command | `footnote` 13/18 | `hint` 11/14 |
+| Folder, explanation, command | `subheadline` 15/20 | `secondary` 12/16 |
+| Badge, small note, date | `footnote` 13/18 | `hint` 11/14 |
 
 ## Colour
 
 Every colour is a `Tone`: a dark and a light value. Text reaches 4.5:1 on every ground in both themes; a test checks it.
 
-- **Grounds:** `surface0` page, `surface1` card, `surface2` raised, `field` where the person types.
-- **Text:** `text1` what matters, `text2` what explains, `text3` what only hints.
-- **Yellow** (`btn`, `need`): the one main action of a screen, and a decision that waits. Never a selection.
+- **Grounds:** on the phone `page`, `panel` (card), `raised` (field) and `well` (a command cut into a card); on the Mac `surface0` to `surface3` and `field`.
+- **Text:** `text1` what matters, `text2` what explains, `text3` what only hints, and a button that cannot be used yet.
+- **Yellow** (`btn`, `need`): the one main action of a card or screen, and a decision that waits. Never a selection.
 - **Orange** (`limit`): limits, and a race entrant that changed existing tests.
 - **Red** (`err`, on `errFill`): errors, refusing, and actions that cannot be undone.
-- **Green** (`add`): alive, passed, added.
+- **Green** (`add`): alive, passed, added, chosen.
 
 ## Space, corners, heights
 
 | `Space` | | `Radius` (phone) | | `Height` | |
 | --- | --- | --- | --- | --- | --- |
-| `xxs` 2 | a title and its line | `small` 6 | badge | `badge` 24 | badge |
-| `xs` 4 | inside a control | `control` 12 | button, field, picker, command | `line` 32 | text line, chip |
-| `s` 8 | things that belong together | `card` 12 | card, group, bubble | `choice` 40 | inside a picker |
-| `m` 12 | inside a card | `pill` 30 | writing line | `touch` 44 | anything touched, at least |
-| `l` 16 | page edge | | | `row` 52 | tall row |
-| `xl` 24, `xxl` 32 | between sections | | | `bar` 56 | top bar |
+| `xs` 4, `s` 8 | inside a control | `small` 8 | badge | `badge` 24 | badge |
+| `m` 12 | things that belong together | `inner` 14 | what sits inside a card | `touch` 44 | anything touched, at least |
+| `l` 16 | inside a row | `control` 20 | button, field, picker | `round` 48 | round control |
+| `page` 20 | page edge, inside a card | `card` 20 | card, group, bubble | `button` 54 | button, field |
+| `xl` 24, `xxl` 32 | between sections | `pill` 32 | writing line | `row` 64 | row of a group |
 
-The Mac is denser: its controls use 6, its cards 8 and what floats 12.
+A button has the same corner as the card it sits on. The Mac is denser: `MacRadius` gives its controls 6, its cards 8 and what floats 12.
 
 ## Shared parts on the phone
 
 | Need | Use |
 | --- | --- |
-| Main or neutral action, or one that refuses or cannot be undone | `ActionButton` (`.primary`, `.outline`, `.destructive`); one `.primary` per screen |
+| Main or neutral action, or one that refuses or cannot be undone | `ActionButton` (`.primary`, `.outline`, `.destructive`) |
 | Two actions side by side | `ButtonPair`: the main one on the right, on top under large text |
-| A main action that is not full width, or floats | `PillButton` |
 | A line to write to an agent | `WritingLine` (its arrow is `SendButton`) |
-| Round control in the top bar | `CircleControl` inside `TopBar`, `ShellTitle` or `RouteHeader` |
+| Top of a screen | `TopBar`, `ShellTitle` or `RouteHeader`, with `CircleControl` |
 | Card or any ground like it | `Card`, `.cardGround()` |
-| Rows that belong together | `NavGroup` with `NavRow`, `ValueRow`, `SwitchRow`, `PickRow`, `ChoiceRow` |
+| A command shown in a card | `CommandWell` |
+| Rows that belong together | `NavGroup` with `NavRow`, `MenuRow`, `ValueRow`, `SwitchRow`, `PickRow` |
+| Symbol at the start of a row | `Tile` |
 | Two to four short choices | `Choice` |
-| Five or more, or long ones | `MenuRow` |
+| Five or more, or long ones | `MenuRow`; in the new session sheet `Chip` |
 | Text entry | `InputField` |
-| Status | `StatusText` |
+| How a session is doing | `StatusLine`, in a card's corner `StatusText` |
 | A page with nothing to show | `EmptyPage`, always centred in the room it has |
 | A list with nothing, on a page that shows more | `EmptyNote` |
 

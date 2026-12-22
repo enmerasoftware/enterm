@@ -17,7 +17,7 @@ import Testing
     }
     func contrast(_ a: UInt32, _ b: UInt32) -> Double { (max(light(a), light(b)) + 0.05) / (min(light(a), light(b)) + 0.05) }
     for text in [Tone.text1, .text2, .text3, .need, .limit, .err, .add] {
-        for ground in [Tone.surface0, .surface1, .surface2] {
+        for ground in [Tone.surface0, .surface1, .surface2, .page, .panel, .well] {
             #expect(contrast(text.dark, ground.dark) >= 4.5)
             #expect(contrast(text.light, ground.light) >= 4.5)
         }
@@ -30,8 +30,8 @@ import Testing
             return sum | (UInt32(mixed.rounded()) << shift)
         }
     }
-    #expect(contrast(Tone.err.dark, over(Tone.errFill.dark, Tone.errFill.darkAlpha, Tone.surface1.dark)) >= 4.5)
-    #expect(contrast(Tone.err.light, over(Tone.errFill.light, Tone.errFill.lightAlpha, Tone.surface1.light)) >= 4.5)
+    #expect(contrast(Tone.err.dark, over(Tone.errFill.dark, Tone.errFill.darkAlpha, Tone.panel.dark)) >= 4.5)
+    #expect(contrast(Tone.err.light, over(Tone.errFill.light, Tone.errFill.lightAlpha, Tone.panel.light)) >= 4.5)
 }
 
 @Test func onlyTheFirstThreePlacesHaveAMedal() {

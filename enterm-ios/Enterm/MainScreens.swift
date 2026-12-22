@@ -55,46 +55,28 @@ struct ConnectingScreen: View {
     }
 }
 
-/// One place to start from. Everything else is in the drawer; decisions rise from below.
+/// The home screen, and what opens over it. Decisions rise from below.
 struct MainTabs: View {
     @EnvironmentObject var model: PhoneModel
-    @GestureState private var dragged: CGFloat = 0
-    @State private var sheetHeight: CGFloat = 320
-    private let drawerWidth: CGFloat = 320
+    @State private var sheetHeight: CGFloat = 420
 
     var body: some View {
-        ZStack(alignment: .leading) {
-            VStack(spacing: Space.none) {
-                if let route = model.route.last {
-                    RouteScreen(route: route)
-                } else if let number = model.openSession, let info = model.sessions.first(where: { $0.number == number }) {
-                    SessionScreen(info: info)
-                } else {
-                    switch model.tab {
-                    case 1: CanvasScreen()
-                    case 2: ApprovalsScreen()
-                    case 3: MoreScreen()
-                    default: HomeScreen()
-                    }
+        VStack(spacing: Space.none) {
+            ConnectionBanner()
+            if let route = model.route.last {
+                RouteScreen(route: route)
+            } else if let number = model.openSession, let info = model.sessions.first(where: { $0.number == number }) {
+                SessionScreen(info: info)
+            } else {
+                switch model.tab {
+                case 1: CanvasScreen()
+                case 3: MoreScreen()
+                default: HomeScreen()
                 }
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-            .background(Palette.bg)
-            .overlay {
-                if model.drawerOpen {
-                    Color.black.opacity(0.55).ignoresSafeArea().onTapGesture { model.setDrawer(false) }.transition(.opacity)
-                }
-            }
-            if model.drawerOpen {
-                SessionDrawer()
-                    .frame(width: drawerWidth)
-                    .offset(x: min(0, dragged))
-                    .gesture(DragGesture().updating($dragged) { value, state, _ in state = value.translation.width }
-                        .onEnded { if $0.translation.width < -80 { model.setDrawer(false) } })
-                    .transition(.move(edge: .leading))
-                    .zIndex(1)
             }
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .background(Palette.bg)
         .sheet(isPresented: Binding(get: { approvalInSheet != nil }, set: { if !$0 { model.sheetApproval = nil } })) {
             if let approvalInSheet, let approval = approvalInSheet.pendingApproval {
                 ApprovalSheet(info: approvalInSheet, approval: approval, height: $sheetHeight)
@@ -147,7 +129,6 @@ struct OfflineCard: View {
                 ActionButton("Şimdi Dene") { model.retryNow() }
                 DimTxt("Bağlantı yokken onay verilemez. Onaylar bağlantı dönünce düşer.")
             }
-            .padding(.horizontal, Space.l)
         case .sleeping(let since):
             Card {
                 Txt("Bilgisayar Uyku Modunda", bold: true)
@@ -155,9 +136,28 @@ struct OfflineCard: View {
                 DimTxt("Son Görülme: \(since.turkish(date: .omitted))")
                 DimTxt("Bir dahaki sefer için bilgisayarda: Ayarlar › Uyku.")
             }
-            .padding(.horizontal, Space.l)
         default:
             EmptyView()
+        }
+    }
+}
+
+/// How a session is doing, in its own colour, under its name or at the end of its row.
+struct StatusLine: View {
+    let info: SessionInfo
+    var body: some View {
+        HStack(spacing: Space.s) {
+            Circle().fill(color).frame(width: 8, height: 8)
+            Txt(info.status.title, color: color, style: .footnote, weight: .semibold).lineLimit(1)
+        }
+    }
+    private var color: Color {
+        switch info.status {
+        case .running: return Palette.add
+        case .needsApproval: return Palette.need
+        case .limitReached: return Palette.limit
+        case .failed, .notFound: return Palette.err
+        default: return Palette.text2
         }
     }
 }
@@ -219,28 +219,21 @@ struct SessionScreen: View {
     var body: some View {
         let terminal = model.host(for: info.number)
         VStack(spacing: Space.none) {
-            // Back on the left, the session in the middle, its details on the right.
-            TopBar(title: model.title(info), subtitle: model.folder(info)) {
+            // How it is doing under its name; on the right the other way to look at it, and its details.
+            TopBar(title: model.title(info)) {
                 CircleControl(symbol: Icon.back, label: "Geri") { model.openSession = nil }
+            } under: {
+                StatusLine(info: info)
             } trailing: {
-                CircleControl(symbol: Icon.info, label: "Ayrıntılar") { model.route.append(.details(info.number)) }
-            }
-            // How it is doing, and how to look at it: a conversation or the terminal itself.
-            HStack(spacing: Space.m) {
-                StatusText(info: info).fixedSize()
-                if canChat {
-                    Choice(options: [(true, "Sohbet"), (false, "Terminal")], value: Binding(get: { showsChat }, set: { chatChoice = $0 }))
-                        .frame(maxWidth: 220)
+                HStack(spacing: Space.s) {
+                    if canChat {
+                        CircleControl(symbol: showsChat ? Icon.terminal : Icon.messages, label: showsChat ? "Terminal" : "Sohbet") { chatChoice = !showsChat }
+                    }
+                    CircleControl(symbol: Icon.info, label: "Ayrıntılar") { model.route.append(.details(info.number)) }
                 }
             }
-            .frame(maxWidth: .infinity)
-            .padding(.horizontal, Space.l)
-            .padding(.bottom, Space.s)
-            .overlay(alignment: .bottom) {
-                if info.status == .running { ScanLine() } else { Rectangle().fill(Palette.hair).frame(height: 1) }
-            }
             if let other = model.waitingApprovals.first(where: { $0.number != info.number }) {
-                Button { model.openSession = nil; model.tab = 2 } label: {
+                Button { model.sheetApproval = other.number } label: {
                     HStack(alignment: .firstTextBaseline, spacing: Space.s) {
                         Image(systemName: Icon.needsApproval).font(.caption2).foregroundColor(Palette.need)
                         Txt("\(model.title(other)) onay istiyor", color: Palette.need, style: .subheadline, weight: .medium)
@@ -248,7 +241,7 @@ struct SessionScreen: View {
                         Spacer(minLength: Space.none)
                         Image(systemName: Icon.next).font(.caption.weight(.semibold)).foregroundColor(Palette.need)
                     }
-                    .padding(.horizontal, Space.l)
+                    .padding(.horizontal, Space.page)
                     .padding(.vertical, Space.s)
                     .frame(maxWidth: .infinity, minHeight: Height.touch, alignment: .leading)
                     .contentShape(Rectangle())
@@ -256,12 +249,12 @@ struct SessionScreen: View {
                 .buttonStyle(.plain)
             }
             if let approval = info.pendingApproval {
-                ApprovalCard(info: info, approval: approval, showsName: false).padding(Space.s)
+                ApprovalCard(info: info, approval: approval).padding(.horizontal, Space.l).padding(.bottom, Space.s)
             }
             if info.status == .limitReached {
-                ActionButton("■ Limit Doldu: Seçenekleri Gör") { model.route.append(.limit(info.number)) }.padding(Space.s)
+                ActionButton("■ Limit Doldu: Seçenekleri Gör") { model.route.append(.limit(info.number)) }.padding(.horizontal, Space.l).padding(.bottom, Space.s)
             }
-            FoundCardView(info: info).padding(.horizontal, Space.s)
+            FoundCardView(info: info).padding(.horizontal, Space.l)
             if showsChat {
                 ChatPane(info: info)
             } else {
@@ -344,21 +337,20 @@ struct ApprovalCard: View {
     @EnvironmentObject var model: PhoneModel
     let info: SessionInfo
     let approval: ApprovalRequest
-    /// On the session's own screen the title above already says it.
-    var showsName = true
 
     var body: some View {
         Card {
-            HStack {
-                if showsName {
-                    Txt(model.title(info), bold: true).lineLimit(1)
-                    Spacer(minLength: Space.s)
+            HStack(spacing: Space.s) {
+                ApprovalTitle(name: model.title(info))
+                Spacer(minLength: Space.s)
+                Button { model.route.append(.approval(approval.id)) } label: {
+                    Image(systemName: Icon.next).font(.body.weight(.semibold)).foregroundColor(Palette.text3)
+                        .frame(width: Height.touch, height: Height.touch).contentShape(Rectangle())
                 }
-                Txt("◆ Onay", color: Palette.need, bold: true).fixedSize()
-                if !showsName { Spacer(minLength: Space.none) }
+                .buttonStyle(.plain)
+                .accessibilityLabel(L("Ayrıntı"))
             }
-            Text(verbatim: approval.summary).font(.mono).foregroundColor(Palette.text1).lineLimit(4)
-            DimTxt("Yetki: \(approval.category.title)")
+            CommandWell(text: approval.summary)
             ButtonPair {
                 ActionButton("Reddet", style: .destructive) {
                     Haptic.warning()
@@ -370,53 +362,8 @@ struct ApprovalCard: View {
                     Approval.allow(id: approval.id)
                 }
             }
-            ActionButton("Ayrıntı") { model.route.append(.approval(approval.id)) }
             if model.connection != .connected {
                 DimTxt("Bağlantı dönünce gider.")
-            }
-        }
-    }
-}
-
-/// 11.1T
-struct ApprovalsScreen: View {
-    @EnvironmentObject var model: PhoneModel
-    var body: some View {
-        VStack(spacing: Space.none) {
-            ConnectionBanner()
-            ShellTitle(text: "Onay Kutusu")
-            ScrollView {
-                VStack(spacing: Space.s) {
-                    ForEach(model.waitingApprovals) { info in
-                        if let approval = info.pendingApproval { ApprovalCard(info: info, approval: approval) }
-                    }
-                    if model.attention.limitReturnAccount != nil {
-                        NavRow("✓ Limit Açıldı, Dönülsün mü?") { model.route.append(.limitOpened) }
-                    }
-                    ForEach(model.attention.resumeFailed, id: \.self) { number in
-                        NavRow("■ \(model.session(number).map { model.title($0) } ?? "Oturum"): Konuşma Sürdürülemedi") { model.route.append(.resumeFailed(number)) }
-                    }
-                    ForEach(model.attention.codexLimit, id: \.self) { number in
-                        NavRow("■ \(model.session(number).map { model.title($0) } ?? "Oturum"): Kontrol Edin") { model.route.append(.codexLimit(number)) }
-                    }
-                    ForEach(model.sessions.filter { $0.status == .limitReached }) { info in
-                        Card {
-                            HStack {
-                                Txt(model.title(info), bold: true)
-                                Spacer()
-                                Txt("■ Limit", color: Palette.limit, bold: true)
-                            }
-                            DimTxt("Limit doldu, iş korundu.")
-                            ActionButton("Seçenekleri Gör") { model.route.append(.limit(info.number)) }
-                        }
-                    }
-                }
-                .padding(.horizontal, Space.l)
-            }
-            .overlay {
-                if model.waitingApprovals.isEmpty && model.attention.count == 0 && !model.sessions.contains(where: { $0.status == .limitReached }) {
-                    EmptyPage("Bekleyen Karar Yok", symbol: Icon.approvals)
-                }
             }
         }
     }
@@ -433,13 +380,12 @@ struct CanvasScreen: View {
     }
     var body: some View {
         VStack(spacing: Space.none) {
-            ConnectionBanner()
             ShellTitle(text: "Tuval")
             if model.sessions.isEmpty {
                 EmptyPage(model.connection == .connected ? "Açık Oturum Yok" : "Henüz Bilgi Yok", symbol: Icon.canvas)
             } else {
                 ScrollView {
-                    Grid(horizontalSpacing: Space.s, verticalSpacing: Space.s) {
+                    Grid(horizontalSpacing: Space.m, verticalSpacing: Space.m) {
                         ForEach(rows, id: \.first?.number) { row in
                             GridRow {
                                 ForEach(row) { info in box(info) }
@@ -456,18 +402,18 @@ struct CanvasScreen: View {
 
     private func box(_ info: SessionInfo) -> some View {
         Button { if model.connection == .connected { model.tab = 0; model.openSession = info.number } } label: {
-            VStack(alignment: .leading, spacing: Space.s) {
+            VStack(alignment: .leading, spacing: Space.m) {
                 VStack(alignment: .leading, spacing: Space.xxs) {
                     Txt(model.title(info), bold: true).lineLimit(1)
                     DimTxt(model.folder(info)).lineLimit(1).truncationMode(.middle)
                 }
-                StatusText(info: info).lineLimit(1)
+                StatusLine(info: info)
                 if let activity = info.lastActivity {
                     Text(verbatim: activity).font(.caption2.monospaced()).foregroundColor(Palette.text2).lineLimit(5)
-                        .padding(Space.s)
+                        .padding(Space.m)
                         .frame(maxWidth: .infinity, alignment: .topLeading)
                         .background(Palette.field)
-                        .cornerRadius(Radius.control)
+                        .cornerRadius(Radius.inner)
                 }
                 Spacer(minLength: Space.none)
                 if let approval = info.pendingApproval {
@@ -486,13 +432,11 @@ struct CanvasScreen: View {
                     }
                 }
             }
-            .padding(Space.m)
+            .padding(Space.l)
             // As tall as what it shows, never shorter than a tidy row; the row's taller box sets the height.
             .frame(maxWidth: .infinity, minHeight: 140, maxHeight: .infinity, alignment: .topLeading)
             .background(Palette.surface1)
-            .overlay(RoundedRectangle(cornerRadius: Radius.card).stroke(info.pendingApproval != nil ? Palette.need : (info.status == .running ? Palette.add : Palette.hair2)))
             .cornerRadius(Radius.card)
-            .pulse(info.pendingApproval != nil ? Palette.need : (info.status == .running ? Palette.add : .clear), radius: 12)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -503,65 +447,58 @@ struct CanvasScreen: View {
 struct MoreScreen: View {
     @EnvironmentObject var model: PhoneModel
     @State private var confirming = false
+    private static var themes: [(String, String)] { [("dark", L("Koyu")), ("light", L("Açık", context: "tema")), ("system", L("Sistem"))] }
+    private static var languages: [(String, String)] { [("system", L("Sistem")), ("tr", "Türkçe"), ("en", "English")] }
+    private static func name(_ value: String, in list: [(String, String)]) -> String { list.first { $0.0 == value }?.1 ?? list[0].1 }
 
     var body: some View {
         VStack(spacing: Space.none) {
-            ConnectionBanner()
             ShellTitle(text: "Ayarlar")
             ScrollView {
-                VStack(alignment: .leading, spacing: Space.s) {
+                VStack(alignment: .leading, spacing: Space.m) {
                     // The Mac this phone belongs to, first.
-                    HStack(spacing: Space.m) {
-                        Image(systemName: Icon.computer)
-                            .font(.title3)
-                            .foregroundColor(Palette.text1)
-                            .frame(width: Height.touch, height: Height.touch)
-                            .background(Palette.fill)
-                            .clipShape(Circle())
-                        VStack(alignment: .leading, spacing: Space.xxs) {
-                            Txt(model.peer?.name ?? "Bilgisayar", bold: true).lineLimit(1)
-                            HStack(spacing: Space.s) {
-                                Circle().fill(model.connection == .connected ? Palette.add : Palette.text3).frame(width: 7, height: 7)
-                                Txt(model.connection == .connected ? "Bağlı" : "Bağlı Değil", color: Palette.text2, style: .subheadline)
-                                if let peer = model.peer { Txt("· \(peer.pairedAt.turkish(date: .abbreviated, time: .omitted))", color: Palette.text3, style: .subheadline) }
+                    Card {
+                        HStack(spacing: Space.l) {
+                            Tile(symbol: Icon.computer)
+                            VStack(alignment: .leading, spacing: Space.xxs) {
+                                Txt(model.peer?.name ?? "Bilgisayar", bold: true).lineLimit(1)
+                                HStack(spacing: Space.s) {
+                                    Circle().fill(model.connection == .connected ? Palette.add : Palette.text3).frame(width: 8, height: 8)
+                                    DimTxt(model.connection == .connected ? "Bağlı" : "Bağlı Değil")
+                                }
                             }
                         }
-                        Spacer(minLength: Space.none)
+                        DimTxt("Telefon bu bilgisayara uçtan uca şifreli bağlanır. Oturumlar telefonda çalışmaz, yalnız görünür.")
                     }
-                    .padding(Space.m)
-                    .cardGround()
-                    DimTxt("Telefon bu bilgisayara uçtan uca şifreli bağlanır. Oturumlar telefonda çalışmaz, yalnız görünür.")
-                        .padding(.horizontal, Space.xs)
 
                     GroupLabel("Çalışma")
                     NavGroup {
-                        NavRow("Ekibini Kur", icon: Icon.team) { model.route.append(.teamStart) }
-                        NavRow("Yönetici: Kararlar", icon: Icon.decisions) { model.route.append(.teamDecisions) }
+                        NavRow("Kullanım", icon: Icon.usage) { model.route.append(.usage) }
+                        NavRow("Model ve Maliyet", icon: Icon.model) { model.route.append(.cost) }
                         NavRow("Hesaplar", icon: Icon.account) { model.route.append(.accounts) }
-                        NavRow("Model ve Maliyet", icon: Icon.usage) { model.route.append(.cost) }
+                        NavRow("Ekip", icon: Icon.team) { model.route.append(.teamDecisions) }
                         NavRow("Güç Sınırı", icon: Icon.power) { model.route.append(.power) }
                     }
 
                     GroupLabel(L("Görünüm", context: "ayar"))
                     NavGroup {
-                        ChoiceRow(title: "Tema", options: [("dark", "Koyu"), ("light", L("Açık", context: "tema")), ("system", "Sistem")], value: $model.theme)
-                        ChoiceRow(title: "Dil", options: [("system", "Sistem"), ("tr", "Türkçe"), ("en", "English")], value: $model.language)
+                        MenuRow(title: "Tema", value: Self.name(model.theme, in: Self.themes), options: Self.themes.map { item in (item.1, { model.theme = item.0 }) }, icon: Icon.theme)
+                        MenuRow(title: "Dil", value: Self.name(model.language, in: Self.languages), options: Self.languages.map { item in (item.1, { model.language = item.0 }) }, icon: Icon.language)
                     }
 
                     GroupLabel("Güvenlik")
                     NavGroup {
-                        SwitchRow(title: "Onayda Face ID", note: "İzin vermeden önce sizi doğrular.", isOn: Binding(
+                        SwitchRow(title: "Onayda Face ID", icon: Icon.approvals, isOn: Binding(
                             get: { model.faceIDForApprovals },
                             set: { value in Task { await model.setFaceIDForApprovals(value) } }))
-                        SwitchRow(title: "Uygulama Kilidi", note: "Açılışta ve bir dakikadan uzun aradan sonra doğrulama ister. Terminal bilgisayarda komut çalıştırır.", isOn: Binding(
+                        SwitchRow(title: "Uygulama Kilidi", icon: Icon.locked, isOn: Binding(
                             get: { model.appLockOn },
                             set: { value in Task { await model.setAppLock(value) } }))
-                    }
-
-                    GroupLabel("Bildirimler")
-                    NavGroup {
                         NavRow("Bildirimlere İzin Ver", icon: Icon.notifications) { model.askForNotifications() }
                     }
+                    Txt("Bu telefon bilgisayarda komut çalıştırabilir. Kilit, açılışta ve bir dakikadan uzun aradan sonra sizi doğrular.", color: Palette.text2, style: .subheadline)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.horizontal, Space.xs)
 
                     ActionButton("Bilgisayarı Kaldır", style: .destructive) { confirming = true }
                         .padding(.top, Space.l)
@@ -572,8 +509,7 @@ struct MoreScreen: View {
                             Text("Tekrar kullanmak için yeniden eşleştirirsiniz. Oturumlar bilgisayarda çalışmaya devam eder.")
                         }
                 }
-                .padding(.horizontal, Space.l)
-                .padding(.bottom, Space.xl)
+                .page()
             }
         }
     }
