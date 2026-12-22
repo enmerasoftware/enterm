@@ -117,9 +117,11 @@ say "size 1440 900"
 say "theme dark"
 pause 1
 
-say "film $work/frames 0.2"; mark start
+# The film starts once the race's boxes are on screen, not on the empty window before them.
 say "race $app|$task|npm test|$programs"
-pause 6
+pause 1.5
+say "film $work/frames 0.2"; mark start
+pause 4.5
 say "film $work/frames 1"; mark racing
 
 # Until every racer has finished (15 minutes at most).
