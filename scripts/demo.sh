@@ -5,6 +5,9 @@
 #
 #   scripts/demo.sh            real agents, writes build/demo/enterm-race.mp4
 #   scripts/demo.sh --dry      fake agents, to try the pipeline without spending anything
+#
+# Also leaves build/demo/stills/results.png and timeline.png; a still of the race itself is any frame in frames/.
+# An agent that asks you something (trusting the folder, a command outside its sandbox) waits for your answer.
 set -e
 root=${0:A:h:h}
 work=$root/build/demo
@@ -134,6 +137,11 @@ sys.exit(0 if all(e.get('tests') in ('passed','failed') for e in r['entrants']) 
 for i in {1..120}; do tested && break; pause 1; done
 pause 3
 say "filmstop"; mark end
+# Stills for the website and the README: the results with tests, then the replay a few seconds in.
+mkdir -p $work/stills
+say "shot $work/stills/results.png"; pause 1
+say "racereplay"; pause 5
+say "shot $work/stills/timeline.png"; pause 1
 say "racecard $work/card.png"; pause 1
 say "racedrop"; pause 2
 

@@ -211,6 +211,9 @@ final class DebugDriver {
                 if let race = RaceCenter.shared.open.first { RaceCenter.shared.test(race.id) }
             case "racedrop":
                 if let race = RaceCenter.shared.open.first { RaceCenter.shared.drop(race.id) }
+            case "racereplay":
+                // The latest race's replay, the page "Yarışı Tekrar İzle" opens.
+                if let race = RaceCenter.shared.book.races.last { AppModel.shared.page = .timeline("race:\(race.id)") }
             case "raceresult":
                 if let race = RaceCenter.shared.open.first { AppModel.shared.page = .race(race.id) }
             case "racecard":

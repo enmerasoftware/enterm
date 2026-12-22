@@ -21,7 +21,7 @@ Race them on the same task, see whose work passes your tests, replay what they d
 [Discussions](https://github.com/enmerasoftware/enterm/discussions) ·
 [Türkçe](README.tr.md)
 
-<img src="docs/media/hero.gif" alt="Two agents racing on the same task, then the timeline replay" width="800">
+<img src="docs/media/hero.gif" alt="Two agents racing on the same task, then the results with tests and the share card" width="800">
 
 </div>
 

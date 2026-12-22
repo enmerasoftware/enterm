@@ -21,7 +21,7 @@ Onları aynı görevde yarıştırın, kimin işi testlerinizden geçiyor görü
 [Tartışmalar](https://github.com/enmerasoftware/enterm/discussions) ·
 [English](README.md)
 
-<img src="docs/media/hero.gif" alt="Aynı görevde yarışan iki ajan, ardından zaman çizelgesi oynatımı" width="800">
+<img src="docs/media/hero.gif" alt="Aynı görevde yarışan iki ajan, ardından testlerle sonuç sayfası ve paylaşım kartı" width="800">
 
 </div>
 

@@ -182,7 +182,7 @@ export function createRenderer({ base, pagesDir, publicDir, trFile, content }) {
   }
 
   function head({ lang, path, langs = LANGS, title, description, type = 'website', image, robots, jsonld = [], canonical = true }) {
-    const img = image ?? { url: abs('/img/og.png?v=2'), width: 1280, height: 640, alt: t(lang, 'og_alt', 'Enterm: a canvas of terminal boxes running AI coding agents') };
+    const img = image ?? { url: abs('/img/og.png?v=3'), width: 1280, height: 640, alt: t(lang, 'og_alt', 'Enterm: a canvas of terminal boxes running AI coding agents') };
     const url = abs(urlFor(lang, path));
     const out = [
       `<title>${esc(title)}</title>`,
