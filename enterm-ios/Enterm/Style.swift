@@ -331,6 +331,66 @@ struct GroupLabel: View {
     }
 }
 
+/// What a page says when it has nothing at all: always in the middle of the room it has.
+/// A list inside a page that shows other things too says it with `EmptyNote`.
+struct EmptyPage: View {
+    let title: String
+    var note: String?
+    let symbol: String
+    var action: (title: String, run: () -> Void)?
+    init(_ title: String, note: String? = nil, symbol: String, action: (title: String, run: () -> Void)? = nil) {
+        self.title = title
+        self.note = note
+        self.symbol = symbol
+        self.action = action
+    }
+    var body: some View {
+        VStack(spacing: Space.m) {
+            Image(systemName: symbol).font(.symbol).foregroundColor(Palette.text3)
+            Txt(title, bold: true).multilineTextAlignment(.center)
+            if let note { DimTxt(note).multilineTextAlignment(.center) }
+            if let action { ActionButton(action.title, action: action.run).padding(.top, Space.xs) }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(.horizontal, Space.xxl)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+}
+
+/// The one place to write, on the home screen and in a conversation: a round-ended line with its arrow inside.
+struct WritingLine<Above: View, Leading: View>: View {
+    let placeholder: String
+    @Binding var text: String
+    let typing: FocusState<Bool>.Binding
+    let sendLabel: String
+    let canSend: Bool
+    let send: () -> Void
+    @ViewBuilder let above: () -> Above
+    @ViewBuilder let leading: () -> Leading
+    var body: some View {
+        VStack(alignment: .leading, spacing: Space.s) {
+            above()
+            HStack(alignment: .bottom, spacing: Space.s) {
+                leading()
+                TextField("", text: $text, prompt: Text(placeholder).foregroundColor(Palette.text3), axis: .vertical)
+                    .focused(typing)
+                    .lineLimit(1...5)
+                    .foregroundColor(Palette.text1)
+                    .padding(.vertical, Space.s)
+                    // Without a button before it, the text keeps clear of the round end.
+                    .padding(.leading, Leading.self == EmptyView.self ? Space.s : Space.none)
+                    .frame(minHeight: Height.touch)
+                SendButton(label: sendLabel, enabled: canSend, action: send)
+            }
+            .padding(Space.s)
+        }
+        .background(Palette.surface1)
+        .overlay(RoundedRectangle(cornerRadius: Radius.pill).stroke(Palette.hair2))
+        .cornerRadius(Radius.pill)
+        .padding(.horizontal, Space.m)
+    }
+}
+
 /// What a list says when it has nothing: a quiet symbol and one line, where the list would be.
 struct EmptyNote: View {
     let text: String

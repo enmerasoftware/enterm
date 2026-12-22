@@ -96,21 +96,9 @@ struct ChatPane: View {
     }
 
     private var inputBar: some View {
-        HStack(alignment: .bottom, spacing: Space.s) {
-            TextField("Yanıt yazın", text: $draft, axis: .vertical)
-                .lineLimit(1...5)
-                .focused($typing)
-                .padding(.horizontal, Space.l)
-                .padding(.vertical, Space.s)
-                .frame(minHeight: Height.touch)
-                .background(Palette.field)
-                .cornerRadius(Radius.control)
-            SendButton(label: "Gönder", enabled: !draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, action: send)
-        }
-        .padding(.horizontal, Space.m)
-        .padding(.vertical, Space.s)
-        .background(Palette.surface1)
-        .overlay(alignment: .top) { Rectangle().fill(Palette.hair).frame(height: 1) }
+        WritingLine(placeholder: "Yanıt yazın", text: $draft, typing: $typing, sendLabel: "Gönder",
+                    canSend: !draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, send: send) { EmptyView() } leading: { EmptyView() }
+            .padding(.vertical, Space.s)
     }
 
     private func send() {

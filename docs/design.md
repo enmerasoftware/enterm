@@ -34,7 +34,7 @@ Every colour is a `Tone`: a dark and a light value. Text reaches 4.5:1 on every 
 | `xxs` 2 | a title and its line | `small` 6 | badge | `badge` 24 | badge |
 | `xs` 4 | inside a control | `control` 12 | button, field, picker, command | `line` 32 | text line, chip |
 | `s` 8 | things that belong together | `card` 12 | card, group, bubble | `choice` 40 | inside a picker |
-| `m` 12 | inside a card | `pill` 30 | writing line on the home screen | `touch` 44 | anything touched, at least |
+| `m` 12 | inside a card | `pill` 30 | writing line | `touch` 44 | anything touched, at least |
 | `l` 16 | page edge | | | `row` 52 | tall row |
 | `xl` 24, `xxl` 32 | between sections | | | `bar` 56 | top bar |
 
@@ -47,7 +47,7 @@ The Mac is denser: its controls use 6, its cards 8 and what floats 12.
 | Main or neutral action, or one that refuses or cannot be undone | `ActionButton` (`.primary`, `.outline`, `.destructive`); one `.primary` per screen |
 | Two actions side by side | `ButtonPair`: the main one on the right, on top under large text |
 | A main action that is not full width, or floats | `PillButton` |
-| End of a writing line | `SendButton` |
+| A line to write to an agent | `WritingLine` (its arrow is `SendButton`) |
 | Round control in the top bar | `CircleControl` inside `TopBar`, `ShellTitle` or `RouteHeader` |
 | Card or any ground like it | `Card`, `.cardGround()` |
 | Rows that belong together | `NavGroup` with `NavRow`, `ValueRow`, `SwitchRow`, `PickRow`, `ChoiceRow` |
@@ -55,7 +55,8 @@ The Mac is denser: its controls use 6, its cards 8 and what floats 12.
 | Five or more, or long ones | `MenuRow` |
 | Text entry | `InputField` |
 | Status | `StatusText` |
-| Nothing to show | `EmptyNote` |
+| A page with nothing to show | `EmptyPage`, always centred in the room it has |
+| A list with nothing, on a page that shows more | `EmptyNote` |
 
 ## Symbols
 

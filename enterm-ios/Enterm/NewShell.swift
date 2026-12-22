@@ -212,42 +212,28 @@ struct HomeScreen: View {
     }
 
     private var composer: some View {
-        VStack(alignment: .leading, spacing: Space.s) {
+        WritingLine(placeholder: "Bir iş yazın ya da konuşun", text: $text, typing: $typing, sendLabel: "Başlat", canSend: canSend, send: send) {
             if typing {
-                HStack(spacing: Space.s) {
-                    Button { adding = true } label: {
-                        Txt("\(draft.tool.title) · \(draft.template.title)", color: Palette.text2, style: .footnote, weight: .medium)
-                            .padding(.horizontal, Space.s)
-                            .frame(minHeight: Height.line)
-                            .background(Palette.fill)
-                            .clipShape(Capsule())
-                    }
-                    .buttonStyle(.plain)
-                }
-                .padding(.leading, Space.m)
-                .transition(.opacity)
-            }
-            HStack(alignment: .bottom, spacing: Space.s) {
                 Button { adding = true } label: {
-                    Image(systemName: Icon.add).font(.title3).foregroundColor(Palette.text1)
-                        .frame(width: Height.touch, height: Height.touch).background(Palette.fill).clipShape(Circle()).contentShape(Circle())
+                    Txt("\(draft.tool.title) · \(draft.template.title)", color: Palette.text2, style: .footnote, weight: .medium)
+                        .padding(.horizontal, Space.s)
+                        .frame(minHeight: Height.line)
+                        .background(Palette.fill)
+                        .clipShape(Capsule())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("Oturuma Ekle")
-                TextField("", text: $text, prompt: Text("Bir iş yazın ya da konuşun").foregroundColor(Palette.text3), axis: .vertical)
-                    .focused($typing)
-                    .lineLimit(1...5)
-                    .foregroundColor(Palette.text1)
-                    .padding(.vertical, Space.s)
-                    .frame(minHeight: Height.touch)
-                SendButton(label: "Başlat", enabled: canSend, action: send)
+                .padding(.leading, Space.m)
+                .padding(.top, Space.s)
+                .transition(.opacity)
             }
-            .padding(Space.s)
+        } leading: {
+            Button { adding = true } label: {
+                Image(systemName: Icon.add).font(.title3).foregroundColor(Palette.text1)
+                    .frame(width: Height.touch, height: Height.touch).background(Palette.fill).clipShape(Circle()).contentShape(Circle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(L("Oturuma Ekle"))
         }
-        .background(Palette.surface1)
-        .overlay(RoundedRectangle(cornerRadius: Radius.pill).stroke(Palette.hair2))
-        .cornerRadius(Radius.pill)
-        .padding(.horizontal, Space.m)
         .animation(.spring(response: 0.3, dampingFraction: 0.85), value: typing)
     }
 
@@ -534,15 +520,17 @@ struct UsageScreen: View {
                 let known = options.accounts.filter { $0.limit?.fiveHour != nil || $0.limit?.sevenDay != nil }
                 ScrollView {
                     VStack(alignment: .leading, spacing: Space.s) {
-                        Txt(Self.sentence(known)).fixedSize(horizontal: false, vertical: true).padding(.horizontal, Space.xs)
+                        if !known.isEmpty { Txt(Self.sentence(known)).fixedSize(horizontal: false, vertical: true).padding(.horizontal, Space.xs) }
                         ForEach(known) { account in
                             GroupLabel(account.isAPIKey ? "\(account.tool.title) · \(account.name)" : account.tool.title)
                             if let window = account.limit?.fiveHour { card("5 Saatlik", window) }
                             if let window = account.limit?.sevenDay { card("Haftalık", window) }
                         }
-                        if known.isEmpty { EmptyNote("Henüz Bilinmiyor. İlk Yanıttan Sonra Görünür.", symbol: Icon.usage) }
                     }
                     .page()
+                }
+                .overlay {
+                    if known.isEmpty { EmptyPage("Henüz Bilinmiyor", note: "Limit bilgisi ilk yanıttan sonra görünür.", symbol: Icon.usage) }
                 }
             }
         }

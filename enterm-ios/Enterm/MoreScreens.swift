@@ -408,7 +408,7 @@ struct DetailsScreen: View {
                     .page()
                 }
             } else {
-                EmptyNote("Oturum Bulunamadı", symbol: Icon.unknown).page()
+                EmptyPage("Oturum Bulunamadı", symbol: Icon.unknown)
             }
         }
     }
@@ -520,7 +520,7 @@ struct DiffScreen: View {
             RouteHeader(back: "Değişiklikler", trailing: URL(fileURLWithPath: path).lastPathComponent)
             Loaded(call: PhoneCall("diff", number: number, args: ["path": path]), type: String.self) { text, _ in
                 if text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                    EmptyNote("Değişiklik Yok.", symbol: Icon.check).page()
+                    EmptyPage("Değişiklik Yok", symbol: Icon.check)
                 } else {
                     // Lines are never wrapped: a diff reads by column.
                     ScrollView([.vertical, .horizontal]) {
@@ -780,7 +780,6 @@ struct MessagesScreen: View {
             Loaded(call: PhoneCall("messages", number: number), type: [AgentMail].self) { mails, _ in
                 ScrollView {
                     VStack(alignment: .leading, spacing: Space.s) {
-                        if mails.isEmpty { EmptyNote("Henüz Mesaj Yok.", symbol: Icon.messages) }
                         ForEach(mails) { mail in
                             Card {
                                 HStack(spacing: Space.s) {
@@ -800,6 +799,9 @@ struct MessagesScreen: View {
                         }
                     }
                     .page()
+                }
+                .overlay {
+                    if mails.isEmpty { EmptyPage("Henüz Mesaj Yok", symbol: Icon.messages) }
                 }
             }
         }
@@ -1239,10 +1241,7 @@ struct TeamDecisionsScreen: View {
             Loaded(call: PhoneCall("team"), type: Team.self) { team, reload in
                 ScrollView {
                     VStack(alignment: .leading, spacing: Space.s) {
-                        if team.members.isEmpty {
-                            EmptyNote("Henüz Ekip Yok.", symbol: Icon.team)
-                            NavRow("Ekibini Kur", icon: Icon.team) { model.route.append(.teamStart) }
-                        } else {
+                        if !team.members.isEmpty {
                             Txt("\(team.name) Ekibi", bold: true).lineLimit(1)
                             let pending = model.waitingApprovals
                             GroupLabel("Bekleyen Kararlar \(pending.count)")
@@ -1294,6 +1293,9 @@ struct TeamDecisionsScreen: View {
                     }
                     .page()
                 }
+                .overlay {
+                    if team.members.isEmpty { EmptyPage("Henüz Ekip Yok", symbol: Icon.team, action: ("Ekibini Kur", { model.route.append(.teamStart) })) }
+                }
             }
         }
     }
@@ -1316,11 +1318,12 @@ struct ReportScreen: View {
                             section("Ne Denenmedi", report.notTried)
                             section("Ne Bekliyor", report.waiting)
                             Txt("Bu kart ajan mesajıdır, onay sayılmaz.", color: Palette.text2, style: .footnote).padding(.horizontal, Space.xs)
-                        } else {
-                            EmptyNote("Rapor Bulunamadı.", symbol: Icon.report)
                         }
                     }
                     .page()
+                }
+                .overlay {
+                    if !team.reports.contains(where: { $0.id == id }) { EmptyPage("Rapor Bulunamadı", symbol: Icon.report) }
                 }
             }
         }
@@ -1451,7 +1454,7 @@ struct ApprovalDetailScreen: View {
                     }
                 }
             } else {
-                EmptyNote("Bu istek artık bekliyor değil.", symbol: Icon.approvals).page()
+                EmptyPage("Bu istek artık bekliyor değil", symbol: Icon.approvals)
             }
         }
     }
@@ -1481,11 +1484,12 @@ struct QueuedScreen: View {
                             }
                         }
                         NavRow("Güç Sınırı", icon: Icon.power) { model.route.append(.power) }
-                    } else {
-                        EmptyNote("Bu oturum artık sırada değil.", symbol: Icon.queued)
                     }
                 }
                 .page()
+            }
+            .overlay {
+                if !model.attention.queue.contains(where: { $0.id == id }) { EmptyPage("Bu oturum artık sırada değil", symbol: Icon.queued) }
             }
         }
     }
@@ -1519,11 +1523,12 @@ struct LimitOpenedScreen: View {
                             }
                         }
                         .padding(.top, Space.xs)
-                    } else {
-                        EmptyNote("Bekleyen Bir Şey Yok.", symbol: Icon.check)
                     }
                 }
                 .page()
+            }
+            .overlay {
+                if model.attention.limitReturnAccount == nil { EmptyPage("Bekleyen Bir Şey Yok", symbol: Icon.check) }
             }
         }
     }

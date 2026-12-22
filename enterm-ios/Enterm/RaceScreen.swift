@@ -26,21 +26,15 @@ private struct RaceList: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Space.m) {
-                if races.isEmpty {
-                    VStack(spacing: Space.m) {
-                        Image(systemName: Icon.races).font(.symbol).foregroundColor(Palette.text3)
-                        Txt("Henüz Yarış Yok", bold: true)
-                        DimTxt("Mac'te ⋯ menüsünden Yarış Başlat'ı seçin. Aynı görev birkaç ajana verilir, kazananı buradan da seçersiniz.")
-                            .multilineTextAlignment(.center)
-                    }
-                    .frame(maxWidth: .infinity)
-                    .padding(.top, Space.xxl)
-                } else {
-                    ForEach(races) { race in RaceCard(race: race, reload: reload) }
-                }
+                ForEach(races) { race in RaceCard(race: race, reload: reload) }
             }
             .padding(.horizontal, Space.l)
             .padding(.bottom, Space.xl)
+        }
+        .overlay {
+            if races.isEmpty {
+                EmptyPage("Henüz Yarış Yok", note: "Mac'te ⋯ menüsünden Yarış Başlat'ı seçin. Aynı görev birkaç ajana verilir, kazananı buradan da seçersiniz.", symbol: Icon.races)
+            }
         }
         .onReceive(tick) { _ in
             if races.contains(where: { !$0.closed && !$0.isFinished }) { reload() }

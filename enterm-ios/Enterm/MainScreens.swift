@@ -410,11 +410,13 @@ struct ApprovalsScreen: View {
                             ActionButton("Seçenekleri Gör") { model.route.append(.limit(info.number)) }
                         }
                     }
-                    if model.waitingApprovals.isEmpty && model.attention.count == 0 && !model.sessions.contains(where: { $0.status == .limitReached }) {
-                        DimTxt("Bekleyen Karar Yok.").frame(maxWidth: .infinity, alignment: .leading)
-                    }
                 }
                 .padding(.horizontal, Space.l)
+            }
+            .overlay {
+                if model.waitingApprovals.isEmpty && model.attention.count == 0 && !model.sessions.contains(where: { $0.status == .limitReached }) {
+                    EmptyPage("Bekleyen Karar Yok", symbol: Icon.approvals)
+                }
             }
         }
     }
@@ -433,10 +435,10 @@ struct CanvasScreen: View {
         VStack(spacing: Space.none) {
             ConnectionBanner()
             ShellTitle(text: "Tuval")
-            ScrollView {
-                if model.sessions.isEmpty {
-                    EmptyNote(model.connection == .connected ? "Açık Oturum Yok." : "Henüz Bilgi Yok.", symbol: Icon.canvas).page()
-                } else {
+            if model.sessions.isEmpty {
+                EmptyPage(model.connection == .connected ? "Açık Oturum Yok" : "Henüz Bilgi Yok", symbol: Icon.canvas)
+            } else {
+                ScrollView {
                     Grid(horizontalSpacing: Space.s, verticalSpacing: Space.s) {
                         ForEach(rows, id: \.first?.number) { row in
                             GridRow {
