@@ -47,7 +47,7 @@ Onları aynı görevde yarıştırın, kimin işi testlerinizden geçiyor görü
 |---|---|
 | **Ne** | Proje sekmelerinde gruplanan terminal kutularından oluşan, resmi ajan programlarını değiştirmeden çalıştıran bir tuval |
 | **Ajanlar** | Claude Code, Codex, Gemini, Antigravity, opencode, GitHub Copilot, Cursor, Grok ya da kendi eklediğiniz bir program |
-| **0.1.7'de yeni** | İçerik beceri paketi · Claude Code'a verilen istem yeni kurulumda da başlar · [Kütüphane](#kütüphane) · [Tasarım kontrolü](#tasarım-kontrolü) |
+| **0.1.7'de yeni** | İçerik beceri paketi · ajan onayınızı beklerken yarış saati durur · yeniden başlatmadan sonra oturumlar kendi alanlarına döner · Claude Code'a verilen istem yeni kurulumda da başlar · [Kütüphane](#kütüphane) · [Tasarım kontrolü](#tasarım-kontrolü) |
 | **Kurulumunuz** | `~/.zshrc`, `~/.claude`, `~/.codex` dosyalarına asla dokunmaz; abonelik token'larınızı asla görmez |
 | **Oturumlar** | Arka plandaki bir serviste yaşar, uygulamayı kapattığınızda da çalışmaya devam eder |
 | **Yük** | Yerel AppKit ve SwiftUI; boştayken hiçbir şey hareket etmez, hiçbir şey yoklama yapmaz |
