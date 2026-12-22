@@ -224,9 +224,9 @@ final class RaceCenter: ObservableObject {
         }
     }
 
-    /// Test files from the starting commit that the agent changed or deleted, the working tree included.
+    /// Test files whose starting lines the agent changed or removed, the working tree included.
     private static func touchedTests(base: String, runner: CommandRunner) -> [String] {
-        RaceTestFiles.touched(nameStatus: Git.run(["diff", "--name-status", "--no-renames", base], runner: runner).output)
+        RaceTestFiles.touched(numstat: Git.run(["diff", "--numstat", "--no-renames", base], runner: runner).output)
     }
 
     private func crossed(_ id: String, _ entrant: RaceEntrant) {

@@ -78,10 +78,10 @@ final class RaceTests: XCTestCase {
         for path in ["src/settings.js", "README.md", "src/latest.js", "docs/contest.md", "src/testimonials.tsx", "Sources/App/Race.swift"] {
             XCTAssertFalse(RaceTestFiles.isTest(path), path)
         }
-        let status = "M\tsrc/settings.js\nM\ttest/settings.test.js\nA\ttest/dark.test.js\nD\ttest/old.test.js\nA\tsrc/dark.js\n"
-        // A new test is the task; a changed or deleted one is what the person should look at.
-        XCTAssertEqual(RaceTestFiles.touched(nameStatus: status), ["test/settings.test.js", "test/old.test.js"])
-        XCTAssertEqual(RaceTestFiles.touched(nameStatus: ""), [])
+        let numstat = "3\t1\tsrc/settings.js\n1\t1\ttest/settings.test.js\n9\t0\ttest/grown.test.js\n12\t0\ttest/new.test.js\n0\t8\ttest/old.test.js\n-\t-\ttest/__snapshots__/a.png\n"
+        // A rewritten or deleted test is flagged; a new file, or a new test added to an old file, is not.
+        XCTAssertEqual(RaceTestFiles.touched(numstat: numstat), ["test/settings.test.js", "test/old.test.js", "test/__snapshots__/a.png"])
+        XCTAssertEqual(RaceTestFiles.touched(numstat: ""), [])
     }
 
     func testFinishGraceWaitsOnlyForProgramsReadFromTheScreen() {

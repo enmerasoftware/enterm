@@ -20,8 +20,8 @@ public struct RaceEntrant: Codable, Equatable, Identifiable {
     public var waitingSince: Date?
     public var stat = DiffStat()
     public var tests: TestResult?
-    /// Test files that were there at the start and that this agent changed or deleted. Tests it added are not
-    /// here: writing a test is often the task. Changing the ones it is judged by is what the person should see.
+    /// Test files in which this agent changed or removed lines that were there at the start. Tests it added, in a
+    /// new file or an old one, are not here: writing a test is often the task. Changing the ones it is judged by is what the person should see.
     public var touchedTests: [String]?
     /// The program's transcript, kept for the replay after the box is gone.
     public var transcript: String?
@@ -157,12 +157,14 @@ public enum RaceTestFiles {
         }
     }
 
-    /// From `git diff --name-status --no-renames <base>`: the test files that were changed or deleted, in order.
-    public static func touched(nameStatus: String) -> [String] {
-        nameStatus.split(separator: "\n").compactMap { line in
-            let fields = line.split(separator: "\t", maxSplits: 1)
-            guard fields.count == 2, let kind = fields[0].first, kind == "M" || kind == "D" || kind == "T" else { return nil }
-            let path = String(fields[1])
+    /// From `git diff --numstat --no-renames <base>`: the test files that lost or changed a line that was there at
+    /// the start, in order. A changed line counts as one removed and one added, so a file that only grew (a new
+    /// test next to the old ones) is left out, as is a new file. Binary snapshots have no line counts ("-").
+    public static func touched(numstat: String) -> [String] {
+        numstat.split(separator: "\n").compactMap { line in
+            let fields = line.split(separator: "\t", maxSplits: 2)
+            guard fields.count == 3, fields[1] != "0" else { return nil }
+            let path = String(fields[2])
             return isTest(path) ? path : nil
         }
     }

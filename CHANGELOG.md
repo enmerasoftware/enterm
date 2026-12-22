@@ -11,6 +11,13 @@ Downloads and the signed update feed for every version are on the
 
 ## [Unreleased]
 
+## [0.1.9] - 2026-12-22
+
+### Fixed
+
+- An agent no longer waits behind its own finished test run. Enterm lets one heavy command (tests, builds) run at a time; when a program did not report that its command had ended, as Codex sometimes does not, its next test run stood in line behind the old one for up to nine and a half minutes. The agent's next step now gives the turn back.
+- "⚠ Changed existing tests" on the race results no longer appears when an agent only added a new test to an existing test file. It is shown when lines that were there at the start were changed or removed.
+
 ## [0.1.8] - 2026-12-22
 
 ### Added

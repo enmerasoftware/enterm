@@ -390,11 +390,12 @@ final class Service {
                 send(reply.frame(), to: client)
                 return
             }
+            releaseHeavyTurn(session.info.id)
             heavyQueue.append(HeavyWaiter(sessionID: session.info.id, name: session.info.name.isEmpty ? session.info.tool.title : session.info.name,
                                           command: event.text ?? "", client: client))
             advanceHeavy()
         case "heavyDone":
-            if let id = message.event?.sessionID { finishHeavy(id) }
+            if let id = message.event?.sessionID, releaseHeavyTurn(id) { advanceHeavy() }
         case "heavyList":
             var reply = WireMessage(op: "heavy")
             reply.id = message.id
@@ -720,6 +721,7 @@ final class Service {
             info.subagents = nil
         case "prompt", "working":
             info.status = .running
+            if releaseHeavyTurn(info.id) { advanceHeavy() }
             if let text = event.text { info.lastActivity = String(text.prefix(300)) }
         case "stop":
             info.status = .idle
@@ -872,6 +874,17 @@ final class Service {
         broadcast(note)
     }
 
+    /// Gives back the turn a session holds and leaves its waiting command in line. A program does not always say
+    /// that a command ended (a failed one, or Codex's own shell), so its next step counts as the end too;
+    /// otherwise its next test run would wait behind its own finished one until the hook gives up.
+    @discardableResult
+    func releaseHeavyTurn(_ sessionID: String) -> Bool {
+        guard let index = heavyQueue.firstIndex(where: { $0.sessionID == sessionID && $0.running }) else { return false }
+        heavyQueue.remove(at: index)
+        return true
+    }
+
+    /// The session's turn is over or it closed: nothing of it stays in line.
     func finishHeavy(_ sessionID: String) {
         guard heavyQueue.contains(where: { $0.sessionID == sessionID }) else { return }
         if let index = heavyQueue.firstIndex(where: { $0.sessionID == sessionID && $0.running }) {
