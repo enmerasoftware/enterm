@@ -158,11 +158,13 @@ struct PillButton: View {
             }
             .font(wide ? .headline : .subheadline.weight(.semibold))
             .foregroundColor(Palette.btnfg)
-            .padding(.horizontal, Space.m)
-            .frame(maxWidth: wide ? .infinity : nil, minHeight: wide ? Height.row : Height.touch)
+            .padding(.horizontal, Space.l)
+            .frame(maxWidth: wide ? .infinity : nil, minHeight: wide ? Height.row : Height.line)
             .background(Palette.btn)
             .clipShape(Capsule())
-            .contentShape(Capsule())
+            // The short one is drawn low and touched at full height.
+            .frame(minHeight: Height.touch)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
     }
