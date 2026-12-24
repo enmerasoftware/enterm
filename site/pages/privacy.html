@@ -3,11 +3,14 @@
   <div class="wrap prose">
     <span class="eyebrow" data-i18n="pv_eyebrow">Privacy</span>
     <h1 data-i18n="pv_h">Privacy</h1>
-    <p class="lead" data-i18n="pv_lead">Short version: this site counts visits with Google Tag Manager and sets analytics cookies only if you allow them; the app has no telemetry, and the services behind Enterm keep as little as they can.</p>
+    <p class="lead" data-i18n="pv_lead">Short version: this site counts visits with Google Tag Manager and sets analytics cookies only if you allow them; the app counts its use only if you allow it, anonymously and on our own server, and the services behind Enterm keep as little as they can.</p>
 
     <h2 data-i18n="pv_site_h">This website</h2>
     <p data-i18n="pv_site_p">No ads. Pages load Google Tag Manager, which we use for visit statistics. Google sees the request, including your IP address and the page address. Analytics cookies are set only if you press Allow; until then storage stays off. Shared race pages do not load it at all. The language you pick is remembered in your browser's local storage. The page asks GitHub's public API for the star count and the latest version, and loads fonts from Google Fonts; those services see the request as they would for any visit.</p>
     <p><button class="btn btn-small" type="button" data-consent-open data-i18n="ck_change">Change cookie choice</button></p>
+
+    <h2 data-i18n="pv_use_h">The usage count</h2>
+    <p data-i18n="pv_use_p">Enterm asks once whether it may count its use. Until you say yes, nothing is counted or sent. After a yes, each device sends one small report to our server at most once a day: whether it is the app on the Mac or on a paired device, its version, which parts of Enterm were used since the last report (for example races or the Library), and whether it is the first report of that week, that month or ever. There is no id in it, and no command, file name, folder, conversation or account. The server adds it to that day's totals and does not keep the report itself. Your IP address is used only in memory, to limit requests, and is not written down. Turn it off at any time in Settings.</p>
 
     <h2 data-i18n="pv_lib_h">The Library server</h2>
     <p data-i18n="pv_lib_p">When you share, like or report a Library entry from the Enterm app, the server stores what you submitted (the entry's text and the name you give), a salted one-way hash of your IP address and a salted one-way hash of a random id created for each Enterm install. The hashes are used only for rate limits, for counting one like per install and for handling reports. Nothing else is stored, and the hashes cannot be turned back into your IP address or install id. Shared entries are public.</p>
@@ -19,11 +22,11 @@
     <p data-i18n="pv_relay_p">Enterm can connect to your Mac through a relay when you pair another device with it. The relay only carries end-to-end encrypted bytes that it cannot read, and it keeps no logs. Nothing goes through it until you pair, and you can run your own.</p>
 
     <h2 data-i18n="pv_app_h">The app</h2>
-    <p data-i18n="pv_app_p">Enterm has no telemetry. It goes online only for things you can see: update checks, the dictation model or an agent's installer when you ask, web pages you open, the Library, and the relay once you pair a device. Your agents talk to their own vendors exactly as in a plain terminal, and your subscription tokens never reach Enterm. Details are in the <a href="https://github.com/enmerasoftware/enterm#privacy-and-security">README</a>.</p>
+    <p data-i18n="pv_app_p">Enterm goes online only for things you can see: update checks, the dictation model or an agent's installer when you ask, web pages you open, the Library, and the relay once you pair a device, and for the usage count if you allowed it. Your agents talk to their own vendors exactly as in a plain terminal, and your subscription tokens never reach Enterm. Details are in the <a href="https://github.com/enmerasoftware/enterm#privacy-and-security">README</a>.</p>
 
     <h2 data-i18n="pv_contact_h">Questions</h2>
     <p data-i18n="pv_contact_p">Ask in <a href="https://github.com/enmerasoftware/enterm/issues">GitHub issues</a>. To report a vulnerability privately, follow the <a href="https://github.com/enmerasoftware/enterm/security/policy">security policy</a>.</p>
-    <p class="small muted" data-i18n="pv_date">Last updated 22 December 2026.</p>
+    <p class="small muted" data-i18n="pv_date">Last updated 24 December 2026.</p>
   </div>
 </section>
 </main>

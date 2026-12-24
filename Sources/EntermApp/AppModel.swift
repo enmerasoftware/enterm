@@ -157,6 +157,7 @@ enum Overlay: Equatable {
     case input
     case confirm
     case memory
+    case useCount
 }
 
 /// The whole app state. Views observe it; nothing polls.
@@ -166,10 +167,13 @@ final class AppModel: ObservableObject {
     let connection = ServiceConnection()
     @Published var sessions: [SessionInfo] = []
     @Published var focused: UInt32?
-    @Published var mode: ViewMode = .single
+    @Published var mode: ViewMode = .single {
+        didSet { if mode == .canvas, oldValue != .canvas { UseCount.shared.note(.canvas) } }
+    }
     @Published var maximized: UInt32?
     @Published var page: Page? {
         didSet {
+            if page != oldValue { UseCount.shared.note(page?.usage) }
             if page == nil {
                 pageTrail.removeAll()
             } else if let oldValue, oldValue != page, !leavingBack {
@@ -187,7 +191,9 @@ final class AppModel: ObservableObject {
         page = pageTrail.popLast()
         leavingBack = false
     }
-    @Published var overlay: Overlay?
+    @Published var overlay: Overlay? {
+        didSet { if oldValue == .useCount, overlay == nil { UseCount.closed() } }
+    }
     @Published var detailsOpen = false
     @Published var detailTab = 0
     @Published var zoom: CGFloat = 1
@@ -332,6 +338,7 @@ final class AppModel: ObservableObject {
             }
             ExtensionsHub.shared.sessionsChanged()
             showWelcomeOnce()
+            UseCount.askOnce()
         case "session":
             guard let info = message.session else { return }
             update(info)
@@ -527,6 +534,7 @@ final class AppModel: ObservableObject {
         connection.request(request) { [weak self] reply in
             guard let self else { return }
             if let info = reply.session {
+                UseCount.shared.note(info.tool == .terminal ? .terminal : .session)
                 if !self.sessions.contains(where: { $0.number == info.number }) {
                     self.sessions.append(info)
                 }

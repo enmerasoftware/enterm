@@ -30,6 +30,7 @@ enum PhoneBridge {
             answer(nil, "İstek geçersiz.")
             return
         }
+        UseCount.shared.note(.phone)
         let model = AppModel.shared
         let info = call.number.flatMap { number in model.sessions.first { $0.number == number } }
         let args = call.args

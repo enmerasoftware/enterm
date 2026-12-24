@@ -11,6 +11,13 @@ Downloads and the signed update feed for every version are on the
 
 ## [Unreleased]
 
+## [0.1.11] - 2026-12-24
+
+### Added
+
+- An anonymous usage count, only with your permission. Enterm asks once. With a yes it sends, at most once a day, its version, that it was opened and which parts were used, to Enterm's own server. There is no id in it, and no command, file name or conversation. Settings → About turns it off or on; the [FAQ](docs/faq.md#what-data-leaves-my-mac-is-there-telemetry) shows a whole report.
+- iPhone: the same question once on the home screen, and a switch in Settings.
+
 ### Changed
 
 - iPhone: the first screen opens like the Mac's welcome. A line comes down past the agents, turns and ends at the blinking cursor. It stands still when the phone asks for less motion. The app opens on its own dark ground instead of a white page.

@@ -5,10 +5,11 @@
 // app, they are published at once after automatic checks, and anyone can like or report Library items. Likes and
 // reports are counted per install with a random id the app makes; the server keeps only salted one-way hashes of it
 // and of the IP address. A maintainer reviews, hides or removes items and races on /admin with a token kept here.
+// The apps' usage reports, sent only by people who allowed it, are added to that day's totals and not kept.
 //
 // Zero dependencies, Node 20+. Settings by environment:
 //   PORT, HOST          where it listens (127.0.0.1:8788); nginx sends WebSocket upgrades to the relay, the rest here
-//   DATA_DIR            where data.json, race cards, the salt and the admin token live ($STATE_DIRECTORY under systemd)
+//   DATA_DIR            where data.json, usage.json, race cards, the salt and the admin token live ($STATE_DIRECTORY under systemd)
 //   PUBLIC_DIR          static files (./public)
 //   CONTENT_DIR         library/index.json, docs/, CHANGELOG.md (./content when deployed, else the repository)
 //   PUBLIC_URL          the site's address in links and share URLs (https://enterm.enmeraapps.com)
@@ -47,7 +48,50 @@ export const LIMITS = {
   submitPerHour: 5, submitPerDay: 20, votesPerHour: 300, reportsPerHour: 30,
   reportsToHide: 3, maxItems: 5000, bodyBytes: 64 * 1024,
   maxRaces: 20000, raceBodyBytes: 1024 * 1024, cardBytes: 600 * 1024,
+  usagePerHour: 60, usageBodyBytes: 2048, usageVersions: 60,
 };
+
+/** The parts of Enterm that are counted, the same list as UsageFeature in Sources/EntermCore/Usage.swift. */
+export const USAGE_FEATURES = [
+  'session', 'terminal', 'chat', 'canvas', 'race', 'timeline', 'library', 'approvals',
+  'board', 'team', 'changes', 'files', 'browser', 'design', 'voice', 'phone', 'ssh',
+  'cost', 'history', 'schedule', 'whiteboard', 'simulator',
+];
+
+/** Checks a usage report. Returns { report } or { error }. A name this server does not know yet is left out. */
+export function validateUsage(body) {
+  if (!body || typeof body !== 'object') return { error: 'The request is not a JSON object.' };
+  if (body.app !== 'mac' && body.app !== 'iphone') return { error: 'App must be mac or iphone.' };
+  if (typeof body.version !== 'string' || !/^\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(body.version)) return { error: 'Version must look like 1.2.3.' };
+  if (!Array.isArray(body.used) || body.used.length > 100) return { error: 'Used must be a list of names.' };
+  if (['week', 'month', 'first'].some((k) => typeof body[k] !== 'boolean')) return { error: 'Week, month and first must be true or false.' };
+  const { app, version, week, month, first } = body;
+  return { report: { app, version, week, month, first, used: USAGE_FEATURES.filter((f) => body.used.includes(f)) } };
+}
+
+/** Sums per day and app: how many reports, how many were the first of their week, month or ever, versions and parts.
+ *  A report is added here and forgotten; there is no row per report, install or address. */
+class Usage {
+  constructor(dir, maxVersions) {
+    this.file = join(dir, 'usage.json');
+    this.maxVersions = maxVersions;
+    this.days = existsSync(this.file) ? JSON.parse(readFileSync(this.file, 'utf8')).days ?? {} : {};
+  }
+
+  add(report, now = new Date()) {
+    const day = (this.days[now.toISOString().slice(0, 10)] ??= {});
+    const sum = (day[report.app] ??= { open: 0, week: 0, month: 0, first: 0, versions: {}, used: {} });
+    sum.open++;
+    for (const key of ['week', 'month', 'first']) if (report[key]) sum[key]++;
+    const known = report.version in sum.versions || Object.keys(sum.versions).length < this.maxVersions;
+    const version = known ? report.version : 'other';
+    sum.versions[version] = (sum.versions[version] ?? 0) + 1;
+    for (const f of report.used) sum.used[f] = (sum.used[f] ?? 0) + 1;
+    const temp = `${this.file}.${process.pid}.tmp`;
+    writeFileSync(temp, JSON.stringify({ days: this.days }));
+    renameSync(temp, this.file);
+  }
+}
 
 /** Checks a share. Returns { item } with the cleaned fields, or { error, field }. */
 export function validate(body, tags) {
@@ -233,6 +277,7 @@ export function startServer({
 } = {}) {
   const store = new Store(dataDir ?? process.env.STATE_DIRECTORY ?? join(here, '.data'));
   const tags = existsSync(tagsFile) ? parseTags(readFileSync(tagsFile, 'utf8')) : [];
+  const usage = new Usage(store.dir, limits.usageVersions);
   const limiter = new Limiter();
   const root = resolve(publicDir);
   const origin = base.replace(/\/+$/, '');
@@ -321,6 +366,17 @@ export function startServer({
     if (req.method === 'GET' && path === '/api/library/votes') {
       const votes = Object.fromEntries(Object.keys(store.votes).map((id) => [id, store.count(id)]).filter(([, n]) => n > 0));
       return send(res, 200, { votes }, { 'cache-control': 'public, max-age=15' });
+    }
+
+    // The address only counts towards the limit, in memory; nothing about it goes into the totals.
+    if (req.method === 'POST' && path === '/api/usage') {
+      const { body, tooLarge } = await readJSON(req, limits.usageBodyBytes);
+      if (tooLarge) return send(res, 413, { error: 'Too large.' });
+      const { report, error } = validateUsage(body);
+      if (error) return send(res, 400, { error });
+      if (!limiter.allow(`usage:${ip}`, limits.usagePerHour, HOUR)) return send(res, 429, { error: 'Too many reports from this address.' });
+      usage.add(report);
+      return send(res, 200, { ok: true });
     }
 
     if (req.method === 'POST' && (path === '/api/race/share' || path === '/api/race/delete')) {
@@ -424,6 +480,7 @@ export function startServer({
         const all = [...store.items].sort((a, b) => (b.reports?.length ?? 0) - (a.reports?.length ?? 0) || b.created.localeCompare(a.created));
         return send(res, 200, { items: all.map((i) => adminItem(i, store)) });
       }
+      if (req.method === 'GET' && path === '/api/admin/usage') return send(res, 200, { days: usage.days });
       if (req.method === 'GET' && path === '/api/admin/races') {
         const all = [...store.races].sort((a, b) => b.created.localeCompare(a.created));
         return send(res, 200, { races: all.map((r) => ({ ...publicRace(r), url: raceURL(r) })) });

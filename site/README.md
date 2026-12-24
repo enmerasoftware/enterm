@@ -4,14 +4,14 @@ The website, the Library's community shelf and shared race results, served by on
 
 | Path | What |
 |---|---|
-| `server.mjs` | Routes, the JSON API, caching (pages kept in memory until something they show changes), ETag and gzip/brotli; data in one JSON file plus race card images (`$STATE_DIRECTORY`, `DATA_DIR`) |
+| `server.mjs` | Routes, the JSON API, caching (pages kept in memory until something they show changes), ETag and gzip/brotli; data in `data.json`, the usage totals in `usage.json`, plus race card images (`$STATE_DIRECTORY`, `DATA_DIR`) |
 | `render.mjs` | Builds the pages: layout, titles and descriptions, canonical and `hreflang` links, Open Graph tags, JSON-LD, the Library list and item pages, race pages, docs, changelog, sitemap |
 | `content.mjs` | Reads what the pages are made from: `library/index.json` (also refreshed from GitHub every 10 minutes; the newer wins), `docs/*.md`, `CHANGELOG.md`, `dates.json`. The site's copy of the docs and changelog leaves the phone out |
 | `markdown.mjs` | A small Markdown renderer for the docs and changelog; everything is escaped |
 | `pages/` | Page templates in English: `layout.html` (head, header, footer) and `home`, `library`, `privacy`, `download`, `404` |
 | `i18n/tr.json` | The Turkish strings: the server fills `data-i18n="key"` (content) and `data-i18n-attr="attr:key"` (attribute) with them; the browser gets the same table as `/js/tr.js` on Turkish pages |
 | `public/` | Static files: `css/`, `js/` (`site.js` shared, `home.js`, `library.js`), `img/` |
-| `admin.html` | `/admin`: review, hide or delete community items, copy one as a `library/prompts/` file; list and delete shared races |
+| `admin.html` | `/admin`: review, hide or delete community items, copy one as a `library/prompts/` file; list and delete shared races; the usage totals |
 | `rules.mjs`, `TAGS.md` | Links to `library/scripts/rules.mjs` and `library/TAGS.md`: the same checks and tags as the reviewed shelf |
 | `dates.mjs` | Writes `dates.json` (added and last changed day of each content file, from git) for `deploy.sh` |
 | `install.sh` | On the server, as root: installs to `/opt/enterm-web`, the `enterm-web` systemd unit and the nginx directives |
@@ -46,6 +46,8 @@ The website, the Library's community shelf and shared race results, served by on
 | `POST /api/library/delete` | `{id, device}`: only the Mac that shared it |
 | `POST /api/race/share` | `{device, lang, task, test, entrants: [{program, place, seconds, files, insertions, deletions, tests, winner}], card}` → `201 {id, url}`, `400 {error, field}`, `413`, `429` |
 | `POST /api/race/delete` | `{id, device}`: only the Mac that shared it |
+| `POST /api/usage` | `{app: mac\|iphone, version, used: [part], week, month, first}` → `200`, `400`, `429`: added to that day's totals (UTC), the report is not kept |
+| `GET /api/admin/usage` | With the admin token: `{days: {day: {mac, iphone}}}`, the totals |
 | `GET /api/admin/items`, `POST /api/admin/items/<id>` | With `Authorization: Bearer <admin-token>`; actions `hide`, `show`, `review`, `unreview`, `delete` |
 | `GET /api/admin/races`, `POST /api/admin/races/<id>` | With the admin token; action `delete` |
 
@@ -66,7 +68,7 @@ The app reads `https://enterm.enmeraapps.com`; `ENTERM_LIBRARY_SERVER=http://loc
 
 ## Deploy
 
-nginx sends WebSocket upgrades to the relay (`relay/`, port 8787) and everything else here (port 8788); `install.sh` writes that into the domain's Plesk directives (request bodies up to 1 MB, for race cards), backing up the old ones and rolling back if `nginx -t` fails. The admin token is created on first start in `/var/lib/enterm-web/admin-token`.
+nginx sends WebSocket upgrades to the relay (`relay/`, port 8787) and everything else here (port 8788); `install.sh` writes that into the domain's Plesk directives (request bodies up to 1 MB, for race cards; no access log for `/api/usage`), backing up the old ones and rolling back if `nginx -t` fails. The admin token is created on first start in `/var/lib/enterm-web/admin-token`.
 
 ```bash
 site/deploy.sh   # reads SITE_HOST and SITE_PORT from ~/.config/enterm/site.env

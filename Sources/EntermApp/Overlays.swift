@@ -24,6 +24,7 @@ struct OverlayRouter: View {
         case .input: Scrim(alignment: .center) { InputDialog() }
         case .confirm: Scrim(alignment: .center) { ConfirmDialog() }
         case .memory: Scrim(alignment: .bottomLeading) { MemoryPanel() }
+        case .useCount: Scrim(alignment: .center) { UseCountDialog() }
         }
     }
 }

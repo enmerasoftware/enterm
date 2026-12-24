@@ -152,6 +152,10 @@ While at least one agent on the Mac is working or waiting for approval, the app 
 
 iOS lets the app update it only while the app is running. Once the app is suspended, the Live Activity stays as it was until the app returns; after 15 minutes its time is labelled "Last Known". Updates pushed from the Mac through APNs while the phone sleeps are not implemented yet.
 
+## Usage count
+
+The phone asks once, at the end of its home screen, whether it may count its use, and **Settings → Privacy** changes the answer. It uses the Mac's counter (`Sources/EntermCore/Usage.swift`) with `"app": "iphone"`; the two answers are separate, one for each device. The sample screens count nothing. What is sent: [faq.md](faq.md#what-data-leaves-my-mac-is-there-telemetry).
+
 ## What the phone can do on the Mac
 
 Directly in the service, a phone may only send these operations (`PhoneCenter.allowedOperations`): `hello`, `create`, `attach`, `detach`, `resize`, `kill`, `remove`, `rename`, `decide`, `list`, `tail`, `stop`, `setPriority`, `chat`, plus terminal input. A `resize` from a phone is ignored: the phone draws the Mac window's grid and scrolls over it, so looking from the phone never changes the Mac's terminal size. Hook events, approval requests, shutdown and the rest stay local.

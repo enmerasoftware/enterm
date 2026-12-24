@@ -49,11 +49,22 @@ systemctl is-active enterm-web
 curl -fsS http://127.0.0.1:8788/health >/dev/null && echo "Site ve Kütüphane 127.0.0.1:8788 üzerinde."
 
 conf=/var/www/vhosts/system/$domain/conf/vhost_nginx.conf
-# The marker names the version of these directives; a newer one replaces the old (v2: race cards need a 1 MB body).
-if [[ -d $(dirname "$conf") ]] && ! grep -q 'enterm-web nginx v2' "$conf" 2>/dev/null; then
+# The marker names the version of these directives; a newer one replaces the old (v2: race cards need a 1 MB body; v3: usage
+# reports are not written to the access log, which would keep addresses).
+if [[ -d $(dirname "$conf") ]] && ! grep -q 'enterm-web nginx v3' "$conf" 2>/dev/null; then
   cp "$conf" "$conf.bak-$(date +%Y%m%d%H%M%S)" 2>/dev/null || true
   cat > "$conf" <<'NGINX'
-# Enterm: WebSocket upgrades go to the relay, everything else to the website and Library server. (enterm-web nginx v2)
+# Enterm: WebSocket upgrades go to the relay, everything else to the website and Library server. (enterm-web nginx v3)
+location = /api/usage {
+    access_log off;
+    proxy_pass http://127.0.0.1:8788;
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header Connection "";
+    proxy_set_header X-Forwarded-For $remote_addr;
+    proxy_set_header CF-Connecting-IP $http_cf_connecting_ip;
+    client_max_body_size 8k;
+}
 location ~ ^/ {
     set $enterm_port 8788;
     set $enterm_conn "";

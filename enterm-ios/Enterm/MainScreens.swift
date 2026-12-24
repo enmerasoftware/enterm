@@ -509,6 +509,9 @@ struct MoreScreen: View {
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.horizontal, Space.xs)
 
+                    GroupLabel("Gizlilik")
+                    UseCountSwitch()
+
                     ActionButton("Bilgisayarı Kaldır", style: .destructive) { confirming = true }
                         .padding(.top, Space.l)
                         .confirmationDialog(L("Bu Bilgisayar Kaldırılsın mı?"), isPresented: $confirming, titleVisibility: .visible) {

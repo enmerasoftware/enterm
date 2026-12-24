@@ -47,7 +47,7 @@ Race them on the same task, see whose work passes your tests, replay what they d
 |---|---|
 | **What** | A canvas of terminal boxes, grouped in project tabs, that runs the official agent CLIs unmodified |
 | **Agents** | Claude Code, Codex, Gemini, Antigravity, opencode, GitHub Copilot, Cursor, Grok, or a program you add |
-| **New in 0.1.10** | A calmer iPhone companion with a steadier link to the Mac · race results warn when an agent changed tests that were already there · Content skill pack · the race clock stops while an agent waits for your approval · sessions return to their own areas after a restart · a prompt given to Claude Code starts on a fresh install · [Library](#library) · [Design check](#design-check) |
+| **New in 0.1.11** | An anonymous usage count, only with your permission · an iPhone companion that opens like the Mac app, with a new Lock Screen layout · a calmer iPhone companion with a steadier link to the Mac · race results warn when an agent changed tests that were already there · Content skill pack · the race clock stops while an agent waits for your approval · sessions return to their own areas after a restart · a prompt given to Claude Code starts on a fresh install · [Library](#library) · [Design check](#design-check) |
 | **Your setup** | Never edits `~/.zshrc`, `~/.claude`, `~/.codex`; never sees your subscription tokens |
 | **Sessions** | Live in a background service and keep running when you quit the app |
 | **Footprint** | Native AppKit and SwiftUI; nothing animates or polls while idle |
@@ -237,7 +237,7 @@ Every shortcut can be changed in **Settings → Shortcuts**, and every command i
 
 - **No config edits.** Enterm never writes to `~/.zshrc`, `~/.claude`, `~/.codex` or any other configuration of yours. Its hook and plugin files live in its own support folder.
 - **No tokens.** Your subscription tokens stay inside the official CLI and never reach Enterm. A second account lives in the CLI itself through `CLAUDE_CONFIG_DIR` or `CODEX_HOME`.
-- **No telemetry.** Enterm goes online only for things you can see: update checks, the dictation model or an agent's official installer when you ask, web pages you open and race results you choose to share. The agents talk to their own vendors exactly as in a plain terminal.
+- **Nothing is counted without your yes.** Enterm asks once whether it may count its use. With a yes it sends, at most once a day, its version, that it was opened and which parts were used: [no id, no commands, no file names](docs/faq.md#what-data-leaves-my-mac-is-there-telemetry). Otherwise it goes online only for things you can see: update checks, the dictation model or an agent's official installer when you ask, web pages you open and race results you choose to share. The agents talk to their own vendors exactly as in a plain terminal.
 - **Permissions you can see.** By default each CLI asks its own questions as it would in a plain terminal. Stricter templates (Read Only, Development, Admin, Server Maintenance) let Enterm's permission card decide, and every decision is logged.
 - **Signed updates.** Developer ID signature, Apple notarization, and Sparkle updates signed with an EdDSA key.
 

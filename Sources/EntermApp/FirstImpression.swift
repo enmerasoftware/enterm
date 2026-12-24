@@ -804,6 +804,7 @@ struct WelcomeFlow: View {
     private func finish() {
         markSeen()
         AppModel.shared.page = nil
+        UseCount.askOnce()
     }
 }
 

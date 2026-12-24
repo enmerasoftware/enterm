@@ -1,12 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { once } from 'node:events';
 import { deflateSync, gunzipSync } from 'node:zlib';
-import { startServer, validate, validateRace, LIMITS } from './server.mjs';
+import { startServer, validate, validateRace, validateUsage, USAGE_FEATURES, LIMITS } from './server.mjs';
 import { renderMarkdown } from './markdown.mjs';
 import { withoutPhone } from './content.mjs';
 import { translate } from './render.mjs';
@@ -189,6 +189,40 @@ test('sharing is rate limited per install and address', async (t) => {
   assert.equal((await call('/api/library/submit', { ...good, text: `${text} Variant 9.`, device: 'q'.repeat(40) })).status, 429, 'same address');
   for (let i = 0; i < 2; i++) assert.equal((await call('/api/race/share', race)).status, 201, 'races count separately');
   assert.equal((await call('/api/race/share', { ...race, device: 'q'.repeat(40) })).status, 429, 'race shares are limited too');
+});
+
+const report = { app: 'mac', version: '0.1.11', used: ['race', 'library'], week: true, month: true, first: true };
+
+test('a usage report is checked, and parts this server does not know are left out', () => {
+  assert.deepEqual(validateUsage({ ...report, used: ['race', 'race', 'new-part', 7], who: 'someone' }).report, { ...report, used: ['race'] });
+  for (const bad of [null, 'x', { ...report, app: 'windows' }, { ...report, version: '0.1.11 <b>' }, { ...report, version: 1 }, { ...report, used: 'race' }, { ...report, used: Array(101).fill('race') }, { ...report, first: 'yes' }]) {
+    assert.ok(validateUsage(bad).error, JSON.stringify(bad));
+  }
+});
+
+test('the parts that are counted are the same in the apps and here', () => {
+  const swift = readFileSync(join(here, '..', 'Sources', 'EntermCore', 'Usage.swift'), 'utf8').match(/enum UsageFeature[^{]*\{([^}]*)\}/)[1];
+  assert.deepEqual([...swift.matchAll(/case ([^\n]+)/g)].flatMap((m) => m[1].split(',').map((x) => x.trim())), USAGE_FEATURES);
+});
+
+test('usage reports only add to the totals of their day, which only the maintainer sees', async (t) => {
+  const { server, call, admin } = await boot({ ...LIMITS, usagePerHour: 4, usageVersions: 1 });
+  t.after(() => server.close());
+  const today = new Date().toISOString().slice(0, 10);
+  assert.equal((await call('/api/usage', report)).status, 200);
+  assert.equal((await call('/api/usage', { ...report, used: ['race'], week: false, month: false, first: false })).status, 200);
+  assert.equal((await call('/api/usage', { ...report, app: 'iphone', used: [] })).status, 200);
+  assert.equal((await call('/api/usage', { ...report, version: '9.9.9', used: [] })).status, 200);
+  assert.equal((await call('/api/usage', { ...report, app: 'other' })).status, 400);
+  assert.equal((await call('/api/usage', report)).status, 429);
+  assert.equal((await call('/api/admin/usage')).status, 401);
+  const { days } = (await call('/api/admin/usage', undefined, admin)).json;
+  assert.deepEqual(days, { [today]: {
+    mac: { open: 3, week: 2, month: 2, first: 2, versions: { '0.1.11': 2, other: 1 }, used: { race: 2, library: 1 } },
+    iphone: { open: 1, week: 1, month: 1, first: 1, versions: { '0.1.11': 1 }, used: {} },
+  } });
+  assert.deepEqual(JSON.parse(readFileSync(join(server.store.dir, 'usage.json'), 'utf8')), { days }, 'nothing but the totals is on disk');
+  assert.ok(!readFileSync(join(server.store.dir, 'usage.json'), 'utf8').includes(server.store.hash('ip:127.0.0.1')));
 });
 
 test('a race is shared, shown in both languages, its card served, and deleted by the Mac that shared it', async (t) => {

@@ -149,6 +149,7 @@ struct ChatPane: View {
         guard model.say(info.number, draft.trimmingCharacters(in: .whitespacesAndNewlines)) else { return }
         draft = ""
         following = true
+        UseCount.note(.chat)
     }
 }
 

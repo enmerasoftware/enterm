@@ -313,6 +313,7 @@ Everything lives in `~/Library/Application Support/Enterm/` (`EntermPaths.suppor
 | `shell/` | service | `zsh/.zshenv`, `integration.zsh`, `init.bash` |
 | `hooks/` | `enterm` | Generated hook, plugin and MCP configuration for each program |
 | `settings.json` | app | Settings |
+| `usage.json` | app | Your answer about the usage count and, after a yes, the parts used since the last report ([faq.md](faq.md#what-data-leaves-my-mac-is-there-telemetry)) |
 | `state.json` | app | Canvas layout, groups, projects, which agent opened which box |
 | `permissions.json` | app, service | Permission cards, default template, remembered internet hosts |
 | `links.json` | app | Lines drawn between boxes (links) |

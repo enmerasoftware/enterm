@@ -588,7 +588,6 @@
  "Enterm bu kopyayı tam yolla çalıştırır, PATH değişmez.": "Enterm runs this copy by full path; PATH isn't changed.",
  "Enterm bu programların ayar dosyalarına yazmaz. Claude Code ve Codex durumunu kendi söyler, diğerlerinin durumu yazıp yazmadığından anlaşılır.": "Enterm doesn't write to these programs' config files. Claude Code and Codex report their own status; for the others, it's inferred from whether they write.",
  "Enterm kapalıyken zamanı geldi. Kendiliğinden çalıştırılmadı.": "Its time came while Enterm was closed. It wasn't run automatically.",
- "Enterm kullanım verisi göndermez. Terminal içeriği bilgisayardan çıkmaz.": "Enterm sends no usage data. Terminal content never leaves your computer.",
  "Enterm yanıt vermedi.": "Enterm did not respond.",
  "Enterm yeniden açılınca geçer. Oturumlar kapanmaz.": "Applies when Enterm reopens. Sessions keep running.",
  "Enterm'den Çık": "Quit Enterm",
@@ -1840,5 +1839,13 @@
  "Bu istek artık beklemiyor.": "This request is no longer waiting.",
  "Bilgisayar Gerekli": "Computer Needed",
  "Mac'te Enterm'in üst çubuğundaki telefon simgesine dokunun.": "Tap the phone icon in Enterm's top bar on your Mac.",
- "Son Bilgi": "Last Known"
+ "Son Bilgi": "Last Known",
+ "Kullanımı Sayalım mı?": "May We Count How It Is Used?",
+ "Enterm'i geliştirirken neyin işe yaradığını bilmek isteriz. İzin verirseniz günde en çok bir kez yalnız şu gönderilir:": "We would like to know what is useful as we improve Enterm. If you allow it, only this is sent, at most once a day:",
+ "Sürüm, açıldığı ve hangi bölümlerin kullanıldığı. Komut, dosya adı, konuşma ya da sizi tanıtan bir kimlik gönderilmez. Kararınızı Ayarlar → Hakkında bölümünden değiştirebilirsiniz.": "The version, that it was opened, and which parts were used. No command, file name, conversation or anything that identifies you is sent. You can change your answer in Settings → About.",
+ "İzin Verme": "Don't Allow",
+ "Anonim Kullanım Sayımı": "Anonymous Usage Count",
+ "Günde en çok bir kez sürümü ve kullanılan bölümleri gönderir. Terminal içeriği bilgisayardan çıkmaz.": "Sends the version and the parts that were used, at most once a day. Terminal content never leaves your computer.",
+ "İzin verirseniz günde en çok bir kez uygulamanın açıldığı, sürümü ve kullanılan bölümler gönderilir. Komut, konuşma ya da sizi tanıtan bir kimlik gönderilmez.": "If you allow it, that the app was opened, its version and the parts that were used are sent, at most once a day. No command, conversation or anything that identifies you is sent.",
+ "Günde en çok bir kez sürümü ve kullanılan bölümleri gönderir. Komut, konuşma ya da kimlik göndermez.": "Sends the version and the parts that were used, at most once a day. It sends no command, conversation or id."
 }

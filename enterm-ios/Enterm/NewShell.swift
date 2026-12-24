@@ -97,6 +97,7 @@ struct HomeScreen: View {
                     NavGroup { ForEach(sessions) { SessionRow(info: $0) } }
                 }
                 queued
+                if connected, !isEmpty { UseCountCard() }
             }
             .page()
         }

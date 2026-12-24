@@ -83,7 +83,9 @@ final class PhoneModel: ObservableObject {
     @Published private(set) var sessions: [SessionInfo] = []
     @Published private(set) var lastKnownAt: Date?
     @Published var pairing = Pairing.none
-    @Published var tab = 0
+    @Published var tab = 0 {
+        didSet { if tab == 1, oldValue != 1 { UseCount.note(.canvas) } }
+    }
     /// The session whose decision is open in the sheet.
     @Published var sheetApproval: UInt32?
     /// Sample sessions, for someone who has no Mac paired yet. Nothing here reaches any computer.
@@ -99,7 +101,9 @@ final class PhoneModel: ObservableObject {
 
     @Published var openSession: UInt32?
     @Published var missingProgram: String?
-    @Published var route: [PhoneRoute] = []
+    @Published var route: [PhoneRoute] = [] {
+        didSet { if route.count > oldValue.count { UseCount.note(route.last?.usage) } }
+    }
     @Published var startProblem: String?
     @Published var showQueuedNote = false
     @Published private(set) var faceIDForApprovals = UserDefaults.standard.object(forKey: "faceIDForApprovals") as? Bool ?? true
@@ -462,6 +466,7 @@ final class PhoneModel: ObservableObject {
             host(for: number).view.feed(text: Self.demoTerminal)
             return
         }
+        UseCount.note(.terminal)
         host(for: number).prepareForReplay()
         var message = WireMessage(op: "attach")
         message.number = number
@@ -508,6 +513,7 @@ final class PhoneModel: ObservableObject {
                 route.append(.install(missing))
                 return false
             }
+            UseCount.note(.session)
             if result.queued {
                 showQueuedNote = true
             } else if let number = result.number {
@@ -582,6 +588,7 @@ final class PhoneModel: ObservableObject {
     }
 
     func decide(id: String, decision: String) {
+        UseCount.note(.approvals)
         guard connection == .connected else {
             pendingDecisions.append((id, decision))
             return

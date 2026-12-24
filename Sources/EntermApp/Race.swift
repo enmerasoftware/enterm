@@ -102,6 +102,7 @@ final class RaceCenter: ObservableObject {
                 self?.joined(race: race.id, branch: entrant.branch, session: info, group: group)
             }
         }
+        UseCount.shared.note(.race)
         model.hint = "Yarış Başladı · \(race.entrants.count) Ajan Aynı Görevde"
         return nil
     }
@@ -135,7 +136,8 @@ final class RaceCenter: ObservableObject {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
                 model.fitCanvas?()
                 // Said last, so it is not replaced by the note about two boxes side by side.
-                model.hint = "Yarış Başladı · \(self.race(id)?.entrants.count ?? 0) Ajan Aynı Görevde"
+                UseCount.shared.note(.race)
+        model.hint = "Yarış Başladı · \(self.race(id)?.entrants.count ?? 0) Ajan Aynı Görevde"
             }
         }
     }

@@ -52,6 +52,7 @@ final class VoiceInput {
         cancelHold()
         guard let number = AppModel.shared.focused else { return }
         targetNumber = number
+        UseCount.shared.note(.voice)
         if SettingsStore.shared.settings.voiceEngine == "whisper", WhisperCenter.shared.program != nil, WhisperCenter.shared.chosen != nil {
             let recorder = WhisperRecorder()
             guard recorder.start() else {

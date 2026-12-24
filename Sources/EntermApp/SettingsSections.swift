@@ -731,9 +731,7 @@ struct AboutSettings: View {
                 SettingsLine(title: "Kurulum Turu", note: "Karşılama ekranını yeniden gösterir") {
                     Btn("Aç") { AppModel.shared.page = .welcome }
                 }
-                SettingsLine(title: "Gizlilik", note: "Enterm kullanım verisi göndermez. Terminal içeriği bilgisayardan çıkmaz.") {
-                    EmptyView()
-                }
+                UseCountLine()
                 SettingsLine(title: "Kaldır", note: "Enterm'in bıraktığı her şeyi görüp silersiniz") {
                     Btn("Enterm'i Kaldır", kind: .danger) { AppModel.shared.page = .uninstall }
                 }

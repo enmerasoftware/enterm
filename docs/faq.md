@@ -81,7 +81,15 @@ No. Everything works on the Mac alone. The phone code in the service (`PhoneCent
 
 ### What data leaves my Mac? Is there telemetry?
 
-There is no analytics, crash reporting or usage tracking code in Enterm. Enterm itself connects to the network only for:
+Only an anonymous usage count, and only if you allow it. Enterm asks once; closing the question means no, and **Settings → About → Anonymous Usage Count** changes the answer at any time. With a yes, the app sends one report at most once a day, when you bring it to the front. This is all of it:
+
+```json
+{"app": "mac", "first": false, "month": false, "used": ["library", "race"], "version": "0.1.11", "week": true}
+```
+
+`used` holds the parts opened since the last report, from the fixed list in [`Usage.swift`](../Sources/EntermCore/Usage.swift). `week`, `month` and `first` say whether this is the first report of that week, that month or ever, so that people can be counted without an id. There is no id, and no command, file name, folder, conversation or account. Enterm's own server ([`site/server.mjs`](../site/server.mjs)) adds the report to that day's totals and does not keep the report or your address. There is no crash reporting and no third-party analytics.
+
+Enterm itself connects to the network only for:
 
 | What | When |
 | --- | --- |
@@ -91,6 +99,7 @@ There is no analytics, crash reporting or usage tracking code in Enterm. Enterm 
 | Web pages | Pages you, or an agent you allowed, open in the browser view |
 | Model gateway discovery (`/v1/models`) | Only when you press **Find Models** |
 | GitHub issues (`gh issue list`) | Only when you pull issues onto the board |
+| The usage count, `enterm.enmeraapps.com/api/usage` | Only after you allowed it, at most once a day |
 | The relay | Only after you pair a phone; all content is end-to-end encrypted ([phone.md](phone.md#what-the-relay-can-and-cannot-see)) |
 
 The agent CLIs talk to their vendors as they always do; that traffic is theirs, not Enterm's. Antigravity's terms count usage as consent to product improvement; Enterm shows that notice once per folder before starting `agy`, and does not see or send that data.

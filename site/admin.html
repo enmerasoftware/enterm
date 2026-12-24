@@ -6,8 +6,8 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Yönetim · Enterm</title>
 <style>
-  :root { --bg:#0e1113; --panel:#161b1e; --line:#262d31; --text:#e7ecee; --dim:#93a0a6; --accent:#7fa6ff; --ok:#86d19a; --warn:#f0b35a; --bad:#ff7a7a; }
-  @media (prefers-color-scheme: light) { :root { --bg:#f5f6f7; --panel:#fff; --line:#dde2e5; --text:#15191b; --dim:#5d686e; --accent:#2f5fd0; --ok:#1f8a43; --warn:#a86400; --bad:#c62828; } }
+  :root { --bg:#0e1113; --panel:#161b1e; --line:#262d31; --text:#e7ecee; --dim:#93a0a6; --accent:#7fa6ff; --ok:#86d19a; --warn:#f0b35a; --bad:#ff7a7a; --mac:#338ced; --iphone:#e76624; }
+  @media (prefers-color-scheme: light) { :root { --bg:#f5f6f7; --panel:#fff; --line:#dde2e5; --text:#15191b; --dim:#5d686e; --accent:#2f5fd0; --ok:#1f8a43; --warn:#a86400; --bad:#c62828; --mac:#257de0; --iphone:#f47230; } }
   * { box-sizing: border-box; }
   body { margin:0; background:var(--bg); color:var(--text); font:14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
   main { max-width: 980px; margin: 0 auto; padding: 24px 16px 64px; }
@@ -36,15 +36,36 @@
   @media (max-width: 640px) { .race { grid-template-columns: 1fr; } }
   table { border-collapse: collapse; font-size: 13px; margin: 8px 0; }
   td, th { text-align:left; padding: 3px 10px 3px 0; }
+  [hidden] { display: none !important; }
+  .tiles { display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:12px; margin: 12px 0; }
+  .tiles .card { margin:0; }
+  .tile-n { font-size: 30px; font-weight: 600; line-height: 1.2; margin: 4px 0; }
+  .legend { display:flex; gap:16px; font-size:13px; color:var(--dim); margin: 2px 0 12px; }
+  .legend i { display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:6px; }
+  .plot { position:relative; }
+  .plot svg { display:block; width:100%; height:200px; overflow:visible; }
+  .plot text { fill:var(--dim); font-size:11px; }
+  .plot .slot { fill:transparent; outline:none; }
+  .plot .slot:hover, .plot .slot:focus { fill:var(--text); fill-opacity:.06; }
+  .tip { position:absolute; top:0; pointer-events:none; background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:8px 12px; font-size:13px; white-space:nowrap; }
+  .tip b { font-size:15px; margin-right:6px; }
+  .tip i { display:inline-block; width:12px; height:3px; border-radius:2px; margin-right:8px; vertical-align:middle; }
+  .cols { display:grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap:12px; }
+  .cols .card { margin:0; }
+  .cols table { width:100%; }
+  td.n, th.n { text-align:right; font-variant-numeric: tabular-nums; }
+  details { margin-top: 12px; }
+  details summary { cursor:pointer; color:var(--dim); }
 </style>
 </head>
 <body>
 <main>
   <h1>Yönetim</h1>
-  <div class="dim">Topluluğun paylaştığı Kütüphane kayıtları ve yarış sonuçları. Bildirilenler en üstte. Anahtar sunucudaki <code>admin-token</code> dosyasındadır ve yalnız bu tarayıcıda saklanır.</div>
+  <div class="dim">Topluluğun paylaştığı Kütüphane kayıtları, yarış sonuçları ve izin verenlerin kullanım sayımı. Bildirilenler en üstte. Anahtar sunucudaki <code>admin-token</code> dosyasındadır ve yalnız bu tarayıcıda saklanır.</div>
   <div class="tabs" role="tablist">
     <button type="button" role="tab" id="tab-items" aria-selected="true">Kütüphane</button>
     <button type="button" role="tab" id="tab-races" aria-selected="false">Yarışlar</button>
+    <button type="button" role="tab" id="tab-usage" aria-selected="false">Kullanım</button>
   </div>
   <div class="bar">
     <input id="token" type="password" placeholder="Yönetici anahtarı" autocomplete="off">
@@ -56,6 +77,11 @@
       <option value="open">İncelenmeyenler</option>
       <option value="reviewed">İncelenenler</option>
     </select>
+    <select id="range" aria-label="Aralık" hidden>
+      <option value="7">Son 7 Gün</option>
+      <option value="30" selected>Son 30 Gün</option>
+      <option value="90">Son 90 Gün</option>
+    </select>
   </div>
   <div id="note" class="dim"></div>
   <div id="list"></div>
@@ -66,6 +92,7 @@
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
   let items = [];
   let races = [];
+  let usage = {};
   let tab = 'items';
   try { $('token').value = localStorage.getItem('enterm-admin') || ''; } catch {}
 
@@ -79,7 +106,7 @@
   const load = async () => {
     $('note').textContent = 'Yükleniyor…';
     try {
-      [items, races] = await Promise.all([call('/api/admin/items').then((d) => d.items), call('/api/admin/races').then((d) => d.races)]);
+      [items, races, usage] = await Promise.all([call('/api/admin/items').then((d) => d.items), call('/api/admin/races').then((d) => d.races), call('/api/admin/usage').then((d) => d.days)]);
       try { localStorage.setItem('enterm-admin', $('token').value.trim()); } catch {}
       render();
     } catch (e) { $('note').textContent = e.message; }
@@ -150,9 +177,121 @@
     }
   };
 
+  // ---------- Usage: sums per day, from people who allowed it ----------
+  const APPS = [['mac', 'Mac'], ['iphone', 'iPhone']];
+  const PARTS = {
+    session: 'Ajan Oturumu', terminal: 'Terminal', chat: 'Sohbet', canvas: 'Tuval', race: 'Yarış', timeline: 'Zaman Çizelgesi', library: 'Kütüphane',
+    approvals: 'Onaylar', board: 'Pano', team: 'Ekip', changes: 'Değişiklikler', files: 'Dosyalar', browser: 'Tarayıcı', design: 'Tasarım Denetimi',
+    voice: 'Konuşarak Yazma', phone: 'Telefondan Kullanım', ssh: 'SSH', cost: 'Maliyet', history: 'Geçmiş', schedule: 'Zamanlayıcı', whiteboard: 'Beyaz Tahta', simulator: 'Simülatör',
+  };
+  const DAY = 86400000;
+  const key = (time) => new Date(time).toISOString().slice(0, 10);
+  const label = (day) => new Date(day + 'T00:00:00Z').toLocaleDateString('tr-TR', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+  const sum = (days, app, field) => days.reduce((n, d) => n + (usage[d]?.[app]?.[field] ?? 0), 0);
+  const svg = (tag, attrs) => { const n = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const k in attrs) n.setAttribute(k, attrs[k]); return n; };
+
+  /** Columns by day, Mac below and iPhone above, with 2 px of ground between them. */
+  const plot = (days) => {
+    const box = el('div', 'plot');
+    const W = Math.max(320, $('list').clientWidth - 34), H = 200, left = 34, bottom = 20, top = 8;
+    const most = Math.max(...days.map((d) => sum([d], 'mac', 'open') + sum([d], 'iphone', 'open')), 1);
+    const raw = most / 4, unit = 10 ** Math.floor(Math.log10(raw)), step = Math.max(1, [1, 2, 5, 10].map((m) => m * unit).find((v) => v >= raw));
+    const max = Math.ceil(most / step) * step;
+    const y = (v) => H - bottom - (v / max) * (H - bottom - top);
+    const s = svg('svg', { viewBox: `0 0 ${W} ${H}`, role: 'group', 'aria-label': 'Günlere göre açılış' });
+    for (let v = 0; v <= max; v += step) {
+      s.append(svg('line', { x1: left, x2: W, y1: y(v), y2: y(v), stroke: 'var(--line)' }));
+      const t = svg('text', { x: left - 8, y: y(v) + 4, 'text-anchor': 'end' });
+      t.textContent = v.toLocaleString('tr-TR');
+      s.append(t);
+    }
+    const slot = (W - left) / days.length, wide = Math.min(24, Math.max(2, slot * 0.64)), every = Math.ceil(days.length / Math.max(2, Math.floor((W - left) / 72)));
+    const tip = el('div', 'tip');
+    tip.hidden = true;
+    days.forEach((d, i) => {
+      const x = left + slot * i + (slot - wide) / 2;
+      const parts = APPS.map(([app]) => [app, sum([d], app, 'open')]).filter(([, n]) => n > 0);
+      let base = 0;
+      parts.forEach(([app, n], k) => {
+        const y0 = y(base) - (k > 0 ? 2 : 0), y1 = Math.min(y(base + n), y0 - 1), r = k === parts.length - 1 ? Math.min(4, wide / 2, y0 - y1) : 0;
+        s.append(svg('path', { d: `M${x} ${y0}V${y1 + r}q0 ${-r} ${r} ${-r}h${wide - 2 * r}q${r} 0 ${r} ${r}V${y0}Z`, fill: `var(--${app})` }));
+        base += n;
+      });
+      if ((days.length - 1 - i) % every === 0) {
+        const t = svg('text', { x: left + slot * (i + 0.5), y: H - 4, 'text-anchor': i === days.length - 1 ? 'end' : 'middle' });
+        if (i === days.length - 1) t.setAttribute('x', W);
+        t.textContent = label(d);
+        s.append(t);
+      }
+      const hit = svg('rect', { class: 'slot', x: left + slot * i, y: top, width: slot, height: H - bottom - top, tabindex: 0, role: 'img', 'aria-label': `${label(d)}: ` + APPS.map(([app, name]) => `${name} ${sum([d], app, 'open')}`).join(', ') });
+      const show = () => {
+        tip.replaceChildren(el('div', 'dim', label(d)));
+        for (const [app, name] of APPS) {
+          const row = el('div'), line = el('i');
+          line.style.background = `var(--${app})`;
+          row.append(line, el('b', null, sum([d], app, 'open').toLocaleString('tr-TR')), el('span', 'dim', name));
+          tip.append(row);
+        }
+        tip.hidden = false;
+        const at = ((left + slot * (i + 0.5)) / W) * box.clientWidth, w = tip.offsetWidth;
+        tip.style.left = `${at + 14 + w > box.clientWidth ? at - 14 - w : at + 14}px`;
+      };
+      hit.onpointerenter = show;
+      hit.onfocus = show;
+      hit.onpointerleave = hit.onblur = () => { tip.hidden = true; };
+      s.append(hit);
+    });
+    box.append(s, tip);
+    return box;
+  };
+
+  const table = (heads, rows) => {
+    const t = el('table'), h = el('tr');
+    heads.forEach((x, i) => h.append(el('th', i ? 'dim n' : 'dim', x)));
+    t.append(h);
+    for (const r of rows) { const tr = el('tr'); r.forEach((x, i) => tr.append(el('td', i ? 'n' : null, typeof x === 'number' ? x.toLocaleString('tr-TR') : x))); t.append(tr); }
+    return t;
+  };
+
+  const renderUsage = () => {
+    const list = $('list'), now = Date.now(), today = key(now);
+    list.replaceChildren();
+    $('note').textContent = 'Yalnız izin verenler sayılır; gerçek kullanım bundan fazladır. Günler UTC ile başlar.';
+    const range = Array.from({ length: Number($('range').value) }, (_, i) => key(now - (Number($('range').value) - 1 - i) * DAY));
+    const monday = now - ((new Date(now).getUTCDay() + 6) % 7) * DAY;
+    const week = Array.from({ length: 7 }, (_, i) => key(monday + i * DAY)), month = Object.keys(usage).filter((d) => d.slice(0, 7) === today.slice(0, 7));
+    const tiles = el('div', 'tiles');
+    for (const [name, days, field] of [['Bugün Açan', [today], 'open'], ['Bu Hafta', week, 'week'], ['Bu Ay', month, 'month'], ['Aralıkta İlk Kez', range, 'first']]) {
+      const c = el('div', 'card'), n = APPS.map(([app]) => sum(days, app, field));
+      c.append(el('div', 'dim', name), el('div', 'tile-n', (n[0] + n[1]).toLocaleString('tr-TR')), el('div', 'dim', `Mac ${n[0].toLocaleString('tr-TR')} · iPhone ${n[1].toLocaleString('tr-TR')}`));
+      tiles.append(c);
+    }
+    const chart = el('div', 'card'), legend = el('div', 'legend');
+    for (const [app, name] of APPS) { const l = el('span'), dot = el('i'); dot.style.background = `var(--${app})`; l.append(dot, name); legend.append(l); }
+    chart.append(el('h2', null, 'Günlük Açılış'), legend, plot(range));
+    const more = el('details');
+    more.append(el('summary', null, 'Tablo Olarak Gör'), table(['Gün', 'Mac', 'iPhone', 'İlk Kez'], [...range].reverse().map((d) => [label(d), sum([d], 'mac', 'open'), sum([d], 'iphone', 'open'), sum([d], 'mac', 'first') + sum([d], 'iphone', 'first')])));
+    chart.append(more);
+    const gather = (field) => {
+      const all = {};
+      for (const d of range) for (const [app] of APPS) for (const [k, n] of Object.entries(usage[d]?.[app]?.[field] ?? {})) (all[k] ??= { mac: 0, iphone: 0 })[app] += n;
+      return Object.entries(all);
+    };
+    const cols = el('div', 'cols');
+    const used = el('div', 'card'), versions = el('div', 'card');
+    const parts = gather('used').sort((a, b) => b[1].mac + b[1].iphone - a[1].mac - a[1].iphone);
+    used.append(el('h2', null, 'Kullanılan Bölümler'), el('div', 'dim', 'Kaç günlük raporda geçtiği'), parts.length ? table(['Bölüm', 'Mac', 'iPhone'], parts.map(([k, n]) => [PARTS[k] ?? k, n.mac, n.iphone])) : el('p', 'dim', 'Bu aralıkta kayıt yok.'));
+    const seen = gather('versions').sort((a, b) => b[0].localeCompare(a[0], 'en', { numeric: true }));
+    versions.append(el('h2', null, 'Sürümler'), el('div', 'dim', 'Aralıktaki açılışlar'), seen.length ? table(['Sürüm', 'Mac', 'iPhone'], seen.map(([k, n]) => [k === 'other' ? 'Diğer' : k, n.mac, n.iphone])) : el('p', 'dim', 'Bu aralıkta kayıt yok.'));
+    cols.append(used, versions);
+    list.append(tiles, chart, cols);
+  };
+
   const render = () => {
     $('filter').hidden = tab !== 'items';
+    $('range').hidden = tab !== 'usage';
     if (tab === 'races') return renderRaces();
+    if (tab === 'usage') return renderUsage();
     const f = $('filter').value;
     const shown = items.filter((i) => f === 'all' || (f === 'reported' && i.reports.length) || (f === 'hidden' && i.hidden) || (f === 'open' && !i.reviewed) || (f === 'reviewed' && i.reviewed));
     $('note').textContent = `${items.length} öğe · ${items.filter((i) => i.reports.length).length} bildirilen · ${items.filter((i) => i.hidden).length} gizli`;
@@ -188,12 +327,15 @@
     tab = name;
     $('tab-items').setAttribute('aria-selected', String(name === 'items'));
     $('tab-races').setAttribute('aria-selected', String(name === 'races'));
+    $('tab-usage').setAttribute('aria-selected', String(name === 'usage'));
     render();
   };
   $('tab-items').onclick = () => setTab('items');
   $('tab-races').onclick = () => setTab('races');
+  $('tab-usage').onclick = () => setTab('usage');
   $('load').onclick = load;
   $('filter').onchange = render;
+  $('range').onchange = render;
   $('token').addEventListener('keydown', (e) => { if (e.key === 'Enter') load(); });
   if ($('token').value) load();
 })();

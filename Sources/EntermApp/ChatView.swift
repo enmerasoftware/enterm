@@ -270,6 +270,7 @@ private struct ChatMarkdown: View {
 extension AppModel {
     func toggleChat(_ number: UInt32) {
         if chatSessions.contains(number) { chatSessions.remove(number) } else { chatSessions.insert(number) }
+        UseCount.shared.note(.chat)
         onLayoutChange?()
         if !chatSessions.contains(number) { refocusTerminalLater() }
     }

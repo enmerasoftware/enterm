@@ -116,7 +116,7 @@
       <article class="card reveal d2"><div class="ic" aria-hidden="true">∞</div><h3 data-i18n="why3_h">Sessions survive quitting</h3><p data-i18n="why3_p">A background service, <code>entermd</code>, owns the terminals. Close the window or update the app; the work goes on and is there when you come back.</p></article>
       <article class="card reveal"><div class="ic" aria-hidden="true">▦</div><h3 data-i18n="why4_h">A canvas, not a tab strip</h3><p data-i18n="why4_p">Every agent and terminal is a box you can tile, move, resize and group, in project tabs that each remember their own pan and zoom.</p></article>
       <article class="card reveal d1"><div class="ic" aria-hidden="true">!</div><h3 data-i18n="why5_h">See who needs you</h3><p data-i18n="why5_p">Permission questions light up the box and collect in one Approvals inbox. Usage limits for Claude Code and Codex sit on the status line.</p></article>
-      <article class="card reveal d2"><div class="ic" aria-hidden="true">◌</div><h3 data-i18n="why6_h">Light by design</h3><p data-i18n="why6_p">Native AppKit and SwiftUI. Nothing animates or polls while idle, and no telemetry. A feature you do not use costs nothing.</p></article>
+      <article class="card reveal d2"><div class="ic" aria-hidden="true">◌</div><h3 data-i18n="why6_h">Light by design</h3><p data-i18n="why6_p">Native AppKit and SwiftUI. Nothing animates or polls while idle, and nothing is counted unless you allow it. A feature you do not use costs nothing.</p></article>
     </div>
   </div>
 </section>
@@ -276,7 +276,7 @@
       <article class="mini reveal"><h3 data-i18n="m4_h">Built-in views</h3><p data-i18n="m4_p">A browser, notes, a whiteboard, files, video, and iOS Simulator and Android emulator boxes beside your terminals.</p></article>
       <article class="mini reveal d1"><h3 data-i18n="m5_h">Local dictation</h3><p data-i18n="m5_p">Hold <kbd>⌃⌘</kbd> and speak. whisper.cpp runs on your Mac, only while you dictate.</p></article>
       <article class="mini reveal d2"><h3 data-i18n="m6_h">English and Turkish</h3><p data-i18n="m6_p">The Mac app follows your system language, or the choice in Settings.</p></article>
-      <article class="mini reveal"><h3 data-i18n="m7_h">No tokens, no telemetry</h3><p data-i18n="m7_p">Your subscription tokens stay inside the official CLI. Enterm goes online only for things you can see.</p></article>
+      <article class="mini reveal"><h3 data-i18n="m7_h">No tokens, opt-in usage count</h3><p data-i18n="m7_p">Your subscription tokens stay inside the official CLI. Enterm asks once whether it may count its use anonymously; without a yes nothing is counted.</p></article>
       <article class="mini reveal d1"><h3 data-i18n="m8_h">Signed updates</h3><p data-i18n="m8_p">Developer ID signed, notarized by Apple, and updated through Sparkle with an EdDSA key.</p></article>
       <article class="mini reveal d2"><h3 data-i18n="m9_h">Ports and titles</h3><p data-i18n="m9_p">The ports a session listens on appear on its box, and untitled boxes show the program's own session title.</p></article>
     </div>
@@ -364,7 +364,7 @@
       <details class="reveal"><summary data-i18n="fq2">Will it change my Claude Code or Codex setup?</summary><p data-i18n="fa2">No. Enterm never writes to <code>~/.zshrc</code>, <code>~/.claude</code>, <code>~/.codex</code> or any other configuration of yours. Integration arrives through launch arguments and environment variables, and your subscription tokens stay inside the official CLI.</p></details>
       <details class="reveal"><summary data-i18n="fq3">Which Macs does it run on?</summary><p data-i18n="fa3">macOS 14 (Sonoma) or later on Apple silicon. Release builds are arm64 only.</p></details>
       <details class="reveal"><summary data-i18n="fq4">What happens to my sessions when I quit?</summary><p data-i18n="fa4">They keep running. A background service, <code>entermd</code>, owns the terminals, and the next launch picks them up.</p></details>
-      <details class="reveal"><summary data-i18n="fq5">Does Enterm collect data?</summary><p data-i18n="fa5">No telemetry. It goes online only for things you can see: update checks, the dictation model or an agent's installer when you ask, web pages you open, the Library, and an end-to-end encrypted relay, only if you set one up.</p></details>
+      <details class="reveal"><summary data-i18n="fq5">Does Enterm collect data?</summary><p data-i18n="fa5">Only an anonymous count, and only if you allow it. Enterm asks once; with a yes it sends, at most once a day, its version, that it was opened and which parts were used. No id, no commands, no file names, no conversations. Otherwise it goes online only for things you can see: update checks, the dictation model or an agent's installer when you ask, web pages you open, the Library, and an end-to-end encrypted relay, only if you set one up.</p></details>
       <details class="reveal"><summary data-i18n="fq6">Is Enterm made by Anthropic, OpenAI or Google?</summary><p data-i18n="fa6">No. Claude Code, Codex, Gemini and the other CLIs belong to their vendors; Enterm is not affiliated with them. It is made by Enmera.</p></details>
     </div>
   </div>

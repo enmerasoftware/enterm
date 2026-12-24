@@ -26,7 +26,10 @@ struct EntermPhoneApp: App {
                 }
                 .onOpenURL { url in _ = model.read(code: url.absoluteString) }
                 .onChange(of: phase) { _, value in
-                    if value == .active { model.returnedToFront() }
+                    if value == .active {
+                        model.returnedToFront()
+                        UseCount.report()
+                    }
                     if value == .background { model.wentToBackground() }
                 }
         }

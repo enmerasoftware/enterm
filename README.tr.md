@@ -47,7 +47,7 @@ Onları aynı görevde yarıştırın, kimin işi testlerinizden geçiyor görü
 |---|---|
 | **Ne** | Proje sekmelerinde gruplanan terminal kutularından oluşan, resmi ajan programlarını değiştirmeden çalıştıran bir tuval |
 | **Ajanlar** | Claude Code, Codex, Gemini, Antigravity, opencode, GitHub Copilot, Cursor, Grok ya da kendi eklediğiniz bir program |
-| **0.1.10'da yeni** | Daha ferah, Mac'e bağlantısı daha sağlam iPhone uygulaması · yarış sonuçları, var olan testleri değiştiren ajanı işaretler · İçerik beceri paketi · ajan onayınızı beklerken yarış saati durur · yeniden başlatmadan sonra oturumlar kendi alanlarına döner · Claude Code'a verilen istem yeni kurulumda da başlar · [Kütüphane](#kütüphane) · [Tasarım kontrolü](#tasarım-kontrolü) |
+| **0.1.11'de yeni** | Yalnız izninizle anonim kullanım sayımı · Mac'teki gibi açılan, kilit ekranı yenilenmiş iPhone uygulaması · daha ferah, Mac'e bağlantısı daha sağlam iPhone uygulaması · yarış sonuçları, var olan testleri değiştiren ajanı işaretler · İçerik beceri paketi · ajan onayınızı beklerken yarış saati durur · yeniden başlatmadan sonra oturumlar kendi alanlarına döner · Claude Code'a verilen istem yeni kurulumda da başlar · [Kütüphane](#kütüphane) · [Tasarım kontrolü](#tasarım-kontrolü) |
 | **Kurulumunuz** | `~/.zshrc`, `~/.claude`, `~/.codex` dosyalarına asla dokunmaz; abonelik token'larınızı asla görmez |
 | **Oturumlar** | Arka plandaki bir serviste yaşar, uygulamayı kapattığınızda da çalışmaya devam eder |
 | **Yük** | Yerel AppKit ve SwiftUI; boştayken hiçbir şey hareket etmez, hiçbir şey yoklama yapmaz |
@@ -237,7 +237,7 @@ Her kısayolu **Ayarlar → Kısayollar**'dan değiştirebilirsiniz; her komut p
 
 - **Ayar dosyası değişmez.** Enterm `~/.zshrc`, `~/.claude`, `~/.codex` ya da size ait başka bir ayar dosyasına asla yazmaz. Kanca ve eklenti dosyaları kendi destek klasöründe durur.
 - **Token yok.** Abonelik token'larınız resmi programın içinde kalır, Enterm'e hiç gelmez. İkinci bir hesap `CLAUDE_CONFIG_DIR` ya da `CODEX_HOME` ile programın kendisinde durur.
-- **Telemetri yok.** Enterm yalnız gördüğünüz işler için internete çıkar: güncelleme denetimi, istediğinizde dikte modeli ya da bir ajanın resmi kurulumu, açtığınız web sayfaları ve paylaşmayı seçtiğiniz yarış sonuçları. Ajanlar kendi üreticileriyle düz terminalde olduğu gibi konuşur.
+- **İzniniz olmadan sayım yok.** Enterm kullanımı saymak için bir kez sorar. İzin verirseniz günde en çok bir kez sürümünü, açıldığını ve hangi bölümlerin kullanıldığını gönderir: [kimlik, komut ya da dosya adı göndermez](docs/faq.md#what-data-leaves-my-mac-is-there-telemetry). Bunun dışında yalnız gördüğünüz işler için internete çıkar: güncelleme denetimi, istediğinizde dikte modeli ya da bir ajanın resmi kurulumu, açtığınız web sayfaları ve paylaşmayı seçtiğiniz yarış sonuçları. Ajanlar kendi üreticileriyle düz terminalde olduğu gibi konuşur.
 - **Görünen izinler.** Varsayılan olarak her program kendi sorularını düz terminaldeki gibi sorar. Daha sıkı şablonlarda (Salt Okuma, Geliştirme, Yönetici, Sunucu Bakımı) kararı Enterm'in yetki kartı verir ve her karar kayda geçer.
 - **İmzalı güncellemeler.** Developer ID imzası, Apple onayı (notarization) ve EdDSA anahtarıyla imzalı Sparkle güncellemeleri.
 
