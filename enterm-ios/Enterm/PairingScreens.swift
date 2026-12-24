@@ -2,30 +2,6 @@ import AVFoundation
 import EntermCore
 import SwiftUI
 
-/// 12.0T: nothing is asked before the phone is actually wanted.
-struct WelcomeScreen: View {
-    @EnvironmentObject var model: PhoneModel
-    var body: some View {
-        VStack(spacing: Space.l) {
-            Spacer()
-            Sign()
-            Txt("Bilgisayarınıza Bağlanın", style: .title, weight: .bold)
-                .multilineTextAlignment(.center)
-            DimTxt("Terminal bilgisayarınızda çalışır. Telefon aynı ekrana bağlanır, bir kez eşleştirmek yeter.")
-                .multilineTextAlignment(.center)
-                .frame(maxWidth: 320)
-            Spacer()
-            DimTxt("Mac'te Enterm'in üst çubuğundaki telefon simgesine dokunun")
-                .multilineTextAlignment(.center)
-            ActionButton("Kodu Okut", style: .primary) { model.pairing = .scanning }
-            ActionButton("Bilgisayar Olmadan Görün") { model.startDemo() }
-        }
-        .padding(Space.page)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Palette.bg)
-    }
-}
-
 /// 12.1T: the camera, with typing as the way out when there is none.
 struct ScanScreen: View {
     @EnvironmentObject var model: PhoneModel

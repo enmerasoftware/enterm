@@ -11,6 +11,17 @@ Downloads and the signed update feed for every version are on the
 
 ## [Unreleased]
 
+### Changed
+
+- iPhone: the first screen opens like the Mac's welcome. A line comes down past the agents, turns and ends at the blinking cursor. It stands still when the phone asks for less motion. The app opens on its own dark ground instead of a white page.
+- iPhone: what scrolls goes under the header and the writing line and blurs there, with the scroll edge effect of iOS 26. Before, lists were cut off in a straight line. Earlier iOS versions fade the page out instead.
+- iPhone: the Live Activity on the Lock Screen and in the Dynamic Island has a new layout: the session that matters most with its state, large, and how many agents wait and work beside it. A picture that is no longer fresh says so.
+- Errors and notes on the phone are written as sentences. In the sample screens, a part that needs a computer says so calmly and leads to pairing.
+
+### Fixed
+
+- iPhone: the Live Activity is in English on an English phone; the state and the counts were always Turkish.
+
 ## [0.1.10] - 2026-12-24
 
 ### Changed

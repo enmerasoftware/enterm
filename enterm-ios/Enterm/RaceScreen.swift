@@ -6,8 +6,7 @@ import SwiftUI
 struct RaceScreen: View {
     @EnvironmentObject var model: PhoneModel
     var body: some View {
-        VStack(spacing: Space.none) {
-            RouteHeader(back: "Geri", trailing: "Yarışlar")
+        Page(RouteHeader(back: "Geri", trailing: "Yarışlar")) {
             Loaded(call: PhoneCall("races"), type: [Race].self) { races, reload in
                 RaceList(races: races, reload: reload)
             }

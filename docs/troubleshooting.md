@@ -8,7 +8,7 @@ Failure modes that Enterm detects or that follow from how it works, what you see
 - App and service: [Queued](#a-new-agent-says-queued) · [New Version Ready](#the-top-bar-says-new-version-ready) · [Disconnected](#the-window-says-disconnected) · [Bring Sessions Back?](#after-a-restart-enterm-asks-bring-sessions-back) · [Mac notifications](#mac-notifications-do-not-appear)
 - Git: [worktree errors](#a-worktree-does-not-open) · [race does not start](#a-race-does-not-start) · [merge refused](#pick-winner-is-refused-or-the-merge-fails) · [race never finishes](#a-racer-never-finishes)
 - Agents and tools: [MCP tool errors](#mcp-tools-fail) · [Safari for agents](#agents-cannot-use-safari) · [empty timeline](#the-timeline-is-empty)
-- Phone: [pairing fails](#pairing-fails) · [cannot reach the computer](#the-phone-says-cant-reach-the-computer) · [computer didn't respond](#the-phone-says-computer-didnt-respond) · [no phone notifications](#phone-notifications-do-not-arrive)
+- Phone: [pairing fails](#pairing-fails) · [cannot reach the computer](#the-phone-says-cant-reach-the-computer) · [the computer did not respond](#the-phone-says-the-computer-did-not-respond) · [no phone notifications](#phone-notifications-do-not-arrive)
 - [Collecting information for a bug report](#collecting-information-for-a-bug-report)
 
 ---
@@ -231,9 +231,9 @@ The **Pair Phone** button is disabled while the relay address is empty.
 - For a self-hosted relay: `curl https://<host>/health` should answer `ok`, and a proxy must pass WebSocket upgrades ([phone.md](phone.md#self-hosting-the-relay)).
 - If the Mac removed the device, the phone was told to unpair; pair again.
 
-### The phone says Computer Didn't Respond
+### The phone says the computer did not respond
 
-Calls that need the Mac's window (accounts, Git changes, links, races, starting programs) are forwarded to it. If the window is closed, the service opens the app in the background and waits up to 8 seconds ("Enterm Couldn't Open on the Computer" if it never connects). The phone gives up after 15 seconds with "Computer Didn't Respond". Try again; if it keeps happening, open Enterm on the Mac once.
+Calls that need the Mac's window (accounts, Git changes, links, races, starting programs) are forwarded to it. If the window is closed, the service opens the app in the background and waits up to 8 seconds ("Enterm could not be opened on the computer." if it never connects). The phone gives up after 15 seconds with "The computer did not respond." Try again; if it keeps happening, open Enterm on the Mac once.
 
 ### Phone notifications do not arrive
 

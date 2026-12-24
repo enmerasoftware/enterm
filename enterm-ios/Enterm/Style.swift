@@ -11,6 +11,8 @@ enum Palette {
     static let need = Color(Tone.need), limit = Color(Tone.limit), err = Color(Tone.err), add = Color(Tone.add)
     static let errFill = Color(Tone.errFill)
     static let btn = Color(Tone.btn), btnfg = Color(Tone.btnfg)
+    /// Only for telling things apart, never for a state.
+    static let g1 = Color(Tone.g1)
     /// Fields follow the theme. Only what a program wrote stays on the terminal's own ground.
     static let field = Color(Tone.well)
     static let terminal = Color.black, terminalText = Color(uiColor: terminalForeground(dark: true))
@@ -35,6 +37,10 @@ extension UIColor {
     }
 }
 
+extension UIFont {
+    static let wordmark = UIFont.monospacedSystemFont(ofSize: 46, weight: .bold)
+}
+
 extension Color {
     init(_ tone: Tone) {
         self.init(uiColor: UIColor { $0.userInterfaceStyle == .light ? UIColor(tone.light, alpha: tone.lightAlpha) : UIColor(tone.dark, alpha: tone.darkAlpha) })
@@ -48,6 +54,8 @@ extension Font {
     static let monoLarge = Font.system(.largeTitle, design: .monospaced).weight(.semibold)
     /// The sign on the first screens and the one symbol of an empty or locked page.
     static let sign = Font.system(size: 34, weight: .semibold, design: .monospaced)
+    /// The name on the very first screen. A mark, not text to read, so it keeps its size.
+    static let wordmark = Font(UIFont.wordmark)
     static let symbol = Font.system(size: 34)
 }
 
@@ -242,6 +250,53 @@ struct TopBar<Leading: View, Under: View, Trailing: View>: View {
         .padding(.top, Space.s)
         .padding(.bottom, Space.m)
         .frame(minHeight: Height.row)
+    }
+}
+
+/// A page under its header. What scrolls goes under the header and melts into it.
+struct Page<Header: View, Content: View>: View {
+    private let header: Header
+    private let content: Content
+    init(_ header: Header, @ViewBuilder content: () -> Content) {
+        self.header = header
+        self.content = content()
+    }
+    var body: some View {
+        VStack(spacing: Space.none) { content }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+            .pinned(.top) { header }
+    }
+}
+
+extension View {
+    /// What stays at the top or at the bottom while the page scrolls under it, blurred by iOS itself: the scroll edge
+    /// effect of iOS 26. That blur is weakest where a tall header has its title, so a veil in the page's colour keeps
+    /// the words readable. Before iOS 26 the veil does the work alone. Nothing pinned has a ground of its own.
+    @ViewBuilder func pinned<Bar: View>(_ edge: VerticalEdge, @ViewBuilder _ bar: () -> Bar) -> some View {
+        if #available(iOS 26.0, *) {
+            scrollEdgeEffectStyle(.soft, for: edge == .top ? .top : .bottom)
+                .safeAreaBar(edge: edge, spacing: Space.none) { bar().background(Veil(edge: edge, strength: 0.9)) }
+        } else {
+            safeAreaInset(edge: edge, spacing: Space.none) { bar().background(Veil(edge: edge, strength: 0.96)) }
+        }
+    }
+}
+
+/// The page's own colour behind what is pinned, and gone a little past it. It has no edge to see.
+private struct Veil: View {
+    let edge: VerticalEdge
+    let strength: Double
+    var body: some View {
+        let ground = Palette.bg.opacity(strength)
+        VStack(spacing: Space.none) {
+            if edge == .top { ground }
+            LinearGradient(colors: [ground, Palette.bg.opacity(0)], startPoint: edge == .top ? .top : .bottom, endPoint: edge == .top ? .bottom : .top)
+                .frame(height: 30)
+            if edge == .bottom { ground }
+        }
+        .padding(edge == .top ? .bottom : .top, -Space.l)
+        .ignoresSafeArea(.container)
+        .allowsHitTesting(false)
     }
 }
 

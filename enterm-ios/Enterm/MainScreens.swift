@@ -219,6 +219,29 @@ struct SessionScreen: View {
 
     var body: some View {
         let terminal = model.host(for: info.number)
+        Group {
+            if showsChat {
+                ChatPane(info: info).pinned(.top) { top }
+            } else {
+                // The terminal scrolls in its own frame, on its own black.
+                VStack(spacing: Space.none) {
+                    top
+                    TerminalSurface(terminal: terminal)
+                        .onAppear {
+                            model.attach(info.number)
+                            // With a decision waiting or large text there is no room for the keyboard yet. A tap on the terminal opens it.
+                            if info.pendingApproval == nil, !size.isAccessibilitySize { _ = terminal.view.becomeFirstResponder() }
+                        }
+                        .onDisappear { model.detach(info.number) }
+                    keyRow(terminal)
+                }
+            }
+        }
+        .background(Palette.bg)
+    }
+
+    /// The name and the controls, and under them what the session waits for.
+    private var top: some View {
         VStack(spacing: Space.none) {
             // How it is doing under its name; on the right the other way to look at it, and its details.
             TopBar(title: model.title(info)) {
@@ -256,20 +279,7 @@ struct SessionScreen: View {
                 ActionButton("■ Limit Doldu: Seçenekleri Gör") { model.route.append(.limit(info.number)) }.padding(.horizontal, Space.l).padding(.bottom, Space.s)
             }
             FoundCardView(info: info).padding(.horizontal, Space.l)
-            if showsChat {
-                ChatPane(info: info)
-            } else {
-                TerminalSurface(terminal: terminal)
-                    .onAppear {
-                        model.attach(info.number)
-                        // With a decision waiting or large text there is no room for the keyboard yet. A tap on the terminal opens it.
-                        if info.pendingApproval == nil, !size.isAccessibilitySize { _ = terminal.view.becomeFirstResponder() }
-                    }
-                    .onDisappear { model.detach(info.number) }
-                keyRow(terminal)
-            }
         }
-        .background(Palette.bg)
     }
 
     private func keyRow(_ terminal: PhoneTerminal) -> some View {
@@ -380,8 +390,7 @@ struct CanvasScreen: View {
         stride(from: 0, to: model.sessions.count, by: perRow).map { Array(model.sessions[$0..<min($0 + perRow, model.sessions.count)]) }
     }
     var body: some View {
-        VStack(spacing: Space.none) {
-            ShellTitle(text: "Tuval")
+        Page(ShellTitle(text: "Tuval")) {
             if model.sessions.isEmpty {
                 EmptyPage(model.connection == .connected ? "Açık Oturum Yok" : "Henüz Bilgi Yok", symbol: Icon.canvas)
             } else {
@@ -453,8 +462,7 @@ struct MoreScreen: View {
     private static func name(_ value: String, in list: [(String, String)]) -> String { list.first { $0.0 == value }?.1 ?? list[0].1 }
 
     var body: some View {
-        VStack(spacing: Space.none) {
-            ShellTitle(text: "Ayarlar")
+        Page(ShellTitle(text: "Ayarlar")) {
             ScrollView {
                 VStack(alignment: .leading, spacing: Space.m) {
                     // The Mac this phone belongs to, first.

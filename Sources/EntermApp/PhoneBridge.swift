@@ -27,7 +27,7 @@ enum PhoneBridge {
             answer((try? JSONEncoder().encode(value)).map { String(decoding: $0, as: UTF8.self) })
         }
         guard let data = message.text?.data(using: .utf8), let call = try? JSONDecoder().decode(PhoneCall.self, from: data) else {
-            answer(nil, "Geçersiz İstek")
+            answer(nil, "İstek geçersiz.")
             return
         }
         let model = AppModel.shared
@@ -43,12 +43,12 @@ enum PhoneBridge {
         case "start":
             start(args, send: send, fail: { answer(nil, $0) })
         case "install":
-            guard let tool = args["tool"].flatMap(ToolKind.init(rawValue:)) else { return answer(nil, "Geçersiz Program") }
+            guard let tool = args["tool"].flatMap(ToolKind.init(rawValue:)) else { return answer(nil, "Program geçersiz.") }
             InstallToolActions.run(tool)
             send(PhoneNothing())
         case "foundCard":
             guard let number = call.number, let command = args["command"], let card = NotFoundCard.make(number: number, command: command) else {
-                return answer(nil, "Kart Yok")
+                return answer(nil, "Bu oturumun yetki kartı yok.")
             }
             send(foundCard(card))
         case "accounts":
@@ -58,24 +58,24 @@ enum PhoneBridge {
             AccountStore.shared.beginLogin(tool: args["tool"] == "codex" ? .codex : .claude, name: args["name"] ?? "")
             send(PhoneNothing())
         case "limitChoices":
-            guard let info else { return answer(nil, "Oturum Bulunamadı") }
+            guard let info else { return answer(nil, "Oturum bulunamadı.") }
             send(offer(LimitActions.options(for: info), for: info.number, in: &limitChoices))
         case "limitRun":
             guard let choice = limitChoices.pick(Int(args["index"] ?? "") ?? -1, for: call.number, title: args["title"]) else {
-                return answer(nil, "Seçenekler Değişti, Yeniden Açın")
+                return answer(nil, "Seçenekler değişti, yeniden açın.")
             }
             limitChoices.forget(call.number)
             choice.run()
             send(PhoneNothing())
         case "changes":
-            guard let info else { return answer(nil, "Oturum Bulunamadı") }
+            guard let info else { return answer(nil, "Oturum bulunamadı.") }
             let runner = CommandRunner(remote: model.remotes[info.number], folder: info.cwd)
             DispatchQueue.global(qos: .userInitiated).async {
                 let result = changes(runner)
                 DispatchQueue.main.async { send(result) }
             }
         case "diff":
-            guard let info, let path = args["path"] else { return answer(nil, "Oturum Bulunamadı") }
+            guard let info, let path = args["path"] else { return answer(nil, "Oturum bulunamadı.") }
             let runner = CommandRunner(remote: model.remotes[info.number], folder: info.cwd)
             DispatchQueue.global(qos: .userInitiated).async {
                 let tracked = Git.run(["diff", "HEAD", "--", path], runner: runner).output
@@ -87,7 +87,7 @@ enum PhoneBridge {
         case "browser":
             BrowserCenter.shared.phoneState { send($0) }
         case "browserOpen":
-            guard let address = args["address"] else { return answer(nil, "Adres Yok") }
+            guard let address = args["address"] else { return answer(nil, "Adres yazılmamış.") }
             BrowserCenter.shared.load(address)
             send(PhoneNothing())
         case "browserControl":
@@ -108,21 +108,21 @@ enum PhoneBridge {
             })
         case "linkAdd":
             guard let source = info, let target = args["to"].flatMap(UInt32.init).flatMap({ number in model.sessions.first { $0.number == number } }),
-                  let permission = args["permission"].flatMap(LinkPermission.init(rawValue:)) else { return answer(nil, "Oturum Bulunamadı") }
+                  let permission = args["permission"].flatMap(LinkPermission.init(rawValue:)) else { return answer(nil, "Oturum bulunamadı.") }
             LinkStore.shared.add(SessionLink(from: source.id, to: target.id, permission: permission, bothWays: args["both"] == "1"))
             send(PhoneNothing())
         case "linkRemove":
             LinkStore.shared.remove(args["id"] ?? "")
             send(PhoneNothing())
         case "messages":
-            guard let info else { return answer(nil, "Oturum Bulunamadı") }
+            guard let info else { return answer(nil, "Oturum bulunamadı.") }
             send(MailBox.all().filter { $0.from == info.id || $0.to == info.id }.suffix(100))
         case "card":
-            guard let info else { return answer(nil, "Oturum Bulunamadı") }
+            guard let info else { return answer(nil, "Oturum bulunamadı.") }
             send(PermissionBook.load().card(for: info.id))
         case "cardSet":
             guard let info, let category = args["category"].flatMap(PermissionCategory.init(rawValue:)),
-                  let mode = args["mode"].flatMap(PermissionMode.init(rawValue:)) else { return answer(nil, "Geçersiz Seçim") }
+                  let mode = args["mode"].flatMap(PermissionMode.init(rawValue:)) else { return answer(nil, "Seçim geçersiz.") }
             var book = PermissionBook.load()
             var card = book.card(for: info.id)
             card.modes[category] = mode
@@ -135,12 +135,12 @@ enum PhoneBridge {
         case "teamBuild":
             guard let brief = args["brief"], let folder = args["folder"],
                   let data = args["members"]?.data(using: .utf8), let members = try? JSONDecoder().decode([TeamMember].self, from: data) else {
-                return answer(nil, "Kadro Okunamadı")
+                return answer(nil, "Kadro okunamadı.")
             }
             let path = (folder as NSString).expandingTildeInPath
             var isDirectory: ObjCBool = false
             guard FileManager.default.fileExists(atPath: path, isDirectory: &isDirectory), isDirectory.boolValue else {
-                return answer(nil, "Klasör Bulunamadı")
+                return answer(nil, "Klasör bulunamadı.")
             }
             TeamBuilder.build(brief: brief, folder: path, members: members)
             send(PhoneNothing())
@@ -148,7 +148,7 @@ enum PhoneBridge {
             send(attention())
         case "queueStart":
             let center = PowerCenter.shared
-            guard let item = center.queue.first(where: { $0.id.uuidString == args["id"] }) else { return answer(nil, "Sırada Bulunamadı") }
+            guard let item = center.queue.first(where: { $0.id.uuidString == args["id"] }) else { return answer(nil, "Bu iş artık sırada değil.") }
             center.startQueued(force: item)
             send(PhoneNothing())
         case "attentionClear":
@@ -163,11 +163,11 @@ enum PhoneBridge {
             send(PhoneNothing())
             PhoneBridge.tellPhones()
         case "resumeChoices":
-            guard let number = call.number else { return answer(nil, "Oturum Bulunamadı") }
+            guard let number = call.number else { return answer(nil, "Oturum bulunamadı.") }
             send(offer(LimitActions.resumeOptions(for: number), for: number, in: &resumeChoices))
         case "resumeRun":
             guard let choice = resumeChoices.pick(Int(args["index"] ?? "") ?? -1, for: call.number, title: args["title"]) else {
-                return answer(nil, "Seçenekler Değişti, Yeniden Açın")
+                return answer(nil, "Seçenekler değişti, yeniden açın.")
             }
             resumeChoices.forget(call.number)
             choice.run()
@@ -177,7 +177,7 @@ enum PhoneBridge {
         case "files":
             let path = ((args["path"] ?? "~") as NSString).expandingTildeInPath
             let listing = CommandRunner(remote: nil, folder: NSHomeDirectory()).listing(path)
-            guard listing.ok else { return answer(nil, "Klasör Okunamadı") }
+            guard listing.ok else { return answer(nil, "Klasör okunamadı.") }
             let items = listing.items.filter { !$0.name.hasPrefix(".") }.map { PhoneFileItem(name: $0.name, isDirectory: $0.directory) }
             send(PhoneFiles(path: path, display: model.displayPath(path), items: items))
         case "power":
@@ -196,19 +196,19 @@ enum PhoneBridge {
             let book = RaceCenter.shared.book.races
             send(Array((book.filter { !$0.closed }.reversed() + book.filter(\.closed).reversed()).prefix(8)))
         case "raceMerge":
-            guard let id = args["id"], let branch = args["branch"] else { return answer(nil, "Yarış Bulunamadı") }
+            guard let id = args["id"], let branch = args["branch"] else { return answer(nil, "Yarış bulunamadı.") }
             if let problem = RaceCenter.shared.merge(id, winner: branch) { return answer(nil, problem) }
             send(PhoneNothing())
         case "raceDrop":
-            guard let id = args["id"] else { return answer(nil, "Yarış Bulunamadı") }
+            guard let id = args["id"] else { return answer(nil, "Yarış bulunamadı.") }
             RaceCenter.shared.drop(id)
             send(PhoneNothing())
         case "raceTest":
-            guard let id = args["id"] else { return answer(nil, "Yarış Bulunamadı") }
+            guard let id = args["id"] else { return answer(nil, "Yarış bulunamadı.") }
             RaceCenter.shared.test(id, branch: args["branch"])
             send(PhoneNothing())
         default:
-            answer(nil, "Bilinmeyen İstek")
+            answer(nil, "Bilgisayardaki Enterm bu isteği tanımıyor. Güncelleyin.")
         }
     }
 
@@ -271,7 +271,7 @@ enum PhoneBridge {
             let path = (text as NSString).expandingTildeInPath
             var isDirectory: ObjCBool = false
             guard FileManager.default.fileExists(atPath: path, isDirectory: &isDirectory), isDirectory.boolValue else {
-                return fail("Klasör Bulunamadı")
+                return fail("Klasör bulunamadı.")
             }
             folder = path
         }

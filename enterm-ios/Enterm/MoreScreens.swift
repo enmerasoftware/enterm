@@ -160,7 +160,6 @@ struct BottomAction<Content: View>: View {
             .padding(.horizontal, Space.page)
             .padding(.vertical, Space.m)
             .frame(maxWidth: .infinity)
-            .background(Palette.bg)
     }
 }
 
@@ -239,6 +238,9 @@ struct Loaded<T: Decodable, Content: View>: View {
         Group {
             if let value {
                 content(value) { generation += 1 }
+            } else if problem != nil, model.isDemo {
+                // Not a fault: the samples end here.
+                EmptyPage("Bilgisayar Gerekli", note: "Bu bölüm bilgisayar bağlanınca açılır.", symbol: Icon.computer, action: ("Kodu Okut", { model.pairInsteadOfDemo() }))
             } else if let problem {
                 Card {
                     Txt(problem, color: Palette.err)
@@ -356,8 +358,7 @@ struct DetailsScreen: View {
     let number: UInt32
     @State private var closing = false
     var body: some View {
-        VStack(spacing: Space.none) {
-            RouteHeader(back: "Oturum", trailing: "Ayrıntılar")
+        Page(RouteHeader(back: "Oturum", trailing: "Ayrıntılar")) {
             if let info = model.session(number) {
                 ScrollView {
                     VStack(alignment: .leading, spacing: Space.m) {
@@ -454,8 +455,7 @@ struct ChangesScreen: View {
     let number: UInt32
     @State private var note = ""
     var body: some View {
-        VStack(spacing: Space.none) {
-            RouteHeader(back: model.session(number).map { model.title($0) } ?? "Oturum", trailing: "Değişiklikler")
+        Page(RouteHeader(back: model.session(number).map { model.title($0) } ?? "Oturum", trailing: "Değişiklikler")) {
             Loaded(call: PhoneCall("changes", number: number), type: PhoneChanges.self) { changes, reload in
                 ScrollView {
                     VStack(alignment: .leading, spacing: Space.m) {
@@ -515,8 +515,7 @@ struct DiffScreen: View {
     let number: UInt32
     let path: String
     var body: some View {
-        VStack(spacing: Space.none) {
-            RouteHeader(back: "Değişiklikler", trailing: URL(fileURLWithPath: path).lastPathComponent)
+        Page(RouteHeader(back: "Değişiklikler", trailing: URL(fileURLWithPath: path).lastPathComponent)) {
             Loaded(call: PhoneCall("diff", number: number, args: ["path": path]), type: String.self) { text, _ in
                 if text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                     EmptyPage("Değişiklik Yok", symbol: Icon.check)
@@ -560,9 +559,7 @@ struct BrowserScreen: View {
     @State private var text = ""
 
     var body: some View {
-        VStack(spacing: Space.none) {
-            RouteHeader(back: model.session(number).map { model.title($0) } ?? "Oturum",
-                        trailing: state?.agent != nil && state?.userHasControl == false ? "● Ajan Kullanıyor" : "Tarayıcı")
+        Page(RouteHeader(back: model.session(number).map { model.title($0) } ?? "Oturum", trailing: state?.agent != nil && state?.userHasControl == false ? "● Ajan Kullanıyor" : "Tarayıcı")) {
             VStack(alignment: .leading, spacing: Space.s) {
                 HStack(spacing: Space.s) {
                     InputField(placeholder: "localhost:5173", text: $address)
@@ -590,7 +587,7 @@ struct BrowserScreen: View {
                 } else {
                     VStack(spacing: Space.s) {
                         Image(systemName: Icon.browser).font(.title2).foregroundColor(Palette.text3)
-                        DimTxt(state?.isOpen == true ? "Görüntü Bekleniyor" : "Tarayıcı Kapalı. Adres Yazıp Açın.").multilineTextAlignment(.center)
+                        DimTxt(state?.isOpen == true ? "Görüntü Bekleniyor" : "Tarayıcı kapalı. Adres yazıp açın.").multilineTextAlignment(.center)
                     }
                     .padding(Space.l)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -673,14 +670,13 @@ struct LinkTargetScreen: View {
     let number: UInt32
     private let columns = [GridItem(.flexible(), spacing: Space.s), GridItem(.flexible(), spacing: Space.s)]
     var body: some View {
-        VStack(alignment: .leading, spacing: Space.none) {
-            RouteHeader(back: "Vazgeç", trailing: "Bağlantı Kur", subtitle: "Adım 1 / 2")
+        Page(RouteHeader(back: "Vazgeç", trailing: "Bağlantı Kur", subtitle: "Adım 1 / 2")) {
             ScrollView {
                 VStack(alignment: .leading, spacing: Space.m) {
                     Txt("\(model.session(number).map { model.title($0) } ?? "") Kime Bağlansın?", bold: true).lineLimit(2)
                     DimTxt("Sürükleme yok: kutuya dokunun.")
                     if model.sessions.count < 2 {
-                        EmptyNote("Bağlanacak Başka Oturum Yok.", symbol: Icon.link)
+                        EmptyNote("Bağlanacak başka oturum yok.", symbol: Icon.link)
                     } else {
                         LazyVGrid(columns: columns, spacing: Space.s) {
                             ForEach(model.sessions.filter { $0.number != number }) { info in
@@ -731,8 +727,7 @@ struct LinkPermissionScreen: View {
     @State private var bothWays = false
     @State private var problem: String?
     var body: some View {
-        VStack(alignment: .leading, spacing: Space.none) {
-            RouteHeader(back: "Geri", trailing: "Bağlantı Kur", subtitle: "Adım 2 / 2")
+        Page(RouteHeader(back: "Geri", trailing: "Bağlantı Kur", subtitle: "Adım 2 / 2")) {
             ScrollView {
                 VStack(alignment: .leading, spacing: Space.m) {
                     Txt("\(model.session(from).map { model.title($0) } ?? "") → \(model.session(to).map { model.title($0) } ?? "")", bold: true).lineLimit(2)
@@ -774,8 +769,7 @@ struct MessagesScreen: View {
     let number: UInt32
     @EnvironmentObject var model: PhoneModel
     var body: some View {
-        VStack(spacing: Space.none) {
-            RouteHeader(back: model.session(number).map { model.title($0) } ?? "Oturum", trailing: "Mesajlar")
+        Page(RouteHeader(back: model.session(number).map { model.title($0) } ?? "Oturum", trailing: "Mesajlar")) {
             Loaded(call: PhoneCall("messages", number: number), type: [AgentMail].self) { mails, _ in
                 ScrollView {
                     VStack(alignment: .leading, spacing: Space.m) {
@@ -813,8 +807,7 @@ struct PermissionCardScreen: View {
     let number: UInt32
     @State private var open: PermissionCategory?
     var body: some View {
-        VStack(spacing: Space.none) {
-            RouteHeader(back: model.session(number).map { model.title($0) } ?? "Oturum", trailing: "Yetki Kartı")
+        Page(RouteHeader(back: model.session(number).map { model.title($0) } ?? "Oturum", trailing: "Yetki Kartı")) {
             Loaded(call: PhoneCall("card", number: number), type: PermissionCard.self) { card, reload in
                 ScrollView {
                     VStack(alignment: .leading, spacing: Space.m) {
@@ -868,8 +861,7 @@ struct LimitScreen: View {
     let number: UInt32
     @State private var problem: String?
     var body: some View {
-        VStack(spacing: Space.none) {
-            RouteHeader(back: "Oturum", trailing: "■ Limit Doldu")
+        Page(RouteHeader(back: "Oturum", trailing: "■ Limit Doldu")) {
             Loaded(call: PhoneCall("limitChoices", number: number), type: [PhoneChoice].self) { choices, reload in
                 ScrollView {
                     VStack(alignment: .leading, spacing: Space.m) {
@@ -890,7 +882,7 @@ struct LimitScreen: View {
                                 }
                             }
                         }
-                        Txt("Hesap Değişimi Yalnız Sizin Seçiminizle", color: Palette.text2, style: .subheadline).padding(.horizontal, Space.xs)
+                        Txt("Hesap yalnız siz seçince değişir.", color: Palette.text2, style: .subheadline).padding(.horizontal, Space.xs)
                     }
                     .page()
                 }
@@ -905,13 +897,12 @@ struct LimitScreen: View {
 struct AccountsScreen: View {
     @EnvironmentObject var model: PhoneModel
     var body: some View {
-        VStack(spacing: Space.none) {
-            // Adding sits where every screen keeps its one action: the right-hand circle.
-            RouteHeader(back: "Ayarlar", trailing: "Hesaplar", action: (Icon.add, "Hesap Ekle", { model.route.append(.accountAdd) }))
+        // Adding sits where every screen keeps its one action: the right-hand circle.
+        Page(RouteHeader(back: "Ayarlar", trailing: "Hesaplar", action: (Icon.add, "Hesap Ekle", { model.route.append(.accountAdd) }))) {
             Loaded(call: PhoneCall("accounts"), type: [PhoneAccount].self) { accounts, _ in
                 ScrollView {
                     VStack(alignment: .leading, spacing: Space.m) {
-                        if accounts.isEmpty { EmptyNote("Henüz Bilgi Yok.", symbol: Icon.account) }
+                        if accounts.isEmpty { EmptyNote("Henüz bilgi yok.", symbol: Icon.account) }
                         ForEach(accounts) { account in
                             Card {
                                 Txt(account.tool.title, bold: true)
@@ -944,8 +935,7 @@ struct AccountAddScreen: View {
     @State private var name = ""
     @State private var started = false
     var body: some View {
-        VStack(alignment: .leading, spacing: Space.none) {
-            RouteHeader(back: "Hesaplar", trailing: "Hesap Ekle")
+        Page(RouteHeader(back: "Hesaplar", trailing: "Hesap Ekle")) {
             ScrollView {
                 VStack(alignment: .leading, spacing: Space.m) {
                     GroupLabel("Program")
@@ -981,14 +971,13 @@ struct AccountAddScreen: View {
 struct CostScreen: View {
     @EnvironmentObject var model: PhoneModel
     var body: some View {
-        VStack(spacing: Space.none) {
-            RouteHeader(back: "Ayarlar", trailing: "Model ve Maliyet")
+        Page(RouteHeader(back: "Ayarlar", trailing: "Model ve Maliyet")) {
             ScrollView {
                 VStack(alignment: .leading, spacing: Space.m) {
                     let lines = PhoneCost.byModel(model.sessions)
                     GroupLabel("Model")
                     if lines.isEmpty {
-                        EmptyNote("Çalışan Ajan Yok.", symbol: Icon.model)
+                        EmptyNote("Çalışan ajan yok.", symbol: Icon.model)
                     } else {
                         NavGroup {
                             ForEach(lines) { line in ValueRow(title: line.name, value: PhoneCost.short(line.tokens)) }
@@ -1027,8 +1016,7 @@ struct CostScreen: View {
 struct PowerScreen: View {
     @EnvironmentObject var model: PhoneModel
     var body: some View {
-        VStack(spacing: Space.none) {
-            RouteHeader(back: "Ayarlar", trailing: "Güç Sınırı")
+        Page(RouteHeader(back: "Ayarlar", trailing: "Güç Sınırı")) {
             Loaded(call: PhoneCall("power"), type: PhonePower.self) { power, reload in
                 ScrollView {
                     VStack(alignment: .leading, spacing: Space.m) {
@@ -1072,8 +1060,7 @@ struct InstallScreen: View {
     @EnvironmentObject var model: PhoneModel
     let tool: ToolKind
     var body: some View {
-        VStack(alignment: .leading, spacing: Space.none) {
-            RouteHeader(back: "Vazgeç", trailing: "Kurulum")
+        Page(RouteHeader(back: "Vazgeç", trailing: "Kurulum")) {
             ScrollView {
                 VStack(alignment: .leading, spacing: Space.m) {
                     Txt("\(tool.title) Bilgisayarda Kurulu Değil", bold: true)
@@ -1112,8 +1099,7 @@ struct TeamStartScreen: View {
     @State private var key = "software"
     @State private var picking = false
     var body: some View {
-        VStack(alignment: .leading, spacing: Space.none) {
-            RouteHeader(back: "Ayarlar", trailing: "Ekibini Kur", subtitle: "Adım 1 / 3")
+        Page(RouteHeader(back: "Ayarlar", trailing: "Ekibini Kur", subtitle: "Adım 1 / 3")) {
             ScrollView {
                 VStack(alignment: .leading, spacing: Space.m) {
                     GroupLabel("Projeyi Bir Cümleyle Anlatın")
@@ -1152,8 +1138,7 @@ struct TeamRosterScreen: View {
     @State private var problem: String?
     @State private var picking: String?
     var body: some View {
-        VStack(alignment: .leading, spacing: Space.none) {
-            RouteHeader(back: "Geri", trailing: "Kadro Önerisi", subtitle: "Adım 2 / 3")
+        Page(RouteHeader(back: "Geri", trailing: "Kadro Önerisi", subtitle: "Adım 2 / 3")) {
             ScrollView {
                 VStack(alignment: .leading, spacing: Space.m) {
                     if draft.members.isEmpty { EmptyNote("Üye Yok", symbol: Icon.team) }
@@ -1199,7 +1184,7 @@ struct TeamRosterScreen: View {
                     Txt("Satıra dokununca rol, araç, model, yetki kartı ve kaynak dosyalar açılır.", color: Palette.text2, style: .subheadline)
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.horizontal, Space.xs)
-                    Txt("Onayınız Olmadan Hiçbir Ajan Başlamaz", color: Palette.need, style: .subheadline, weight: .medium)
+                    Txt("Onayınız olmadan hiçbir ajan başlamaz.", color: Palette.need, style: .subheadline, weight: .medium)
                         .padding(.horizontal, Space.xs)
                         .padding(.top, Space.s)
                     if let problem { Txt(problem, color: Palette.err) }
@@ -1240,8 +1225,7 @@ struct TeamRosterScreen: View {
 struct TeamDecisionsScreen: View {
     @EnvironmentObject var model: PhoneModel
     var body: some View {
-        VStack(spacing: Space.none) {
-            RouteHeader(back: "Ayarlar", trailing: "Kararlar", subtitle: "Adım 3 / 3")
+        Page(RouteHeader(back: "Ayarlar", trailing: "Kararlar", subtitle: "Adım 3 / 3")) {
             Loaded(call: PhoneCall("team"), type: Team.self) { team, reload in
                 ScrollView {
                     VStack(alignment: .leading, spacing: Space.m) {
@@ -1249,7 +1233,7 @@ struct TeamDecisionsScreen: View {
                             Txt("\(team.name) Ekibi", bold: true).lineLimit(1)
                             let pending = model.waitingApprovals
                             GroupLabel("Bekleyen Kararlar \(pending.count)")
-                            if pending.isEmpty { EmptyNote("Bekleyen Karar Yok.", symbol: Icon.approvals) }
+                            if pending.isEmpty { EmptyNote("Bekleyen karar yok.", symbol: Icon.approvals) }
                             ForEach(pending) { info in
                                 if let approval = info.pendingApproval { ApprovalCard(info: info, approval: approval) }
                             }
@@ -1283,7 +1267,7 @@ struct TeamDecisionsScreen: View {
                             }
                             GroupLabel("Raporlar \(team.reports.count)")
                             if team.reports.isEmpty {
-                                EmptyNote("Henüz Rapor Gelmedi.", symbol: Icon.report)
+                                EmptyNote("Henüz rapor gelmedi.", symbol: Icon.report)
                             } else {
                                 NavGroup {
                                     ForEach(team.reports) { report in
@@ -1310,8 +1294,7 @@ struct ReportScreen: View {
     @EnvironmentObject var model: PhoneModel
     let id: String
     var body: some View {
-        VStack(spacing: Space.none) {
-            RouteHeader(back: "Kararlar", trailing: "Ajan Raporu")
+        Page(RouteHeader(back: "Kararlar", trailing: "Ajan Raporu")) {
             Loaded(call: PhoneCall("team"), type: Team.self) { team, _ in
                 ScrollView {
                     VStack(alignment: .leading, spacing: Space.m) {
@@ -1353,22 +1336,21 @@ struct FilePicker: View {
     @State private var path = ""
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Space.none) {
-            // The same top as every screen: close on the left, the folder in the middle, up on the right.
-            TopBar(title: folderName) {
-                CircleControl(symbol: Icon.close, label: "Vazgeç") { dismiss() }
-            } under: {} trailing: {
-                if !path.isEmpty, path != "/" {
-                    CircleControl(symbol: Icon.up, label: "Üst Klasör") { path = (path as NSString).deletingLastPathComponent }
-                }
+        // The same top as every screen: close on the left, the folder in the middle, up on the right.
+        Page(TopBar(title: folderName) {
+            CircleControl(symbol: Icon.close, label: "Vazgeç") { dismiss() }
+        } under: {} trailing: {
+            if !path.isEmpty, path != "/" {
+                CircleControl(symbol: Icon.up, label: "Üst Klasör") { path = (path as NSString).deletingLastPathComponent }
             }
+        }) {
             Loaded(call: PhoneCall("files", args: ["path": path.isEmpty ? start : path]), type: PhoneFiles.self) { files, _ in
                 let shown = files.items.filter { !foldersOnly || $0.isDirectory }
                 ScrollView {
                     VStack(alignment: .leading, spacing: Space.m) {
                         DimTxt(files.display).lineLimit(1).truncationMode(.head).padding(.horizontal, Space.xs)
                         if files.items.isEmpty {
-                            EmptyNote("Bu Klasör Boş.", symbol: Icon.folder)
+                            EmptyNote("Bu klasör boş.", symbol: Icon.folder)
                         } else if !shown.isEmpty {
                             NavGroup {
                                 ForEach(shown) { item in
@@ -1388,7 +1370,7 @@ struct FilePicker: View {
                     .page()
                 }
                 // Choosing stays under the thumb, however long the folder is.
-                .safeAreaInset(edge: .bottom) {
+                .pinned(.bottom) {
                     if foldersOnly {
                         BottomAction {
                             ActionButton("Bu Klasörü Seç", style: .primary) {
@@ -1417,8 +1399,7 @@ struct ApprovalDetailScreen: View {
     @EnvironmentObject var model: PhoneModel
     let id: String
     var body: some View {
-        VStack(spacing: Space.none) {
-            RouteHeader(back: "Onaylar", trailing: "Onay")
+        Page(RouteHeader(back: "Onaylar", trailing: "Onay")) {
             if let info = model.sessions.first(where: { $0.pendingApproval?.id == id }), let approval = info.pendingApproval {
                 VStack(alignment: .leading, spacing: Space.m) {
                     ApprovalTitle(name: model.title(info), large: true)
@@ -1439,7 +1420,7 @@ struct ApprovalDetailScreen: View {
                 .padding(.horizontal, Space.page)
                 .padding(.top, Space.s)
                 .padding(.bottom, Space.m)
-                .safeAreaInset(edge: .bottom) {
+                .pinned(.bottom) {
                     BottomAction {
                         ButtonPair {
                             ActionButton("Reddet", style: .destructive) {
@@ -1455,7 +1436,7 @@ struct ApprovalDetailScreen: View {
                     }
                 }
             } else {
-                EmptyPage("Bu istek artık bekliyor değil", symbol: Icon.approvals)
+                EmptyPage("Bu istek artık beklemiyor.", symbol: Icon.approvals)
             }
         }
     }
@@ -1466,14 +1447,13 @@ struct QueuedScreen: View {
     @EnvironmentObject var model: PhoneModel
     let id: String
     var body: some View {
-        VStack(spacing: Space.none) {
-            RouteHeader(back: "Oturumlar", trailing: "◷ Sırada")
+        Page(RouteHeader(back: "Oturumlar", trailing: "◷ Sırada")) {
             ScrollView {
                 VStack(alignment: .leading, spacing: Space.m) {
                     if let item = model.attention.queue.first(where: { $0.id == id }) {
                         Card {
                             Txt(item.name, bold: true).lineLimit(1)
-                            Txt("Yer Açılınca Kendiliğinden Başlar", color: Palette.text2, style: .subheadline, weight: .medium)
+                            Txt("Yer açılınca kendiliğinden başlar.", color: Palette.text2, style: .subheadline, weight: .medium)
                             DimTxt(item.reason).fixedSize(horizontal: false, vertical: true)
                         }
                         DimTxt("Çalışan iş durmadı. Bu oturum henüz başlamadı, token harcamıyor.").fixedSize(horizontal: false, vertical: true)
@@ -1490,7 +1470,7 @@ struct QueuedScreen: View {
                 .page()
             }
             .overlay {
-                if !model.attention.queue.contains(where: { $0.id == id }) { EmptyPage("Bu oturum artık sırada değil", symbol: Icon.queued) }
+                if !model.attention.queue.contains(where: { $0.id == id }) { EmptyPage("Bu oturum artık sırada değil.", symbol: Icon.queued) }
             }
         }
     }
@@ -1500,8 +1480,7 @@ struct QueuedScreen: View {
 struct LimitOpenedScreen: View {
     @EnvironmentObject var model: PhoneModel
     var body: some View {
-        VStack(spacing: Space.none) {
-            RouteHeader(back: "Onaylar", trailing: "✓ Limit Açıldı")
+        Page(RouteHeader(back: "Onaylar", trailing: "✓ Limit Açıldı")) {
             ScrollView {
                 VStack(alignment: .leading, spacing: Space.m) {
                     if let account = model.attention.limitReturnAccount {
@@ -1541,8 +1520,7 @@ struct ResumeFailedScreen: View {
     let number: UInt32
     @State private var problem: String?
     var body: some View {
-        VStack(spacing: Space.none) {
-            RouteHeader(back: "Onaylar", trailing: "■ Durdu")
+        Page(RouteHeader(back: "Onaylar", trailing: "■ Durdu")) {
             Loaded(call: PhoneCall("resumeChoices", number: number), type: [PhoneChoice].self) { choices, reload in
                 ScrollView {
                     VStack(alignment: .leading, spacing: Space.m) {
@@ -1575,13 +1553,12 @@ struct CodexLimitScreen: View {
     @EnvironmentObject var model: PhoneModel
     let number: UInt32
     var body: some View {
-        VStack(spacing: Space.none) {
-            RouteHeader(back: "Onaylar", trailing: "■ Kontrol Edin")
+        Page(RouteHeader(back: "Onaylar", trailing: "■ Kontrol Edin")) {
             ScrollView {
                 VStack(alignment: .leading, spacing: Space.m) {
                     Card {
                         Txt(model.session(number).map { "\(model.title($0)) · Codex" } ?? "Codex", bold: true).lineLimit(1)
-                        Txt("Limit Dolmuş Olabilir, Kontrol Edin", color: Palette.limit, style: .subheadline, weight: .semibold)
+                        Txt("Limit dolmuş olabilir, kontrol edin.", color: Palette.limit, style: .subheadline, weight: .semibold)
                         DimTxt("Son tur başarısız oldu, kesin bilgi gelmedi.")
                         LimitLines(limit: model.session(number)?.limit)
                     }

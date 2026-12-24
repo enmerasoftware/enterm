@@ -148,15 +148,15 @@ The phone also asks for authentication before actions that widen what an agent c
 
 ## Live Activity
 
-While at least one agent on the Mac is working or waiting for approval, the app keeps one Live Activity on the Lock Screen and in the Dynamic Island (`enterm-ios/Enterm/LiveStatus.swift`, `EntermWidgets`): the Mac's name, how many agents are working, how many are waiting, and the session that needs you (or the one working longest) with its status. It ends when nothing is working or waiting.
+While at least one agent on the Mac is working or waiting for approval, the app keeps one Live Activity on the Lock Screen and in the Dynamic Island (`enterm-ios/Enterm/LiveStatus.swift`, `EntermWidgets`): the Mac's name, how many agents are working, how many are waiting, and the session that needs you (or the one working longest) with its status. The session comes first and large; the counts stand beside it once there is more than one agent. It ends when nothing is working or waiting.
 
-iOS lets the app update it only while the app is running. Once the app is suspended, the Live Activity stays as it was (marked stale after 15 minutes) until the app returns. Updates pushed from the Mac through APNs while the phone sleeps are not implemented yet.
+iOS lets the app update it only while the app is running. Once the app is suspended, the Live Activity stays as it was until the app returns; after 15 minutes its time is labelled "Last Known". Updates pushed from the Mac through APNs while the phone sleeps are not implemented yet.
 
 ## What the phone can do on the Mac
 
 Directly in the service, a phone may only send these operations (`PhoneCenter.allowedOperations`): `hello`, `create`, `attach`, `detach`, `resize`, `kill`, `remove`, `rename`, `decide`, `list`, `tail`, `stop`, `setPriority`, `chat`, plus terminal input. A `resize` from a phone is ignored: the phone draws the Mac window's grid and scrolls over it, so looking from the phone never changes the Mac's terminal size. Hook events, approval requests, shutdown and the rest stay local.
 
-Everything that lives in the window (accounts, Git changes and diffs, links, permission cards, the browser, the team, the power limit, races, starting programs with the same PATH, account and queue rules as the Mac) goes as an `appCall` to the window (`Sources/EntermApp/PhoneBridge.swift`). If the window is closed, the service opens the app in the background without bringing it forward, and waits up to 8 seconds for it. A call that gets no answer within 15 seconds shows "Computer Didn't Respond"; one that was open when the link went ends at once.
+Everything that lives in the window (accounts, Git changes and diffs, links, permission cards, the browser, the team, the power limit, races, starting programs with the same PATH, account and queue rules as the Mac) goes as an `appCall` to the window (`Sources/EntermApp/PhoneBridge.swift`). If the window is closed, the service opens the app in the background without bringing it forward, and waits up to 8 seconds for it. A call that gets no answer within 15 seconds shows "The computer did not respond."; one that was open when the link went ends at once.
 
 Diffs sent to the phone are cut at 200,000 characters; the browser picture is a JPEG snapshot 480 points wide, taken only when the phone asks.
 

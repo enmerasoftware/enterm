@@ -89,25 +89,27 @@ struct HomeScreen: View {
     private var isEmpty: Bool { model.sessions.isEmpty && model.attention.queue.isEmpty && model.attention.count == 0 && connected }
 
     var body: some View {
-        VStack(spacing: Space.none) {
-            header
-            ScrollView {
-                VStack(alignment: .leading, spacing: Space.page) {
-                    OfflineCard()
-                    waiting
-                    if !sessions.isEmpty {
-                        NavGroup { ForEach(sessions) { SessionRow(info: $0) } }
-                    }
-                    queued
+        ScrollView {
+            VStack(alignment: .leading, spacing: Space.page) {
+                OfflineCard()
+                waiting
+                if !sessions.isEmpty {
+                    NavGroup { ForEach(sessions) { SessionRow(info: $0) } }
                 }
-                .page()
+                queued
             }
-            .scrollDismissesKeyboard(.interactively)
-            .overlay { if isEmpty { welcome } }
-            problems
-            composer
+            .page()
         }
-        .padding(.bottom, Space.s)
+        .scrollDismissesKeyboard(.interactively)
+        .overlay { if isEmpty { welcome } }
+        .pinned(.top) { header }
+        .pinned(.bottom) {
+            VStack(spacing: Space.none) {
+                problems
+                composer
+            }
+            .padding(.vertical, Space.s)
+        }
         .background(Palette.bg.ignoresSafeArea())
 #if DEBUG
         .onAppear { if ProcessInfo.processInfo.environment["ENTERM_DEMO_SCREEN"] == "start" { adding = true } }
@@ -488,8 +490,7 @@ struct Wrap: Layout {
 
 struct UsageScreen: View {
     var body: some View {
-        VStack(spacing: Space.none) {
-            RouteHeader(back: "Geri", trailing: "Kullanım")
+        Page(RouteHeader(back: "Geri", trailing: "Kullanım")) {
             Loaded(call: PhoneCall("options"), type: PhoneOptions.self) { options, _ in
                 let known = options.accounts.filter { $0.limit?.fiveHour != nil || $0.limit?.sevenDay != nil }
                 ScrollView {

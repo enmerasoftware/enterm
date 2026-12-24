@@ -216,7 +216,7 @@ final class PhoneModel: ObservableObject {
 
     /// The same call, but only after the phone's owner has confirmed.
     func confirmedCall<T: Decodable>(_ reason: String, _ call: PhoneCall, as type: T.Type) async -> Result<T, PhoneProblem> {
-        guard await PhoneAuth.confirm(reason) else { return .failure(PhoneProblem(message: "Doğrulanmadı")) }
+        guard await PhoneAuth.confirm(reason) else { return .failure(PhoneProblem(message: "Doğrulama yapılmadı.")) }
         return await self.call(call, as: type)
     }
 
@@ -254,7 +254,7 @@ final class PhoneModel: ObservableObject {
 
     func read(code: String) -> Bool {
         guard let offer = PairingOffer(url: code) else {
-            pairing = .failed("Bu Bir Enterm Kodu Değil.")
+            pairing = .failed("Bu bir Enterm kodu değil.")
             return false
         }
         begin(offer)
@@ -282,7 +282,7 @@ final class PhoneModel: ObservableObject {
         case .finished:
             guard let result else { return }
             guard PeerStore.save(result) else {
-                pairing = .failed("Anahtar Bu Telefona Kaydedilemedi.")
+                pairing = .failed("Anahtar bu telefona kaydedilemedi.")
                 return
             }
             peer = result
@@ -292,7 +292,7 @@ final class PhoneModel: ObservableObject {
             askForNotifications()
         case .failed:
             if case .none = pairing { return }
-            pairing = .failed("Bağlantı Kesildi. Bilgisayarda Yeni Kod Alın.")
+            pairing = .failed("Bağlantı kesildi. Bilgisayarda yeni kod alın.")
         }
     }
 
@@ -320,6 +320,14 @@ final class PhoneModel: ObservableObject {
         failPending()
         openSession = nil
         connection = .connecting
+    }
+
+    /// From the samples to a computer of one's own. The samples go first: the link does not start while they are shown.
+    func pairInsteadOfDemo() {
+        unpair()
+        route = []
+        tab = 0
+        pairing = .scanning
     }
 
     // MARK: Going back
@@ -514,15 +522,15 @@ final class PhoneModel: ObservableObject {
     /// A question to the window on the Mac. It may take a moment when the window has to open first.
     func call<T: Decodable>(_ call: PhoneCall, as type: T.Type) async -> Result<T, PhoneProblem> {
         if isDemo { return Self.demoAnswer(call, as: type) }
-        guard connection == .connected else { return .failure(PhoneProblem(message: "Bilgisayara Bağlı Değil")) }
-        guard let text = try? String(decoding: JSONEncoder().encode(call), as: UTF8.self) else { return .failure(PhoneProblem(message: "İstek Hazırlanamadı")) }
+        guard connection == .connected else { return .failure(PhoneProblem(message: "Bilgisayara bağlı değilsiniz.")) }
+        guard let text = try? String(decoding: JSONEncoder().encode(call), as: UTF8.self) else { return .failure(PhoneProblem(message: "İstek hazırlanamadı.")) }
         var message = WireMessage(op: "appCall")
         message.text = text
         let reply = await answer(to: message)
         if let error = reply.error { return .failure(PhoneProblem(message: error)) }
         if T.self == String.self, let value = (reply.text ?? "") as? T { return .success(value) }
         if let data = reply.text?.data(using: .utf8), let value = try? JSONDecoder().decode(T.self, from: data) { return .success(value) }
-        return .failure(PhoneProblem(message: "Yanıt Okunamadı"))
+        return .failure(PhoneProblem(message: "Yanıt okunamadı."))
     }
 
     func close(_ number: UInt32) {
@@ -544,7 +552,7 @@ final class PhoneModel: ObservableObject {
         return (reply.text ?? "", reply.offset ?? offset ?? 0, reply.decision == "reset")
     }
 
-    private static let noAnswer = "Bilgisayar Yanıt Vermedi"
+    private static let noAnswer = "Bilgisayar yanıt vermedi."
 
     /// Sends a question and waits for its answer. It always returns: with the answer, when the link goes, or after 15 seconds.
     private func answer(to question: WireMessage) async -> WireMessage {
@@ -570,7 +578,7 @@ final class PhoneModel: ObservableObject {
     }
 
     private func failPending() {
-        pending.keys.forEach { giveUp($0, "Bağlantı Koptu") }
+        pending.keys.forEach { giveUp($0, "Bağlantı koptu.") }
     }
 
     func decide(id: String, decision: String) {

@@ -36,17 +36,17 @@ extension PhoneModel {
             second.touchedTests = ["LoginTests.swift"]
             race.entrants = [second, first]
             guard let data = try? JSONEncoder().encode([race]), let value = try? JSONDecoder().decode(T.self, from: data) else {
-                return .failure(PhoneProblem(message: "Örnek Veri Okunamadı"))
+                return .failure(PhoneProblem(message: "Örnek veri okunamadı."))
             }
             return .success(value)
         }
-        guard call.name == "options" else { return .failure(PhoneProblem(message: "Bu Bölüm Bilgisayar Bağlanınca Açılır")) }
+        guard call.name == "options" else { return .failure(PhoneProblem(message: "Bu bölüm bilgisayar bağlanınca açılır.")) }
         let limit = LimitSnapshot(fiveHour: LimitWindow(usedPercent: 27, resetsAt: Date().addingTimeInterval(9000)),
                                   sevenDay: LimitWindow(usedPercent: 41, resetsAt: Date().addingTimeInterval(4 * 86400)), seenAt: Date())
         let options = PhoneOptions(accounts: [PhoneAccount(id: "system-claude", tool: .claude, name: "Bu Bilgisayar", isAPIKey: false, sessions: 2, limit: limit)],
                                    folders: [], notes: [:], plan: ModelPlan())
         guard let data = try? JSONEncoder().encode(options), let value = try? JSONDecoder().decode(T.self, from: data) else {
-            return .failure(PhoneProblem(message: "Örnek Veri Okunamadı"))
+            return .failure(PhoneProblem(message: "Örnek veri okunamadı."))
         }
         return .success(value)
     }

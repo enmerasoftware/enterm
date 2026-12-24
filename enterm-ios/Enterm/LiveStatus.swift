@@ -36,7 +36,7 @@ final class LiveStatus {
         let state = AgentActivityAttributes.ContentState(
             working: working.count, waiting: waiting.count,
             lead: lead.name.isEmpty ? (lead.title ?? lead.tool.title) : lead.name,
-            leadStatus: lead.status.title, updatedAt: Date())
+            leadStatus: L(lead.status.title), updatedAt: Date())
         let content = ActivityContent(state: state, staleDate: Date().addingTimeInterval(15 * 60))
         if let activity {
             Task { await activity.update(content) }

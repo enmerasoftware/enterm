@@ -74,56 +74,54 @@ struct ChatPane: View {
     }
 
     var body: some View {
-        VStack(spacing: Space.none) {
-            ScrollViewReader { reader in
-                GeometryReader { room in
-                    ScrollView {
-                        LazyVStack(alignment: .leading, spacing: Space.page) {
-                            if feed.items.isEmpty {
-                                DimTxt(feed.missing ? "Konuşma dosyası henüz yok. İlk yanıttan sonra burada görünür." : "Konuşma okunuyor.")
-                                    .padding(.top, Space.xl)
-                            }
-                            ForEach(ChatRun.runs(feed.items)) { run in
-                                if run.isTools { ToolSteps(items: run.items) } else { PhoneChatRow(item: run.items[0]) }
-                            }
-                            if info.status == .running {
-                                HStack(spacing: Space.s) {
-                                    Circle().fill(Palette.add).frame(width: 6, height: 6)
-                                    DimTxt(info.lastActivity ?? "Çalışıyor")
-                                }
-                            }
-                            Color.clear.frame(height: 1).id("end")
+        ScrollViewReader { reader in
+            GeometryReader { room in
+                ScrollView {
+                    LazyVStack(alignment: .leading, spacing: Space.page) {
+                        if feed.items.isEmpty {
+                            DimTxt(feed.missing ? "Konuşma dosyası henüz yok. İlk yanıttan sonra burada görünür." : "Konuşma okunuyor.")
+                                .padding(.top, Space.xl)
                         }
-                        .padding(Space.page)
-                        .background(GeometryReader { content in
-                            let frame = content.frame(in: .named("chat"))
-                            let now = Position(top: frame.minY, height: frame.height, room: room.size.height)
-                            Color.clear.onChange(of: now) { old, new in moved(old, new) }
-                        })
-                    }
-                    .coordinateSpace(name: "chat")
-                    .scrollDismissesKeyboard(.interactively)
-                    .onChange(of: feed.items.count) { old, _ in
-                        guard following else { unseen = true; return }
-                        // The first look at a conversation starts at its end, without a ride through all of it.
-                        withAnimation(old == 0 ? nil : .easeOut(duration: 0.2)) { reader.scrollTo("end", anchor: .bottom) }
-                    }
-                    .onChange(of: room.size.height) { _, _ in if following { reader.scrollTo("end", anchor: .bottom) } }
-                    .onAppear { reader.scrollTo("end", anchor: .bottom) }
-                    .overlay(alignment: .bottom) {
-                        if !following {
-                            ToNewest(unseen: unseen) {
-                                following = true
-                                unseen = false
-                                withAnimation(.easeOut(duration: 0.25)) { reader.scrollTo("end", anchor: .bottom) }
-                            }
-                            .padding(.bottom, Space.s)
+                        ForEach(ChatRun.runs(feed.items)) { run in
+                            if run.isTools { ToolSteps(items: run.items) } else { PhoneChatRow(item: run.items[0]) }
                         }
+                        if info.status == .running {
+                            HStack(spacing: Space.s) {
+                                Circle().fill(Palette.add).frame(width: 6, height: 6)
+                                DimTxt(info.lastActivity ?? "Çalışıyor")
+                            }
+                        }
+                        Color.clear.frame(height: 1).id("end")
+                    }
+                    .padding(Space.page)
+                    .background(GeometryReader { content in
+                        let frame = content.frame(in: .named("chat"))
+                        let now = Position(top: frame.minY, height: frame.height, room: room.size.height)
+                        Color.clear.onChange(of: now) { old, new in moved(old, new) }
+                    })
+                }
+                .coordinateSpace(name: "chat")
+                .scrollDismissesKeyboard(.interactively)
+                .onChange(of: feed.items.count) { old, _ in
+                    guard following else { unseen = true; return }
+                    // The first look at a conversation starts at its end, without a ride through all of it.
+                    withAnimation(old == 0 ? nil : .easeOut(duration: 0.2)) { reader.scrollTo("end", anchor: .bottom) }
+                }
+                .onChange(of: room.size.height) { _, _ in if following { reader.scrollTo("end", anchor: .bottom) } }
+                .onAppear { reader.scrollTo("end", anchor: .bottom) }
+                .overlay(alignment: .bottom) {
+                    if !following {
+                        ToNewest(unseen: unseen) {
+                            following = true
+                            unseen = false
+                            withAnimation(.easeOut(duration: 0.25)) { reader.scrollTo("end", anchor: .bottom) }
+                        }
+                        .padding(.bottom, Space.s)
                     }
                 }
             }
-            inputBar
         }
+        .pinned(.bottom) { inputBar }
         .background(Palette.bg)
         .onAppear {
             draft = model.chatDrafts[info.number] ?? ""

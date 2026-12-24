@@ -77,11 +77,13 @@ targets:
         # The languages live in en.lproj and tr.lproj, written by the Languages step.
         DEVELOPMENT_LANGUAGE: en
         ENABLE_USER_SCRIPT_SANDBOXING: NO
-        INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
     info:
       path: Enterm/Info.plist
       properties:
+        # The app opens on its own dark ground, not on a white page.
+        UILaunchScreen:
+          UIColorName: LaunchGround
         CFBundleURLTypes:
           - CFBundleURLName: tr.com.enmera.enterm.pair
             CFBundleURLSchemes: [enterm]

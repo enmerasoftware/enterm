@@ -196,7 +196,7 @@ final class PhoneCenter {
             guard attempt < 16 else {
                 var reply = WireMessage(op: "appReply")
                 reply.id = message.id
-                reply.error = "Enterm Bilgisayarda Açılamadı"
+                reply.error = "Enterm bilgisayarda açılamadı."
                 service.send(reply.frame(), to: client)
                 return
             }

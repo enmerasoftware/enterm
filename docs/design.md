@@ -50,7 +50,8 @@ A button has the same corner as the card it sits on. The Mac is denser: `MacRadi
 | Main or neutral action, or one that refuses or cannot be undone | `ActionButton` (`.primary`, `.outline`, `.destructive`) |
 | Two actions side by side | `ButtonPair`: the main one on the right, on top under large text |
 | A line to write to an agent | `WritingLine` (its arrow is `SendButton`) |
-| Top of a screen | `TopBar`, `ShellTitle` or `RouteHeader`, with `CircleControl` |
+| Top of a screen | `Page` with a `TopBar`, `ShellTitle` or `RouteHeader`, with `CircleControl` |
+| What stays while the page scrolls | `.pinned(.top)`, `.pinned(.bottom)`: the page goes under it and blurs; it never has a ground of its own |
 | Card or any ground like it | `Card`, `.cardGround()` |
 | A command shown in a card | `CommandWell` |
 | Rows that belong together | `NavGroup` with `NavRow`, `MenuRow`, `ValueRow`, `SwitchRow`, `PickRow` |
@@ -61,6 +62,10 @@ A button has the same corner as the card it sits on. The Mac is denser: `MacRadi
 | How a session is doing | `StatusLine`, in a card's corner `StatusText` |
 | A page with nothing to show | `EmptyPage`, always centred in the room it has |
 | A list with nothing, on a page that shows more | `EmptyNote` |
+
+## Words
+
+A title or a button starts each word with a capital in Turkish and has no full stop. An error, a note or an explanation is a sentence: one capital, and a full stop at the end. It says what happened or what to do, not which part of the program failed.
 
 ## Symbols
 
