@@ -314,7 +314,9 @@ test('pages are rendered in English and Turkish with their own titles, links and
       for (const l of ['en', 'tr', 'x-default']) assert.match(html, new RegExp(`<link rel="alternate" hreflang="${l}"`), url);
       assert.match(metaOf(html, 'og:url'), /^https:\/\//);
       assert.match(metaOf(html, 'og:image'), /^https:\/\//);
-      assert.ok(!/iphone/i.test(html), `${url} does not mention the iPhone`);
+      // The iPhone app is not public yet, so the site keeps quiet about it. Its App Store entry points at the privacy page, which has to name it.
+      if (/\/privacy$/.test(url)) assert.match(html, /iPhone/, `${url} covers the iPhone app`);
+      else assert.ok(!/iphone/i.test(html), `${url} does not mention the iPhone`);
       assert.ok(!/\{\{\w+\}\}/.test(html), `${url} has no unfilled placeholders`);
       for (const img of html.match(/<img [^>]*>/g) ?? []) assert.match(img, / alt="/, `${url}: ${img}`);
     }
