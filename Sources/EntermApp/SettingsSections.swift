@@ -724,7 +724,7 @@ struct AboutSettings: View {
             Panel {
                 HStack { T("Sürüm"); Spacer(); Mono(EntermVersion.current) }.settingsRow()
                 if Updates.shared.available {
-                    SettingsLine(title: "Güncellemeler", note: "Günde bir kez kendiliğinden bakar") {
+                    SettingsLine(title: "Güncellemeler", note: "Enterm'e döndüğünüzde kendiliğinden bakar") {
                         Btn("Güncellemeleri Denetle") { Updates.shared.check(nil) }
                     }
                 }

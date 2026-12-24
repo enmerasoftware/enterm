@@ -41,6 +41,9 @@ final class DebugDriver {
             case "front":
                 NSApp.windows.first?.setFrame(NSRect(x: 40, y: 40, width: 760, height: 480), display: true)
                 NSApp.windows.first?.orderFrontRegardless()
+            case "active":
+                // As if the person had come back to Enterm, without taking the focus from what they are doing.
+                NotificationCenter.default.post(name: NSApplication.didBecomeActiveNotification, object: NSApp)
             case "ghost":
                 // On screen for the window server, invisible to the eye and to the mouse. It takes no focus.
                 if let window = NSApp.windows.first {

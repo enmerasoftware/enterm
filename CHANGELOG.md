@@ -11,6 +11,12 @@ Downloads and the signed update feed for every version are on the
 
 ## [Unreleased]
 
+## [0.1.12] - 2026-12-24
+
+### Fixed
+
+- The button for a new version appears while Enterm stays open. Enterm looked only when it was opened, so a Mac that keeps it open for days heard of a new version up to a day late. It now also looks when you come back to it, at most once an hour.
+
 ## [0.1.11] - 2026-12-24
 
 ### Added
@@ -176,7 +182,8 @@ Downloads and the signed update feed for every version are on the
 - First public release of Enterm: terminals, agents and notes on one canvas. Shipped as a DMG notarized by
   Apple; later versions update from inside the app.
 
-[Unreleased]: https://github.com/enmerasoftware/enterm/compare/v0.1.11...HEAD
+[Unreleased]: https://github.com/enmerasoftware/enterm/compare/v0.1.12...HEAD
+[0.1.12]: https://github.com/enmerasoftware/enterm/compare/v0.1.11...v0.1.12
 [0.1.11]: https://github.com/enmerasoftware/enterm/compare/v0.1.10...v0.1.11
 [0.1.10]: https://github.com/enmerasoftware/enterm/compare/v0.1.9...v0.1.10
 [0.1.9]: https://github.com/enmerasoftware/enterm/compare/v0.1.8...v0.1.9

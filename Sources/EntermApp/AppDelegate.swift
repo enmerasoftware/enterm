@@ -109,8 +109,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         NSApp.appearance = NSAppearance(named: Theme.isLight ? .aqua : .darkAqua)
     }
 
-    /// The day's count goes out when the person comes to Enterm, never from a timer. Without a yes this does nothing.
-    func applicationDidBecomeActive(_ notification: Notification) { UseCount.shared.report() }
+    /// Both happen when the person comes to Enterm, never from a timer. Without a yes the day's count does nothing.
+    func applicationDidBecomeActive(_ notification: Notification) {
+        UseCount.shared.report()
+        Updates.shared.look()
+    }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
 

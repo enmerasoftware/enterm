@@ -93,7 +93,7 @@ Enterm itself connects to the network only for:
 
 | What | When |
 | --- | --- |
-| Update check (Sparkle) against `github.com/enmerasoftware/enterm/releases/latest/download/appcast.xml` | Release builds only, automatically once a day and when you press **Check for Updates** |
+| Update check (Sparkle) against `github.com/enmerasoftware/enterm/releases/latest/download/appcast.xml` | Release builds only: on launch, when you come back to Enterm after an hour or more, once a day if it stays open, and when you press **Check for Updates** |
 | Dictation model download from Hugging Face (`ggerganov/whisper.cpp`) | Only when you choose to download a model |
 | A program's official installer (for example `curl -fsSL https://claude.ai/install.sh \| bash`) | Only when you press **Run in This Terminal** on an install card; the command is shown first and runs visibly in the terminal |
 | Web pages | Pages you, or an agent you allowed, open in the browser view |
