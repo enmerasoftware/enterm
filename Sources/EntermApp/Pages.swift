@@ -105,7 +105,7 @@ struct ApprovalDialog: View {
                         ApprovalCommand(text: request.summary)
                     }
                     let mode = PermissionBook.load().card(for: request.sessionID).mode(request.category)
-                    Dim("Yetki: \(request.category.title), \(mode.title)")
+                    Dim("Yetki: \(L(request.category.title)), \(L(mode.title))")
                     if request.category == .internet {
                         Dim("Aynı adres bir kez sorulur, sonra hatırlanır. Hatırlananları Yetkiler'den silebilirsiniz.")
                     }
@@ -559,7 +559,7 @@ struct LinksTab: View {
                         let otherID = link.from == info.id ? link.to : link.from
                         let other = model.sessions.first { $0.id == otherID }
                         MenuRow(title: "\(link.from == info.id ? "→" : "←") \(other.map { model.title(for: $0) } ?? "Kapalı Oturum")",
-                                note: "\(link.permission.title) · \(link.bothWays ? "Çift Yön" : "Tek Yön")") {
+                                note: "\(L(link.permission.title)) · \(L(link.bothWays ? "Çift Yön" : "Tek Yön"))") {
                             model.overlay = .linkDetail(link.id)
                         }
                         // The row's own 10 would push its text past the title above it.

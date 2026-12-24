@@ -18,6 +18,8 @@ Downloads and the signed update feed for every version are on the
 ### Fixed
 
 - iPhone: opening the app again no longer leaves a second status on the Lock Screen beside the first.
+- Mac and iPhone in English: the name of the permission in a request was still in Turkish ("Push ve Deploy"), as was the permission of a link on the Mac.
+- iPhone: the sample screens are in one language, show a fuller conversation and are never locked.
 
 ## [0.1.12] - 2026-12-24
 

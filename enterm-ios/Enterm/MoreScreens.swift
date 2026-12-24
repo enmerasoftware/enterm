@@ -1208,7 +1208,7 @@ struct TeamRosterScreen: View {
     }
     /// A member without a model of its own runs on the account's default; nothing is said about it then.
     private func summary(_ member: TeamMember) -> String {
-        [member.tool.title, member.tool == .claude ? member.model : "", L("Kart: \(member.template.title)")].filter { !$0.isEmpty }.joined(separator: " · ")
+        [member.tool.title, member.tool == .claude ? member.model : "", L("Kart: \(L(member.template.title))")].filter { !$0.isEmpty }.joined(separator: " · ")
     }
 
     private func build() {
@@ -1418,7 +1418,7 @@ struct ApprovalDetailScreen: View {
                     }
                     .background(Palette.terminal)
                     .cornerRadius(Radius.control)
-                    DimTxt("Yetki: \(approval.category.title)")
+                    DimTxt("Yetki: \(L(approval.category.title))")
                     NavRow("Yetki Kartını Aç", icon: Icon.approvals) { model.route.append(.card(info.number)) }
                 }
                 .padding(.horizontal, Space.page)

@@ -303,7 +303,7 @@ struct ApprovalSheet: View {
         VStack(alignment: .leading, spacing: Space.l) {
             ApprovalTitle(name: model.title(info), large: true)
             CommandWell(text: approval.summary, lines: 6)
-            DimTxt("Yetki: \(approval.category.title)")
+            DimTxt("Yetki: \(L(approval.category.title))")
             VStack(spacing: Space.m) {
                 ActionButton("İzin Ver", style: .primary) {
                     Haptic.success()

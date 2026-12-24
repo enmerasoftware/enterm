@@ -13,7 +13,7 @@ import { DOCS, REPO } from './content.mjs';
 export const PROGRAM_NAMES = { claude: 'Claude Code', codex: 'Codex', gemini: 'Gemini', opencode: 'opencode', copilot: 'GitHub Copilot', cursor: 'Cursor', agy: 'Antigravity', grok: 'Grok' };
 export const RELEASES = `${REPO}/releases/latest`;
 const LANGS = ['en', 'tr'];
-const LOCALIZED = new Set(['', 'library', 'privacy', 'download', 'race']); // first path segments that have a /tr/ copy
+const LOCALIZED = new Set(['', 'library', 'privacy', 'support', 'download', 'race']); // first path segments that have a /tr/ copy
 const CC_BY = 'https://creativecommons.org/licenses/by/4.0/';
 
 // English titles and descriptions; the Turkish ones are meta_<page>_title and meta_<page>_desc in tr.json.
@@ -24,6 +24,8 @@ const META = {
     'Reviewed and community prompts, race tasks and skill packs for Claude Code, Codex, Gemini and other coding agents. Copy them here or run them in Enterm.'],
   privacy: ['Privacy · Enterm',
     'What the Enterm website, the Library server, shared race results and the relay keep and what they do not, and how to turn visit statistics off.'],
+  support: ['Support · Enterm',
+    'Help with Enterm: pairing your iPhone with your Mac, connection and notification problems, the Enterm Pro subscription, and how to write to us.'],
   download: ['Download Enterm for Mac: DMG or Homebrew',
     'Install Enterm, the free open-source canvas for AI coding agents, from a signed DMG or with Homebrew. Needs macOS 14 or later on Apple silicon; updates itself.'],
   docs: ['Enterm documentation',
@@ -280,9 +282,9 @@ export function createRenderer({ base, pagesDir, publicDir, trFile, content }) {
     });
   }
 
-  function simple(name, lang, path, { css = [], js = [], nav = null, vars = {} } = {}) {
+  function simple(name, lang, path, { css = [], js = [], nav = null, vars = {}, robots } = {}) {
     const { title, description } = meta(lang, name);
-    return layout({ lang, path, nav, css, js, main: fill(page(name), vars), headParts: head({ lang, path, title, description }) });
+    return layout({ lang, path, nav, css, js, main: fill(page(name), vars), headParts: head({ lang, path, title, description, robots }) });
   }
 
   function notFound(lang) {

@@ -602,6 +602,9 @@ export function startServer({
           return htmlEntry(render.libraryItem(lang, it), 200, it.community && !it.reviewed ? { 'x-robots-tag': 'noindex' } : {});
         });
       }
+    } else if (rest === '/support') {
+      // The App Store entry of the iPhone app points here. Until the app is public nothing else does, and search engines leave it alone.
+      entry = cached(key, () => htmlEntry(render.simple('support', lang, rest, { css: ['pages'], robots: 'noindex' }), 200, { 'x-robots-tag': 'noindex' }));
     } else if (rest === '/privacy' || rest === '/download') {
       const name = rest.slice(1);
       entry = cached(key, () => htmlEntry(render.simple(name, lang, rest, { css: ['pages'], nav: name === 'download' ? 'download' : null, vars: { version: content.version() ?? '' } })));

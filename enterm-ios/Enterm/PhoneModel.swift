@@ -224,7 +224,8 @@ final class PhoneModel: ObservableObject {
 
     func returnedToFront() {
         link?.reconnectNow()
-        if appLockOn, let leftAt, Date().timeIntervalSince(leftAt) > 60 { locked = true }
+        // The samples reach no computer, so there is nothing to lock.
+        if appLockOn, !isDemo, let leftAt, Date().timeIntervalSince(leftAt) > 60 { locked = true }
         leftAt = nil
     }
 

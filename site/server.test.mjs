@@ -297,7 +297,7 @@ test('a race is shared, shown in both languages, its card served, and deleted by
 test('pages are rendered in English and Turkish with their own titles, links and structured data', async (t) => {
   const { server, call } = await boot();
   t.after(() => server.close());
-  const pages = ['/', '/library', '/privacy', '/download', '/library/review-a-diff', '/library/race-csv'];
+  const pages = ['/', '/library', '/privacy', '/support', '/download', '/library/review-a-diff', '/library/race-csv'];
   for (const path of pages) {
     for (const lang of ['en', 'tr']) {
       const url = lang === 'tr' ? (path === '/' ? '/tr/' : `/tr${path}`) : path;
@@ -314,8 +314,9 @@ test('pages are rendered in English and Turkish with their own titles, links and
       for (const l of ['en', 'tr', 'x-default']) assert.match(html, new RegExp(`<link rel="alternate" hreflang="${l}"`), url);
       assert.match(metaOf(html, 'og:url'), /^https:\/\//);
       assert.match(metaOf(html, 'og:image'), /^https:\/\//);
-      // The iPhone app is not public yet, so the site keeps quiet about it. Its App Store entry points at the privacy page, which has to name it.
-      if (/\/privacy$/.test(url)) assert.match(html, /iPhone/, `${url} covers the iPhone app`);
+      // The iPhone app is not public yet, so the site keeps quiet about it. Its App Store entry points at the privacy and support pages, which have to name it.
+      if (/\/support$/.test(url)) assert.match(html, /<meta name="robots" content="noindex">/, `${url} stays out of search`);
+      if (/\/(privacy|support)$/.test(url)) assert.match(html, /iPhone/, `${url} covers the iPhone app`);
       else assert.ok(!/iphone/i.test(html), `${url} does not mention the iPhone`);
       assert.ok(!/\{\{\w+\}\}/.test(html), `${url} has no unfilled placeholders`);
       for (const img of html.match(/<img [^>]*>/g) ?? []) assert.match(img, / alt="/, `${url}: ${img}`);
@@ -488,7 +489,7 @@ test('the Turkish table has every key the pages use', async () => {
   }
   for (const m of readFileSync(join(here, 'render.mjs'), 'utf8').matchAll(/\bt{1,2}\(lang, '([a-z0-9_]+)'/g)) keys.add(m[1]);
   assert.deepEqual([...keys].filter((k) => !(k in tr)), []);
-  for (const page of ['home', 'library', 'privacy', 'download']) {
+  for (const page of ['home', 'library', 'privacy', 'support', 'download']) {
     assert.ok(tr[`meta_${page}_title`].length <= 60, page);
     assert.ok(tr[`meta_${page}_desc`].length >= 120 && tr[`meta_${page}_desc`].length <= 160, page);
   }

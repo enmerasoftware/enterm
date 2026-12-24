@@ -47,12 +47,19 @@ final class PhoneChatFeed: ObservableObject {
         items = parser.items
     }
 
-    private static let demo = [
-        ChatItem(id: 0, role: .user, text: "Tek kutulu projelerde çerçeveyi kaldır."),
-        ChatItem(id: 1, role: .tool, text: "Read Workspace.swift"),
-        ChatItem(id: 2, role: .tool, text: "Edit CanvasView.swift"),
-        ChatItem(id: 3, role: .assistant, text: "Çerçeve artık yalnız birden çok kutu olduğunda çiziliyor. **Testler geçti.**"),
-    ]
+    /// Read when it is shown, so it is in the language the person has chosen.
+    private static var demo: [ChatItem] {
+        [
+            ChatItem(id: 0, role: .user, text: L("Ödeme sayfası telefonda yavaş açılıyor. Nedenini bul.")),
+            ChatItem(id: 1, role: .tool, text: "Read Checkout.tsx"),
+            ChatItem(id: 2, role: .tool, text: "Bash npm run build"),
+            ChatItem(id: 3, role: .assistant, text: L("Neden ürün görselleri: sayfa açılırken hepsi tam boyda iniyor. Ekrana göre küçültüp sırası gelince yükleyebilirim.")),
+            ChatItem(id: 4, role: .user, text: L("Tamam, düzelt ve testleri çalıştır.")),
+            ChatItem(id: 5, role: .tool, text: "Edit ProductImage.tsx"),
+            ChatItem(id: 6, role: .tool, text: "Bash npm test"),
+            ChatItem(id: 7, role: .assistant, text: L("Görseller artık ekrana göre küçülüyor ve sırası gelince yükleniyor. **Testler geçti.** Sepet sayfasına da aynısını uyguluyorum.")),
+        ]
+    }
 }
 
 struct ChatPane: View {

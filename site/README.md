@@ -8,7 +8,7 @@ The website, the Library's community shelf and shared race results, served by on
 | `render.mjs` | Builds the pages: layout, titles and descriptions, canonical and `hreflang` links, Open Graph tags, JSON-LD, the Library list and item pages, race pages, docs, changelog, sitemap |
 | `content.mjs` | Reads what the pages are made from: `library/index.json` (also refreshed from GitHub every 10 minutes; the newer wins), `docs/*.md`, `CHANGELOG.md`, `dates.json`. The site's copy of the docs and changelog leaves the phone out |
 | `markdown.mjs` | A small Markdown renderer for the docs and changelog; everything is escaped |
-| `pages/` | Page templates in English: `layout.html` (head, header, footer) and `home`, `library`, `privacy`, `download`, `404` |
+| `pages/` | Page templates in English: `layout.html` (head, header, footer) and `home`, `library`, `privacy`, `support`, `download`, `404` |
 | `i18n/tr.json` | The Turkish strings: the server fills `data-i18n="key"` (content) and `data-i18n-attr="attr:key"` (attribute) with them; the browser gets the same table as `/js/tr.js` on Turkish pages |
 | `public/` | Static files: `css/`, `js/` (`site.js` shared, `home.js`, `library.js`), `img/` |
 | `admin.html` | `/admin`: review, hide or delete community items, copy one as a `library/prompts/` file; list and delete shared races; the usage totals |
@@ -28,6 +28,7 @@ The website, the Library's community shelf and shared race results, served by on
 | `/race/<id>.png` | The race's card image, cached for a year |
 | `/download`, `/tr/download` | DMG, Homebrew, requirements |
 | `/privacy`, `/tr/privacy` | What the site and its services keep |
+| `/support`, `/tr/support` | Help and contact for the iPhone app's App Store entry; not linked and not indexed until the app is public |
 | `/docs`, `/docs/<page>` | `docs/*.md` (race, timeline, library, design-check, mcp, faq, troubleshooting, architecture), English only; `/tr/docs…` redirects here |
 | `/changelog` | `CHANGELOG.md`, English only |
 | `/sitemap.xml`, `/robots.txt` | Made by the server: pages in both languages with `xhtml:link` alternates, docs, reviewed Library items with `lastmod` |
