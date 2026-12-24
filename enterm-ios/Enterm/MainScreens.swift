@@ -63,7 +63,9 @@ struct MainTabs: View {
     var body: some View {
         VStack(spacing: Space.none) {
             ConnectionBanner()
-            if let route = model.route.last {
+            if !model.allows(place) {
+                ProScreen()
+            } else if let route = model.route.last {
                 RouteScreen(route: route)
             } else if let number = model.openSession, let info = model.sessions.first(where: { $0.number == number }) {
                 SessionScreen(info: info)
@@ -78,14 +80,23 @@ struct MainTabs: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .swipeBack()
         .background(Palette.bg)
-        .sheet(isPresented: Binding(get: { approvalInSheet != nil }, set: { if !$0 { model.sheetApproval = nil } })) {
-            if let approvalInSheet, let approval = approvalInSheet.pendingApproval {
+        .sheet(isPresented: Binding(get: { model.proOpen || approvalInSheet != nil }, set: { if !$0 { model.sheetApproval = nil; model.proOpen = false } })) {
+            if model.proOpen {
+                ProScreen(sheet: true).environmentObject(model).presentationDetents([.large]).presentationDragIndicator(.visible)
+            } else if let approvalInSheet, let approval = approvalInSheet.pendingApproval {
                 ApprovalSheet(info: approvalInSheet, approval: approval, height: $sheetHeight)
                     .environmentObject(model)
                     .presentationDetents([.height(sheetHeight)])
                     .presentationDragIndicator(.visible)
             }
         }
+    }
+
+    /// The part of the app that is on the screen now.
+    private var place: PhonePart {
+        if let route = model.route.last { return route.part }
+        if model.openSession != nil { return .session }
+        return model.tab == 1 ? .canvas : (model.tab == 3 ? .settings : .sessionList)
     }
 
     private var approvalInSheet: SessionInfo? {
@@ -348,33 +359,41 @@ struct ApprovalCard: View {
     @EnvironmentObject var model: PhoneModel
     let info: SessionInfo
     let approval: ApprovalRequest
+    private var decides: Bool { model.allows(.decisions) }
 
     var body: some View {
         Card {
             HStack(spacing: Space.s) {
                 ApprovalTitle(name: model.title(info))
                 Spacer(minLength: Space.s)
-                Button { model.route.append(.approval(approval.id)) } label: {
-                    Image(systemName: Icon.next).font(.body.weight(.semibold)).foregroundColor(Palette.text3)
-                        .frame(width: Height.touch, height: Height.touch).contentShape(Rectangle())
+                if decides {
+                    Button { model.route.append(.approval(approval.id)) } label: {
+                        Image(systemName: Icon.next).font(.body.weight(.semibold)).foregroundColor(Palette.text3)
+                            .frame(width: Height.touch, height: Height.touch).contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(L("Ayrıntı"))
                 }
-                .buttonStyle(.plain)
-                .accessibilityLabel(L("Ayrıntı"))
             }
             CommandWell(text: approval.summary)
-            ButtonPair {
-                ActionButton("Reddet", style: .destructive) {
-                    Haptic.warning()
-                    model.decide(id: approval.id, decision: "deny")
+            if decides {
+                ButtonPair {
+                    ActionButton("Reddet", style: .destructive) {
+                        Haptic.warning()
+                        model.decide(id: approval.id, decision: "deny")
+                    }
+                } main: {
+                    ActionButton("İzin Ver", style: .primary) {
+                        Haptic.success()
+                        Approval.allow(id: approval.id)
+                    }
                 }
-            } main: {
-                ActionButton("İzin Ver", style: .primary) {
-                    Haptic.success()
-                    Approval.allow(id: approval.id)
+                if model.connection != .connected {
+                    DimTxt("Bağlantı dönünce gider.")
                 }
-            }
-            if model.connection != .connected {
-                DimTxt("Bağlantı dönünce gider.")
+            } else {
+                ActionButton("Telefondan Yanıtla") { model.proOpen = true }
+                DimTxt("Bilgisayarınızda da yanıtlayabilirsiniz.")
             }
         }
     }
@@ -480,13 +499,17 @@ struct MoreScreen: View {
                         DimTxt("Telefon bu bilgisayara uçtan uca şifreli bağlanır. Oturumlar telefonda çalışmaz, yalnız görünür.")
                     }
 
+                    NavGroup {
+                        NavRow("Enterm Pro", icon: Icon.pro, value: model.isPro ? L("Açık") : nil) { model.route.append(.pro) }
+                    }
+
                     GroupLabel("Çalışma")
                     NavGroup {
-                        NavRow("Kullanım", icon: Icon.usage) { model.route.append(.usage) }
-                        NavRow("Model ve Maliyet", icon: Icon.model) { model.route.append(.cost) }
-                        NavRow("Hesaplar", icon: Icon.account) { model.route.append(.accounts) }
-                        NavRow("Ekip", icon: Icon.team) { model.route.append(.teamDecisions) }
-                        NavRow("Güç Sınırı", icon: Icon.power) { model.route.append(.power) }
+                        NavRow("Kullanım", icon: Icon.usage, locked: !model.allows(.pages)) { model.route.append(.usage) }
+                        NavRow("Model ve Maliyet", icon: Icon.model, locked: !model.allows(.pages)) { model.route.append(.cost) }
+                        NavRow("Hesaplar", icon: Icon.account, locked: !model.allows(.pages)) { model.route.append(.accounts) }
+                        NavRow("Ekip", icon: Icon.team, locked: !model.allows(.pages)) { model.route.append(.teamDecisions) }
+                        NavRow("Güç Sınırı", icon: Icon.power, locked: !model.allows(.pages)) { model.route.append(.power) }
                     }
 
                     GroupLabel(L("Görünüm", context: "ayar"))

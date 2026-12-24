@@ -116,7 +116,7 @@ public enum Icon {
     public static let settings = "gearshape", computer = "desktopcomputer", team = "person.3", decisions = "checklist"
     public static let account = "person", power = "gauge.with.needle", notifications = "bell", theme = "circle.lefthalf.filled", language = "globe", terminal = "terminal"
     public static let changes = "arrow.triangle.branch", browser = "safari", link = "link", messages = "bubble.left.and.bubble.right"
-    public static let folder = "folder", file = "doc", report = "doc.text", model = "cpu"
+    public static let folder = "folder", file = "doc", report = "doc.text", model = "cpu", pro = "star"
     // States
     public static let running = "circle.fill", idle = "circle", needsApproval = "diamond.fill", limit = "square.fill"
     public static let failed = "xmark", done = "checkmark", queued = "clock", winner = "trophy.fill", locked = "lock.fill"
@@ -127,6 +127,6 @@ public enum Icon {
     /// Every symbol, for the test that asks the system whether it knows them.
     public static let all = [menu, close, back, next, open, pick, add, up, down, enter, info, check, canvas, races, approvals, usage, settings,
                              computer, team, decisions, account, power, notifications, theme, language, terminal, changes, browser, link, messages, folder, file,
-                             report, model, running, idle, needsApproval, limit, failed, done, queued, winner, locked, warning, empty, unknown,
+                             report, model, pro, running, idle, needsApproval, limit, failed, done, queued, winner, locked, warning, empty, unknown,
                              working, waiting]
 }

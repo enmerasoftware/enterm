@@ -30,6 +30,7 @@ These three come before any feature:
 | `Sources/CPTY` | A thin `forkpty` wrapper. |
 | `Tests/EntermCoreTests` | Unit tests for the core. |
 | `enterm-ios/` | The iPhone app, its notification extension and widgets. `project.yml` is the source of the Xcode project. |
+| `enterm-ios/Tests` | Tests of the phone app's subscription, against Apple's local test store: `scripts/test-ios.sh <simulator id>`. |
 | `relay/` | The relay server for the phone (Node, no dependencies), with its tests. |
 | `skills/` | Preset skill packs (Video, Software, Image), each a Claude Code plugin. |
 | `Resources/` | `Info.plist`, entitlements, icons, shell integration and the language tables (`en.json`, `en-same.json`, `tr.lproj`). |

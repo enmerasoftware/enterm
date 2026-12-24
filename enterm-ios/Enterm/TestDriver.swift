@@ -112,6 +112,7 @@ enum TestDriver {
                 if let approval = model.waitingApprovals.first?.pendingApproval { model.decide(id: approval.id, decision: "deny") }
             case "token": model.receivedToken(rest)
             case "theme": model.theme = rest
+            case "pro": model.isPro = rest == "1"
             case "lang": model.language = rest
             case "unlock": Task { await model.unlock() }
             case "guard":

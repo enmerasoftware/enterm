@@ -21,6 +21,7 @@ struct EntermPhoneApp: App {
                 .preferredColorScheme(model.theme == "light" ? .light : (model.theme == "dark" ? .dark : nil))
                 .tint(Palette.fg)
                 .onAppear {
+                    ProStore.shared.start()
                     model.start()
                     LiveStatus.shared.start(model: model)
                 }
@@ -28,6 +29,7 @@ struct EntermPhoneApp: App {
                 .onChange(of: phase) { _, value in
                     if value == .active {
                         model.returnedToFront()
+                        Task { await ProStore.shared.refresh() }
                         UseCount.report()
                     }
                     if value == .background { model.wentToBackground() }
@@ -74,7 +76,10 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
             default:
                 model.route = []
                 model.tab = 0
-                if notice.approvalID != nil {
+                // Without Pro the first screen shows what waits; it does not open on an offer.
+                if !model.allows(.session) {
+                    model.openSession = nil
+                } else if notice.approvalID != nil {
                     model.openSession = nil
                     model.sheetApproval = notice.number
                 } else {
@@ -86,14 +91,15 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
 }
 
 /// The buttons under a notification, in the app's language. Registered again when the language changes.
-enum NotificationActions {
+@MainActor enum NotificationActions {
     static func register() {
         // İzin Ver opens the app, which asks for Face ID, and the answer goes out when the Mac is reachable.
         let allow = UNNotificationAction(identifier: "allow", title: L("İzin Ver"), options: [.foreground, .authenticationRequired])
         let deny = UNNotificationAction(identifier: "deny", title: L("Reddet"), options: [.destructive, .foreground])
         let detail = UNNotificationAction(identifier: "detail", title: L("Ayrıntıyı Gör"), options: [.foreground])
         UNUserNotificationCenter.current().setNotificationCategories([
-            UNNotificationCategory(identifier: "APPROVAL", actions: [allow, deny, detail], intentIdentifiers: []),
+            // Without Pro the decision is taken on the Mac, so the notification offers no button for it.
+            UNNotificationCategory(identifier: "APPROVAL", actions: PhoneModel.shared.allows(.decisions) ? [allow, deny, detail] : [detail], intentIdentifiers: []),
             UNNotificationCategory(identifier: "EVENT", actions: [detail], intentIdentifiers: []),
         ])
     }
@@ -103,6 +109,7 @@ enum Approval {
     /// Permission is given by the person holding the phone. A phone with no lock set has nothing to ask.
     @MainActor static func allow(id: String) {
         Task {
+            guard PhoneModel.shared.allowsOrOffers(.decisions) else { return }
             if PhoneModel.shared.faceIDForApprovals, !(await PhoneAuth.confirm("İzin vermek için doğrulayın.")) { return }
             PhoneModel.shared.decide(id: id, decision: "allow")
         }

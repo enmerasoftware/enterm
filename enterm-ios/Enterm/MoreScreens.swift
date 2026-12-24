@@ -54,11 +54,14 @@ struct NavRow: View {
     let title: String
     var icon: String?
     var value: String?
+    /// Opens with Enterm Pro: a lock stands where the arrow would.
+    var locked = false
     let action: () -> Void
-    init(_ title: String, icon: String? = nil, value: String? = nil, action: @escaping () -> Void) {
+    init(_ title: String, icon: String? = nil, value: String? = nil, locked: Bool = false, action: @escaping () -> Void) {
         self.title = title
         self.icon = icon
         self.value = value
+        self.locked = locked
         self.action = action
     }
     var body: some View {
@@ -68,7 +71,7 @@ struct NavRow: View {
                 Txt(title).multilineTextAlignment(.leading)
                 Spacer(minLength: Space.s)
                 if let value { Txt(value, color: Palette.text2).lineLimit(1) }
-                Image(systemName: Icon.next).font(.footnote.weight(.semibold)).foregroundColor(Palette.text3)
+                Image(systemName: locked ? Icon.locked : Icon.next).font(.footnote.weight(.semibold)).foregroundColor(Palette.text3)
             }
             .padding(.horizontal, Space.l)
             .padding(.vertical, Space.s)
@@ -343,6 +346,7 @@ struct RouteScreen: View {
             case .resumeFailed(let number): ResumeFailedScreen(number: number)
             case .codexLimit(let number): CodexLimitScreen(number: number)
             case .usage: UsageScreen()
+            case .pro: ProScreen()
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)

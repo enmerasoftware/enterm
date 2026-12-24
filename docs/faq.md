@@ -77,7 +77,7 @@ By default, the program itself, exactly as in a plain terminal: the default perm
 
 ### Is the iPhone app required?
 
-No. Everything works on the Mac alone. The phone code in the service (`PhoneCenter`) does nothing until a phone is paired; no relay connection is opened before that.
+No. Everything works on the Mac alone. The phone code in the service (`PhoneCenter`) does nothing until a phone is paired; no relay connection is opened before that. The iPhone app has a free part and a subscription ([phone.md](phone.md#free-and-enterm-pro)); the Mac app is free with every feature.
 
 ### What data leaves my Mac? Is there telemetry?
 

@@ -14,12 +14,14 @@ final class LiveStatus {
 
     func start(model: PhoneModel) {
         guard watching == nil else { return }
+        // One left by an earlier run goes on, instead of a second one beside it.
+        activity = Activity<AgentActivityAttributes>.activities.first
         // Several session messages arrive at once; one update for them is enough.
-        watching = model.$sessions
+        watching = model.$sessions.combineLatest(model.$isPro)
             .debounce(for: .seconds(1), scheduler: DispatchQueue.main)
-            .sink { [weak self, weak model] sessions in
+            .sink { [weak self, weak model] sessions, _ in
                 guard let self, let model else { return }
-                self.apply(sessions, mac: model.peerName)
+                if model.allows(.liveStatus) { self.apply(sessions, mac: model.peerName) } else { self.end() }
             }
     }
 

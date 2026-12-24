@@ -11,6 +11,14 @@ Downloads and the signed update feed for every version are on the
 
 ## [Unreleased]
 
+### Added
+
+- iPhone: Enterm Pro, a monthly subscription bought through the App Store. Pairing, the session list and notifications are free; opening a session, answering requests, starting work, the canvas, races, team, usage and the Lock Screen status need Pro. The Mac app stays free, with every feature. [What is free and what is not](docs/phone.md#free-and-enterm-pro).
+
+### Fixed
+
+- iPhone: opening the app again no longer leaves a second status on the Lock Screen beside the first.
+
 ## [0.1.12] - 2026-12-24
 
 ### Fixed

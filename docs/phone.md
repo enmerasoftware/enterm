@@ -8,6 +8,7 @@ The phone is optional. Nothing related to it runs on the Mac until a phone has b
 
 **On this page**
 
+- [Free and Enterm Pro](#free-and-enterm-pro)
 - [How it connects](#how-it-connects)
 - [Pairing](#pairing)
 - [Encryption on every connection](#encryption-on-every-connection)
@@ -20,6 +21,24 @@ The phone is optional. Nothing related to it runs on the Mac until a phone has b
 - [Data stored on each side](#data-stored-on-each-side)
 - [Unpairing](#unpairing)
 - [Self-hosting the relay](#self-hosting-the-relay)
+
+## Free and Enterm Pro
+
+The Mac app is free. The phone app is a free download with a small free part; everything else opens with **Enterm Pro**, a monthly subscription bought inside the app through the App Store.
+
+| Free | Enterm Pro |
+| --- | --- |
+| Pairing with a Mac | Opening a session: its conversation, its terminal, writing to it, closing it |
+| The list of sessions, what each did last and how it is doing | Allowing and denying from the phone, also from a notification |
+| Notifications that a session needs you | Starting sessions from the phone |
+| Settings, app lock, sample screens | Canvas, races, team, changes, browser, accounts, usage and cost |
+| | The Live Activity on the Lock Screen |
+
+The Mac loses nothing without it: every request can be answered there.
+
+One table decides which part is which, `PhonePart` in `Sources/EntermCore/PhonePlan.swift`. The screens ask it, and so does everything the phone sends, so a phone without Pro sends the Mac nothing but its greeting, its push token and the question what waits. A place that needs Pro shows the offer where its content would be, and shows the content as soon as Pro is on.
+
+The subscription is StoreKit's (`enterm-ios/Enterm/Pro.swift`): the phone asks Apple whether it is active when the app starts, when it comes back to the front, when Apple reports a change and when the paid month ends. Neither the Mac, the relay nor Enterm's server is told. `scripts/test-ios.sh <simulator id>` buys, refunds and ends it against Apple's local test store.
 
 ## How it connects
 
@@ -133,7 +152,7 @@ Requirements and limits:
 
 ## Approvals and Face ID
 
-An approval request shows on the phone's first screen, inside the session, and as a notification with **Allow**, **Deny** and **See Details** actions.
+An approval request shows on the phone's first screen, inside the session, and as a notification with **Allow**, **Deny** and **See Details** actions. Answering from the phone needs [Enterm Pro](#free-and-enterm-pro); without it the request is shown, and answered on the Mac.
 
 - **Allow** asks for Face ID, Touch ID or the passcode first (`LAContext`, `deviceOwnerAuthentication`) while **Face ID for Approvals** is on (the default). The notification action also requires the device to be unlocked.
 - **Deny** never asks.
@@ -148,7 +167,7 @@ The phone also asks for authentication before actions that widen what an agent c
 
 ## Live Activity
 
-While at least one agent on the Mac is working or waiting for approval, the app keeps one Live Activity on the Lock Screen and in the Dynamic Island (`enterm-ios/Enterm/LiveStatus.swift`, `EntermWidgets`): the Mac's name, how many agents are working, how many are waiting, and the session that needs you (or the one working longest) with its status. The session comes first and large; the counts stand beside it once there is more than one agent. It ends when nothing is working or waiting.
+With [Enterm Pro](#free-and-enterm-pro), while at least one agent on the Mac is working or waiting for approval, the app keeps one Live Activity on the Lock Screen and in the Dynamic Island (`enterm-ios/Enterm/LiveStatus.swift`, `EntermWidgets`): the Mac's name, how many agents are working, how many are waiting, and the session that needs you (or the one working longest) with its status. The session comes first and large; the counts stand beside it once there is more than one agent. It ends when nothing is working or waiting.
 
 iOS lets the app update it only while the app is running. Once the app is suspended, the Live Activity stays as it was until the app returns; after 15 minutes its time is labelled "Last Known". Updates pushed from the Mac through APNs while the phone sleeps are not implemented yet.
 
@@ -171,7 +190,7 @@ Diffs sent to the phone are cut at 200,000 characters; the browser picture is a 
 | Mac, `~/Library/Application Support/Enterm/devices.json` | Each phone's name, relay URL, pairing key, pairing date, last seen time and APNs token | File mode `0600` |
 | iPhone Keychain (service `tr.com.enmera.enterm`, account `paired-mac`) | The Mac's name, relay URL and pairing key | `AfterFirstUnlockThisDeviceOnly`, shared with the notification extension through a Keychain access group; not synced to other devices |
 | iPhone caches, `last-sessions.json` | The last known session list, so the app has something to show before it connects | Removed when you unpair |
-| iPhone `UserDefaults` | Theme, language, Face ID for Approvals, App Lock | |
+| iPhone `UserDefaults` | Theme, language, Face ID for Approvals, App Lock, whether Enterm Pro was on at the last look | |
 | Relay | Nothing persistent | In memory: rooms and push timestamps |
 
 On the Mac the pairing keys are in a file, not the Keychain. The maintainer notes explain why: an unsigned service would show a Keychain password prompt on every access. Moving the keys into the Keychain in signed builds is planned ([MAINTAINERS.md](MAINTAINERS.md#telefon-aktarımı-açılmadan-önce), Turkish).

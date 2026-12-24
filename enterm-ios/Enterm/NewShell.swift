@@ -107,7 +107,7 @@ struct HomeScreen: View {
         .pinned(.bottom) {
             VStack(spacing: Space.none) {
                 problems
-                composer
+                if model.allows(.start) { composer } else { ProBar() }
             }
             .padding(.vertical, Space.s)
         }
@@ -186,8 +186,13 @@ struct HomeScreen: View {
     private var welcome: some View {
         VStack(spacing: Space.m) {
             Sign()
-            Txt("Ne Başlatalım?", style: .title, weight: .bold)
-            Txt("İşi aşağıya yazın. Bilgisayarınızda başlar, burada izlersiniz.", color: Palette.text2).multilineTextAlignment(.center)
+            if model.allows(.start) {
+                Txt("Ne Başlatalım?", style: .title, weight: .bold)
+                Txt("İşi aşağıya yazın. Bilgisayarınızda başlar, burada izlersiniz.", color: Palette.text2).multilineTextAlignment(.center)
+            } else {
+                Txt("Açık Oturum Yok", style: .title, weight: .bold)
+                Txt("Bilgisayarınızda açtığınız oturumlar burada görünür.", color: Palette.text2).multilineTextAlignment(.center)
+            }
         }
         .padding(.horizontal, Space.xxl)
     }

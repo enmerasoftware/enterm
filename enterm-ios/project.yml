@@ -10,7 +10,7 @@ packages:
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "0.1.11"
+    MARKETING_VERSION: "0.1.12"
     # iPhone only for now: an iPad build must allow every orientation and bring its own screenshots.
     TARGETED_DEVICE_FAMILY: "1"
     CURRENT_PROJECT_VERSION: "1"
@@ -89,6 +89,21 @@ targets:
             CFBundleURLSchemes: [enterm]
         UIBackgroundModes: [remote-notification]
         NSSupportsLiveActivities: true
+  # Enterm Pro against Apple's local test store. Runs inside the app: scripts/test-ios.sh <simulator id>
+  EntermPhoneTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: Tests
+    dependencies:
+      - target: Enterm
+      - target: EntermCore
+        embed: false
+      - sdk: StoreKitTest.framework
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: tr.com.enmera.enterm.ios.tests
   EntermWidgets:
     type: app-extension
     platform: iOS
@@ -173,3 +188,11 @@ targets:
         NSExtension:
           NSExtensionPointIdentifier: com.apple.usernotifications.service
           NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).NotificationService
+schemes:
+  EntermPhoneTests:
+    build:
+      targets:
+        Enterm: all
+        EntermPhoneTests: [test]
+    test:
+      targets: [EntermPhoneTests]

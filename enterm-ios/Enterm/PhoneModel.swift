@@ -33,6 +33,7 @@ enum PhoneRoute: Hashable {
     case codexLimit(UInt32)
     case usage
     case races
+    case pro
 }
 
 /// The phone's view of the Mac. Sessions run there, this only shows them.
@@ -84,7 +85,7 @@ final class PhoneModel: ObservableObject {
     @Published private(set) var lastKnownAt: Date?
     @Published var pairing = Pairing.none
     @Published var tab = 0 {
-        didSet { if tab == 1, oldValue != 1 { UseCount.note(.canvas) } }
+        didSet { if tab == 1, oldValue != 1, allows(.canvas) { UseCount.note(.canvas) } }
     }
     /// The session whose decision is open in the sheet.
     @Published var sheetApproval: UInt32?
@@ -99,10 +100,39 @@ final class PhoneModel: ObservableObject {
         locked = false
     }
 
+    /// Whether Enterm Pro is on. `ProStore` sets it from Apple's answer; the last answer is kept, so a subscriber
+    /// never sees the offer while the app starts.
+    @Published var isPro = UserDefaults.standard.bool(forKey: "pro") {
+        didSet {
+            UserDefaults.standard.set(isPro, forKey: "pro")
+            NotificationActions.register()
+            if isPro { proOpen = false }
+        }
+    }
+    /// The offer, risen over the screen the person is on.
+    @Published var proOpen = false
+
+    /// Whether this part is open to the person. The samples are: they show what the app is, without a Mac behind them.
+    func allows(_ part: PhonePart) -> Bool {
+        if isPro || !part.needsPro { return true }
+#if DEBUG
+        // To look at the samples as someone without Pro sees their own sessions.
+        if ProcessInfo.processInfo.environment["ENTERM_SAMPLES_LOCKED"] != nil { return false }
+#endif
+        return isDemo
+    }
+
+    /// The same, for something the person is about to do: when it needs Pro, the offer opens and nothing is sent.
+    func allowsOrOffers(_ part: PhonePart) -> Bool {
+        if allows(part) { return true }
+        proOpen = true
+        return false
+    }
+
     @Published var openSession: UInt32?
     @Published var missingProgram: String?
     @Published var route: [PhoneRoute] = [] {
-        didSet { if route.count > oldValue.count { UseCount.note(route.last?.usage) } }
+        didSet { if route.count > oldValue.count, let last = route.last, allows(last.part) { UseCount.note(last.usage) } }
     }
     @Published var startProblem: String?
     @Published var showQueuedNote = false
@@ -179,6 +209,7 @@ final class PhoneModel: ObservableObject {
             case "races": route = [.races]
             case "sheet": sheetApproval = 1
             case "terminal": openSession = 2
+            case "pro": route = [.pro]
             default: break
             }
         }
@@ -460,7 +491,7 @@ final class PhoneModel: ObservableObject {
     }
 
     func attach(_ number: UInt32) {
-        guard !attached.contains(number) else { return }
+        guard allows(.session), !attached.contains(number) else { return }
         attached.insert(number)
         if isDemo {
             host(for: number).view.feed(text: Self.demoTerminal)
@@ -482,13 +513,14 @@ final class PhoneModel: ObservableObject {
     }
 
     func input(_ number: UInt32, _ bytes: Data) {
+        guard allows(.session) else { return }
         link?.send(WireFrame.session(.input, number: number, bytes: bytes).encoded())
     }
 
     /// Something said to the program in a session. Text and Enter go separately, the way a person types:
     /// a program may take a burst for a paste and leave it unsent. False when there is no link to carry it.
     func say(_ number: UInt32, _ text: String) -> Bool {
-        guard connection == .connected, !text.isEmpty else { return false }
+        guard allows(.session), connection == .connected, !text.isEmpty else { return false }
         input(number, Data(text.utf8))
         Task {
             try? await Task.sleep(nanoseconds: 80_000_000)
@@ -502,6 +534,7 @@ final class PhoneModel: ObservableObject {
     @discardableResult
     func start(tool: ToolKind, name: String = "", folder: String = "", account: String = "", template: String = "", model: String = "", effort: String = "", prompt: String = "") async -> Bool {
         startProblem = nil
+        guard allowsOrOffers(.start) else { return false }
         if PhoneGuard.needsConfirmation(startingTool: tool), !(await PhoneAuth.confirm("\(tool.title) başlatmak için doğrulayın.")) { return false }
         let args = ["tool": tool.rawValue, "name": name, "folder": folder, "account": account, "template": template, "model": model, "effort": effort, "prompt": prompt]
         switch await call(PhoneCall("start", args: args), as: PhoneStart.self) {
@@ -528,6 +561,7 @@ final class PhoneModel: ObservableObject {
     /// A question to the window on the Mac. It may take a moment when the window has to open first.
     func call<T: Decodable>(_ call: PhoneCall, as type: T.Type) async -> Result<T, PhoneProblem> {
         if isDemo { return Self.demoAnswer(call, as: type) }
+        guard allows(PhonePart(call: call.name)) else { return .failure(PhoneProblem(message: "Bu bölüm Enterm Pro ile açılır.")) }
         guard connection == .connected else { return .failure(PhoneProblem(message: "Bilgisayara bağlı değilsiniz.")) }
         guard let text = try? String(decoding: JSONEncoder().encode(call), as: UTF8.self) else { return .failure(PhoneProblem(message: "İstek hazırlanamadı.")) }
         var message = WireMessage(op: "appCall")
@@ -540,6 +574,7 @@ final class PhoneModel: ObservableObject {
     }
 
     func close(_ number: UInt32) {
+        guard allows(.session) else { return }
         var message = WireMessage(op: "kill")
         message.number = number
         send(message)
@@ -547,7 +582,7 @@ final class PhoneModel: ObservableObject {
 
     /// The next piece of a session's conversation, from where the last one ended. Nil when the Mac has none.
     func chat(_ number: UInt32, from offset: Int64?) async -> (text: String, offset: Int64, reset: Bool)? {
-        guard connection == .connected else { return nil }
+        guard allows(.session), connection == .connected else { return nil }
         var message = WireMessage(op: "chat")
         message.number = number
         message.offset = offset
@@ -588,6 +623,7 @@ final class PhoneModel: ObservableObject {
     }
 
     func decide(id: String, decision: String) {
+        guard allowsOrOffers(.decisions) else { return }
         UseCount.note(.approvals)
         guard connection == .connected else {
             pendingDecisions.append((id, decision))

@@ -1,0 +1,35 @@
+{
+  "identifier" : "7E1A9C40",
+  "nonRenewingSubscriptions" : [],
+  "products" : [],
+  "settings" : { "_locale" : "tr", "_storefront" : "TUR" },
+  "subscriptionGroups" : [
+    {
+      "id" : "22750837",
+      "localizations" : [],
+      "name" : "Enterm Pro",
+      "subscriptions" : [
+        {
+          "adHocOffers" : [],
+          "codeOffers" : [],
+          "displayPrice" : "99.00",
+          "familyShareable" : false,
+          "groupNumber" : 1,
+          "internalID" : "6851641080",
+          "introductoryOffer" : null,
+          "localizations" : [
+            { "description" : "Telefondan izin verin, yazın ve oturumları yönetin.", "displayName" : "Enterm Pro", "locale" : "tr" },
+            { "description" : "Approve, write and run your sessions from your phone.", "displayName" : "Enterm Pro", "locale" : "en_US" }
+          ],
+          "productID" : "tr.com.enmera.enterm.pro.monthly",
+          "recurringSubscriptionPeriod" : "P1M",
+          "referenceName" : "Enterm Pro Monthly",
+          "subscriptionGroupID" : "22750837",
+          "type" : "RecurringSubscription",
+          "winbackOffers" : []
+        }
+      ]
+    }
+  ],
+  "version" : { "major" : 4, "minor" : 0 }
+}
