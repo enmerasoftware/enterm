@@ -8,6 +8,15 @@ struct EntermPhoneApp: App {
     @Environment(\.scenePhase) private var phase
     @StateObject private var model = PhoneModel.shared
 
+    /// Apple ties the app to a store on the first question. The tests put up their own store, so there they ask first.
+    private static var underTest: Bool {
+#if DEBUG
+        ProcessInfo.processInfo.environment.keys.contains { $0.hasPrefix("XCTest") }
+#else
+        false
+#endif
+    }
+
     var body: some Scene {
         WindowGroup {
             LockGate()
@@ -21,7 +30,7 @@ struct EntermPhoneApp: App {
                 .preferredColorScheme(model.theme == "light" ? .light : (model.theme == "dark" ? .dark : nil))
                 .tint(Palette.fg)
                 .onAppear {
-                    ProStore.shared.start()
+                    if !Self.underTest { ProStore.shared.start() }
                     model.start()
                     LiveStatus.shared.start(model: model)
                 }
@@ -29,7 +38,7 @@ struct EntermPhoneApp: App {
                 .onChange(of: phase) { _, value in
                     if value == .active {
                         model.returnedToFront()
-                        Task { await ProStore.shared.refresh() }
+                        ProStore.shared.returnedToFront()
                         UseCount.report()
                     }
                     if value == .background { model.wentToBackground() }

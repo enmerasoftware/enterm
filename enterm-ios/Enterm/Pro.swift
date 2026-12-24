@@ -29,6 +29,11 @@ final class ProStore: ObservableObject {
         Task { await refresh() }
     }
 
+    func returnedToFront() {
+        guard listening != nil else { return }
+        Task { await refresh() }
+    }
+
     /// Whether this Apple account has Pro right now. Works without a connection too: the phone keeps Apple's signed answer.
     func refresh() async {
         var on = false
