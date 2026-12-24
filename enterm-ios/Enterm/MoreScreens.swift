@@ -354,6 +354,7 @@ struct RouteScreen: View {
 struct DetailsScreen: View {
     @EnvironmentObject var model: PhoneModel
     let number: UInt32
+    @State private var closing = false
     var body: some View {
         VStack(spacing: Space.none) {
             RouteHeader(back: "Oturum", trailing: "Ayrıntılar")
@@ -391,12 +392,20 @@ struct DetailsScreen: View {
                             NavRow("Mesajlar", icon: Icon.messages) { model.route.append(.messages(number)) }
                             if info.tool != .terminal { NavRow("Yetki Kartı", icon: Icon.approvals) { model.route.append(.card(number)) } }
                         }
-                        ActionButton("Oturumu Kapat", style: .destructive) {
-                            model.close(number)
-                            model.route = []
-                            model.openSession = nil
-                        }
-                        .padding(.top, Space.s)
+                        ActionButton("Oturumu Kapat", style: .destructive) { closing = true }
+                            .disabled(model.connection != .connected)
+                            .padding(.top, Space.s)
+                            // The same question as on the Mac: one tap must not end running work.
+                            .confirmationDialog(L("\(model.title(info)) Kapatılsın mı?"), isPresented: $closing, titleVisibility: .visible) {
+                                Button(L("Oturumu Kapat"), role: .destructive) {
+                                    model.close(number)
+                                    model.route = []
+                                    model.openSession = nil
+                                }
+                                Button(L("Vazgeç"), role: .cancel) {}
+                            } message: {
+                                Text("Çalışan program da kapanır. Konuşma programın kendi geçmişinde kalır.")
+                            }
                     }
                     .page()
                 }
@@ -472,11 +481,9 @@ struct ChangesScreen: View {
                         InputField(placeholder: "Not yazın", text: $note)
                         Txt("Oturuma sizin yazınız olarak gider.", color: Palette.text2, style: .subheadline).padding(.horizontal, Space.xs)
                         ActionButton("Gönder", style: .primary) {
-                            guard !note.isEmpty else { return }
-                            model.input(number, Data((note + "\r").utf8))
-                            note = ""
+                            if model.say(number, note.trimmingCharacters(in: .whitespacesAndNewlines)) { note = "" }
                         }
-                        .disabled(note.isEmpty)
+                        .disabled(model.connection != .connected || note.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                     }
                     .page()
                 }
@@ -859,20 +866,26 @@ struct PermissionCardScreen: View {
 struct LimitScreen: View {
     @EnvironmentObject var model: PhoneModel
     let number: UInt32
+    @State private var problem: String?
     var body: some View {
         VStack(spacing: Space.none) {
             RouteHeader(back: "Oturum", trailing: "■ Limit Doldu")
-            Loaded(call: PhoneCall("limitChoices", number: number), type: [PhoneChoice].self) { choices, _ in
+            Loaded(call: PhoneCall("limitChoices", number: number), type: [PhoneChoice].self) { choices, reload in
                 ScrollView {
                     VStack(alignment: .leading, spacing: Space.m) {
                         DimTxt("İş kaybolmadı, oturum bekliyor.")
+                        if let problem { Txt(problem, color: Palette.err, style: .subheadline) }
                         ForEach(choices) { choice in
                             ChoiceCard(title: choice.title, note: choice.note) {
                                 Task {
-                                    let result = await model.confirmedCall("Hesap değişimi için doğrulayın.", PhoneCall("limitRun", args: ["index": String(choice.id)]), as: PhoneNothing.self)
-                                    if case .success = result {
+                                    let result = await model.confirmedCall("Hesap değişimi için doğrulayın.", PhoneCall("limitRun", number: number, args: ["index": String(choice.id), "title": choice.title]), as: PhoneNothing.self)
+                                    switch result {
+                                    case .success:
                                         model.route = []
                                         model.openSession = nil
+                                    case .failure(let error):
+                                        problem = error.message
+                                        reload()
                                     }
                                 }
                             }
@@ -1167,7 +1180,7 @@ struct TeamRosterScreen: View {
                                 InputField(placeholder: "Ad", text: $member.name)
                                 InputField(placeholder: "Rol", text: $member.role)
                                 Choice(options: [(ToolKind.claude, "Claude"), (ToolKind.codex, "Codex")], value: $member.tool)
-                                InputField(placeholder: "Model", text: $member.model)
+                                if member.tool == .claude { InputField(placeholder: "Model", text: $member.model) }
                                 MenuRow(title: "Yetki", value: member.template.title, options: PermissionTemplate.allCases.map { item in (item.title, { member.template = item }) })
                                     .background(Palette.fill)
                                     .cornerRadius(Radius.control)
@@ -1206,7 +1219,7 @@ struct TeamRosterScreen: View {
     }
     /// A member without a model of its own runs on the account's default; nothing is said about it then.
     private func summary(_ member: TeamMember) -> String {
-        [member.tool.title, member.model, L("Kart: \(member.template.title)")].filter { !$0.isEmpty }.joined(separator: " · ")
+        [member.tool.title, member.tool == .claude ? member.model : "", L("Kart: \(member.template.title)")].filter { !$0.isEmpty }.joined(separator: " · ")
     }
 
     private func build() {
@@ -1526,19 +1539,26 @@ struct LimitOpenedScreen: View {
 struct ResumeFailedScreen: View {
     @EnvironmentObject var model: PhoneModel
     let number: UInt32
+    @State private var problem: String?
     var body: some View {
         VStack(spacing: Space.none) {
             RouteHeader(back: "Onaylar", trailing: "■ Durdu")
-            Loaded(call: PhoneCall("resumeChoices", number: number), type: [PhoneChoice].self) { choices, _ in
+            Loaded(call: PhoneCall("resumeChoices", number: number), type: [PhoneChoice].self) { choices, reload in
                 ScrollView {
                     VStack(alignment: .leading, spacing: Space.m) {
                         Txt(model.session(number).map { model.title($0) } ?? "Oturum", bold: true).lineLimit(1)
                         DimTxt("Konuşma bu hesapta açılmadı. İş kaybolmadı.")
+                        if let problem { Txt(problem, color: Palette.err, style: .subheadline) }
                         ForEach(choices) { choice in
                             ChoiceCard(title: choice.title, note: choice.note) {
                                 Task {
-                                    let result = await model.confirmedCall("Devam etmek için doğrulayın.", PhoneCall("resumeRun", number: number, args: ["index": String(choice.id)]), as: PhoneNothing.self)
-                                    if case .success = result { model.route = [] }
+                                    let result = await model.confirmedCall("Devam etmek için doğrulayın.", PhoneCall("resumeRun", number: number, args: ["index": String(choice.id), "title": choice.title]), as: PhoneNothing.self)
+                                    switch result {
+                                    case .success: model.route = []
+                                    case .failure(let error):
+                                        problem = error.message
+                                        reload()
+                                    }
                                 }
                             }
                         }

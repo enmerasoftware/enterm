@@ -76,6 +76,7 @@ struct MainTabs: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .swipeBack()
         .background(Palette.bg)
         .sheet(isPresented: Binding(get: { approvalInSheet != nil }, set: { if !$0 { model.sheetApproval = nil } })) {
             if let approvalInSheet, let approval = approvalInSheet.pendingApproval {
@@ -309,7 +310,7 @@ struct SessionScreen: View {
                 .font(.subheadline.weight(.medium))
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
-                .foregroundColor(on ? Palette.text1 : Palette.text1)
+                .foregroundColor(Palette.text1)
                 .frame(maxWidth: .infinity, minHeight: Height.touch)
                 .background(on ? Palette.fillSelected : Palette.fill)
                 .cornerRadius(Radius.control)
@@ -329,7 +330,7 @@ struct SessionScreen: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(label)
+        .accessibilityLabel(L(label))
     }
 }
 

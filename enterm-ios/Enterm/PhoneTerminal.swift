@@ -48,10 +48,21 @@ final class PhoneTerminal: NSObject, TerminalViewDelegate {
             replaying = true
             view.feed(byteArray: ArraySlice([UInt8](ZshMark.strip(bytes))))
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { [weak self] in self?.replaying = false }
+            drawAll()
         } else {
             view.feed(byteArray: ArraySlice(bytes))
         }
         onOutput?()
+    }
+
+    /// Coming back to a session, SwiftTerm sometimes draws the cursor alone: the old output arrived while the view was
+    /// between two windows. So the whole picture is asked for again once the output is in, and later for a slow start.
+    /// First SwiftTerm takes a new picture of the text, then the view paints it: painting alone repeats the old one.
+    private func drawAll() {
+        for delay in [0.08, 0.35, 0.9] {
+            DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in self?.view.requestRedraw() }
+            DispatchQueue.main.asyncAfter(deadline: .now() + delay + 0.06) { [weak self] in self?.view.setNeedsDisplay() }
+        }
     }
 
     func setGrid(cols: Int, rows: Int) {
@@ -68,6 +79,16 @@ final class PhoneTerminal: NSObject, TerminalViewDelegate {
         let cellHeight = optimal.height / CGFloat(drawn.rows)
         // A point over the exact size, never a whole cell, so SwiftTerm counts the same columns and rows.
         return CGSize(width: ceil(CGFloat(grid.cols) * cellWidth) + 1, height: ceil(CGFloat(grid.rows) * cellHeight) + 1)
+    }
+
+    /// Where the text on the screen ends, from the top of the grid. A new terminal has a few lines at the top and
+    /// nothing under them; the end of the grid would show an empty black screen.
+    func textBottom() -> CGFloat? {
+        guard let size = gridSize(), let grid else { return nil }
+        let rows = view.visibleRowsText(0..<grid.rows)
+        let last = rows.lastIndex { !$0.allSatisfy(\.isWhitespace) } ?? 0
+        // One row more: the cursor may already stand on the next, empty line.
+        return size.height * CGFloat(min(last + 2, grid.rows)) / CGFloat(grid.rows)
     }
 
     func press(_ text: String) {
@@ -106,10 +127,11 @@ final class PhoneTerminal: NSObject, TerminalViewDelegate {
     func iTermContent(source: TerminalView, content: ArraySlice<UInt8>) {}
 }
 
-/// The Mac's grid on a surface that scrolls both ways. It follows the newest line unless the person scrolled away.
+/// The Mac's grid on a surface that scrolls both ways. It follows the last written line unless the person scrolled away.
 final class TerminalScroller: UIScrollView, UIScrollViewDelegate {
     let terminal: PhoneTerminal
     private var following = true
+    private var waiting = false
 
     init(terminal: PhoneTerminal) {
         self.terminal = terminal
@@ -121,7 +143,7 @@ final class TerminalScroller: UIScrollView, UIScrollViewDelegate {
         terminal.view.translatesAutoresizingMaskIntoConstraints = true
         addSubview(terminal.view)
         terminal.onLayout = { [weak self] in self?.setNeedsLayout() }
-        terminal.onOutput = { [weak self] in self?.follow() }
+        terminal.onOutput = { [weak self] in self?.followSoon() }
     }
 
     required init?(coder: NSCoder) { nil }
@@ -134,21 +156,36 @@ final class TerminalScroller: UIScrollView, UIScrollViewDelegate {
         let frame = CGRect(x: inset, y: 0, width: size.width, height: size.height)
         if terminal.view.frame != frame { terminal.view.frame = frame }
         let content = CGSize(width: size.width + inset * 2, height: size.height)
-        if contentSize != content {
-            contentSize = content
-            follow()
+        if contentSize != content { contentSize = content }
+        // Also when only the room changed: the keyboard came up or went away.
+        follow()
+    }
+
+    /// The offset at which the last written line sits at the bottom, just above the keys.
+    private var end: CGFloat {
+        let bottom = min((terminal.textBottom() ?? contentSize.height) + 8, contentSize.height)
+        return max(0, bottom - bounds.height + adjustedContentInset.bottom)
+    }
+
+    /// Output is drawn a moment after it arrives, and comes in bursts: one look after each burst is enough.
+    private func followSoon() {
+        guard following, !waiting else { return }
+        waiting = true
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.06) { [weak self] in
+            self?.waiting = false
+            self?.follow()
         }
     }
 
     func follow() {
-        guard following else { return }
-        let bottom = max(0, contentSize.height - bounds.height + adjustedContentInset.bottom)
-        if abs(contentOffset.y - bottom) > 0.5 { contentOffset.y = bottom }
+        guard following, !isDragging, !isDecelerating else { return }
+        let end = end
+        if abs(contentOffset.y - end) > 0.5 { contentOffset.y = end }
     }
 
     func scrollViewDidScroll(_ scrollView: UIScrollView) {
         guard isDragging || isDecelerating else { return }
-        following = contentOffset.y >= contentSize.height - bounds.height + adjustedContentInset.bottom - 24
+        following = abs(contentOffset.y - end) <= 24
     }
 }
 

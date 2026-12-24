@@ -11,6 +11,25 @@ Downloads and the signed update feed for every version are on the
 
 ## [Unreleased]
 
+## [0.1.10] - 2026-12-24
+
+### Changed
+
+- The iPhone app has a calmer, roomier design: one first screen with what waits for you and what is running, a New Session sheet, larger type and controls, and one design language shared with the Mac ([docs/design.md](docs/design.md)).
+- iPhone: a pull from the left edge goes back one screen, over the terminal too.
+- iPhone: a conversation stays where you are reading when something new comes in; a New Message button takes you to the end.
+- iPhone: closing a session asks first, as on the Mac. Merging a race's winner and dropping a race ask for Face ID.
+- The model of a team member, and the model and effort of a new session on the phone, are offered for Claude Code only. The other programs start with their own settings and ignored what was chosen there. Fable is in the phone's model list.
+
+### Fixed
+
+- When two sessions wait at a limit, a choice made on the phone can no longer act on the other session, or on the dialog open on the Mac. If the choices have changed since the phone showed them, nothing runs and the phone says so.
+- iPhone: a conversation no longer stops updating after the connection drops or the phone sleeps. A question that gets no answer ends after 15 seconds, and a link that looks alive but stays silent is replaced at once.
+- iPhone: the task you typed is kept until the Mac has taken it. Before, it was gone when Face ID was refused, the start failed or another screen was opened. A reply you have not sent yet is kept per session, and nothing is sent while there is no connection.
+- iPhone: a terminal with only a few lines no longer opens on an empty black screen, and returning to a session no longer leaves the terminal blank.
+- iPhone: a note on a change is submitted to the agent instead of sometimes staying in its input line.
+- iPhone: the Face ID prompt, the buttons under a notification and the VoiceOver labels are in the app's language.
+
 ## [0.1.9] - 2026-12-22
 
 ### Fixed

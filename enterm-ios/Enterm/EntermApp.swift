@@ -40,14 +40,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
 #if DEBUG
         Task { @MainActor in TestDriver.start() }
 #endif
-        // İzin Ver opens the app, which asks for Face ID, and the answer goes out when the Mac is reachable.
-        let allow = UNNotificationAction(identifier: "allow", title: "İzin Ver", options: [.foreground, .authenticationRequired])
-        let deny = UNNotificationAction(identifier: "deny", title: "Reddet", options: [.destructive, .foreground])
-        let detail = UNNotificationAction(identifier: "detail", title: "Ayrıntıyı Gör", options: [.foreground])
-        center.setNotificationCategories([
-            UNNotificationCategory(identifier: "APPROVAL", actions: [allow, deny, detail], intentIdentifiers: []),
-            UNNotificationCategory(identifier: "EVENT", actions: [detail], intentIdentifiers: []),
-        ])
+        NotificationActions.register()
         return true
     }
 
@@ -86,6 +79,20 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
                 }
             }
         }
+    }
+}
+
+/// The buttons under a notification, in the app's language. Registered again when the language changes.
+enum NotificationActions {
+    static func register() {
+        // İzin Ver opens the app, which asks for Face ID, and the answer goes out when the Mac is reachable.
+        let allow = UNNotificationAction(identifier: "allow", title: L("İzin Ver"), options: [.foreground, .authenticationRequired])
+        let deny = UNNotificationAction(identifier: "deny", title: L("Reddet"), options: [.destructive, .foreground])
+        let detail = UNNotificationAction(identifier: "detail", title: L("Ayrıntıyı Gör"), options: [.foreground])
+        UNUserNotificationCenter.current().setNotificationCategories([
+            UNNotificationCategory(identifier: "APPROVAL", actions: [allow, deny, detail], intentIdentifiers: []),
+            UNNotificationCategory(identifier: "EVENT", actions: [detail], intentIdentifiers: []),
+        ])
     }
 }
 

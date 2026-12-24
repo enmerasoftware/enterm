@@ -34,7 +34,7 @@ The Mac side lives in the session service, not the window (`Sources/entermd/Phon
 
 Mac and phone never connect to each other directly. Both open a WebSocket to a **relay** and join the same room; the relay forwards binary frames between the two members of a room. The default relay is `wss://enterm.enmeraapps.com`, operated by Enmera; you can change it in **Settings → Phone** (the **Relay Service** row) or run your own ([Self-hosting](#self-hosting-the-relay)).
 
-If the connection drops, each side reconnects after 1 second, doubling the delay up to 60 seconds; returning the phone app to the foreground retries at once. When the Mac is about to sleep, the service tells the phone, which then shows the Mac as sleeping rather than unreachable.
+If the connection drops, each side reconnects after 1 second, doubling the delay up to 60 seconds; returning the phone app to the foreground retries at once. A phone that slept may hold a connection the network has long forgotten: when an open conversation gets no answer from the service within 15 seconds, the phone drops the connection and joins again at once. When the Mac is about to sleep, the service tells the phone, which then shows the Mac as sleeping rather than unreachable.
 
 ## Pairing
 
@@ -133,14 +133,14 @@ Requirements and limits:
 
 ## Approvals and Face ID
 
-An approval request shows on the phone's Approvals tab, inside the session, and as a notification with **Allow**, **Deny** and **See Details** actions.
+An approval request shows on the phone's first screen, inside the session, and as a notification with **Allow**, **Deny** and **See Details** actions.
 
 - **Allow** asks for Face ID, Touch ID or the passcode first (`LAContext`, `deviceOwnerAuthentication`) while **Face ID for Approvals** is on (the default). The notification action also requires the device to be unlocked.
 - **Deny** never asks.
 - If the Mac is not reachable at that moment, the decision is queued and sent when the link is back. A decision only counts if the request is still open on the Mac: the hook waits up to 590 seconds (45 seconds for One-Click Approval on the Open card), after which the program's own prompt is on the Mac's screen.
 - A phone with no passcode set has nothing to ask, and the check passes.
 
-The phone also asks for authentication before actions that widen what an agent can do: starting an agent (not a plain terminal), widening a permission on a card (narrowing never asks), installing a program, adding a link, switching accounts, building a team, starting a queued session, resuming. Turning **Face ID for Approvals** or **App Lock** off asks too; turning them on does not.
+The phone also asks for authentication before actions that widen what an agent can do: starting an agent (not a plain terminal), widening a permission on a card (narrowing never asks), installing a program, adding a link, switching accounts, building a team, starting a queued session, resuming, choosing how to go on at a limit. Merging a race's winner and dropping a race ask as well, because they delete branches and worktrees. Turning **Face ID for Approvals** or **App Lock** off asks too; turning them on does not.
 
 ## App lock
 
@@ -156,7 +156,7 @@ iOS lets the app update it only while the app is running. Once the app is suspen
 
 Directly in the service, a phone may only send these operations (`PhoneCenter.allowedOperations`): `hello`, `create`, `attach`, `detach`, `resize`, `kill`, `remove`, `rename`, `decide`, `list`, `tail`, `stop`, `setPriority`, `chat`, plus terminal input. A `resize` from a phone is ignored: the phone draws the Mac window's grid and scrolls over it, so looking from the phone never changes the Mac's terminal size. Hook events, approval requests, shutdown and the rest stay local.
 
-Everything that lives in the window (accounts, Git changes and diffs, links, permission cards, the browser, the team, the power limit, races, starting programs with the same PATH, account and queue rules as the Mac) goes as an `appCall` to the window (`Sources/EntermApp/PhoneBridge.swift`). If the window is closed, the service opens the app in the background without bringing it forward, and waits up to 8 seconds for it. A call that gets no answer within 15 seconds shows "Computer Didn't Respond".
+Everything that lives in the window (accounts, Git changes and diffs, links, permission cards, the browser, the team, the power limit, races, starting programs with the same PATH, account and queue rules as the Mac) goes as an `appCall` to the window (`Sources/EntermApp/PhoneBridge.swift`). If the window is closed, the service opens the app in the background without bringing it forward, and waits up to 8 seconds for it. A call that gets no answer within 15 seconds shows "Computer Didn't Respond"; one that was open when the link went ends at once.
 
 Diffs sent to the phone are cut at 200,000 characters; the browser picture is a JPEG snapshot 480 points wide, taken only when the phone asks.
 

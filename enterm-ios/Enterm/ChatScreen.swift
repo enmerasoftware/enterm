@@ -60,55 +60,119 @@ struct ChatPane: View {
     let info: SessionInfo
     @StateObject private var feed = PhoneChatFeed()
     @State private var draft = ""
+    /// Whether the newest message is kept in view. Reading further up lets go of it, coming back down takes it up again.
+    @State private var following = true
+    /// Something came in below while the person was reading further up.
+    @State private var unseen = false
     @FocusState private var typing: Bool
+
+    private struct Position: Equatable {
+        var top: CGFloat
+        var height: CGFloat
+        var room: CGFloat
+        var atEnd: Bool { top + height <= room + 80 }
+    }
 
     var body: some View {
         VStack(spacing: Space.none) {
             ScrollViewReader { reader in
-                ScrollView {
-                    LazyVStack(alignment: .leading, spacing: Space.page) {
-                        if feed.items.isEmpty {
-                            DimTxt(feed.missing ? "Konuşma dosyası henüz yok. İlk yanıttan sonra burada görünür." : "Konuşma okunuyor.")
-                                .padding(.top, Space.xl)
-                        }
-                        ForEach(ChatRun.runs(feed.items)) { run in
-                            if run.isTools { ToolSteps(items: run.items) } else { PhoneChatRow(item: run.items[0]) }
-                        }
-                        if info.status == .running {
-                            HStack(spacing: Space.s) {
-                                Circle().fill(Palette.add).frame(width: 6, height: 6)
-                                DimTxt(info.lastActivity ?? "Çalışıyor")
+                GeometryReader { room in
+                    ScrollView {
+                        LazyVStack(alignment: .leading, spacing: Space.page) {
+                            if feed.items.isEmpty {
+                                DimTxt(feed.missing ? "Konuşma dosyası henüz yok. İlk yanıttan sonra burada görünür." : "Konuşma okunuyor.")
+                                    .padding(.top, Space.xl)
                             }
+                            ForEach(ChatRun.runs(feed.items)) { run in
+                                if run.isTools { ToolSteps(items: run.items) } else { PhoneChatRow(item: run.items[0]) }
+                            }
+                            if info.status == .running {
+                                HStack(spacing: Space.s) {
+                                    Circle().fill(Palette.add).frame(width: 6, height: 6)
+                                    DimTxt(info.lastActivity ?? "Çalışıyor")
+                                }
+                            }
+                            Color.clear.frame(height: 1).id("end")
                         }
-                        Color.clear.frame(height: 1).id("end")
+                        .padding(Space.page)
+                        .background(GeometryReader { content in
+                            let frame = content.frame(in: .named("chat"))
+                            let now = Position(top: frame.minY, height: frame.height, room: room.size.height)
+                            Color.clear.onChange(of: now) { old, new in moved(old, new) }
+                        })
                     }
-                    .padding(Space.page)
+                    .coordinateSpace(name: "chat")
+                    .scrollDismissesKeyboard(.interactively)
+                    .onChange(of: feed.items.count) { old, _ in
+                        guard following else { unseen = true; return }
+                        // The first look at a conversation starts at its end, without a ride through all of it.
+                        withAnimation(old == 0 ? nil : .easeOut(duration: 0.2)) { reader.scrollTo("end", anchor: .bottom) }
+                    }
+                    .onChange(of: room.size.height) { _, _ in if following { reader.scrollTo("end", anchor: .bottom) } }
+                    .onAppear { reader.scrollTo("end", anchor: .bottom) }
+                    .overlay(alignment: .bottom) {
+                        if !following {
+                            ToNewest(unseen: unseen) {
+                                following = true
+                                unseen = false
+                                withAnimation(.easeOut(duration: 0.25)) { reader.scrollTo("end", anchor: .bottom) }
+                            }
+                            .padding(.bottom, Space.s)
+                        }
+                    }
                 }
-                .scrollDismissesKeyboard(.interactively)
-                .onChange(of: feed.items.count) { _ in withAnimation(.easeOut(duration: 0.2)) { reader.scrollTo("end", anchor: .bottom) } }
-                .onAppear { reader.scrollTo("end", anchor: .bottom) }
             }
             inputBar
         }
         .background(Palette.bg)
-        .onAppear { feed.start(info.number, model: model) }
+        .onAppear {
+            draft = model.chatDrafts[info.number] ?? ""
+            feed.start(info.number, model: model)
+        }
+        .onChange(of: draft) { _, text in model.chatDrafts[info.number] = text.isEmpty ? nil : text }
         .onDisappear { feed.stop() }
     }
 
+    /// Only the person's own scrolling lets go of the newest message; new text and the keyboard do not.
+    private func moved(_ old: Position, _ new: Position) {
+        guard old.height == new.height, old.room == new.room else { return }
+        following = new.atEnd
+        if following { unseen = false }
+    }
+
     private var inputBar: some View {
+        // Without a link nothing is sent and nothing is lost: the words wait in the line.
         WritingLine(placeholder: "Yanıt yazın", text: $draft, typing: $typing, sendLabel: "Gönder",
-                    canSend: !draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, send: send) { EmptyView() } leading: { EmptyView() }
+                    canSend: model.connection == .connected && !draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, send: send) { EmptyView() } leading: { EmptyView() }
             .padding(.vertical, Space.s)
     }
 
     private func send() {
-        let text = draft.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !text.isEmpty else { return }
+        guard model.say(info.number, draft.trimmingCharacters(in: .whitespacesAndNewlines)) else { return }
         draft = ""
-        // Text and Enter go separately, the way a person types: a program may take a burst for a paste.
-        model.input(info.number, Data(text.utf8))
-        let number = info.number
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.08) { [model] in model.input(number, Data("\r".utf8)) }
+        following = true
+    }
+}
+
+/// The way back down from further up in a conversation. It says so when something new came in meanwhile.
+private struct ToNewest: View {
+    let unseen: Bool
+    let action: () -> Void
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: Space.s) {
+                Image(systemName: Icon.down).font(.subheadline.weight(.semibold)).foregroundColor(unseen ? Palette.btnfg : Palette.text1)
+                if unseen { Txt("Yeni Mesaj", color: Palette.btnfg, style: .subheadline, weight: .semibold) }
+            }
+            .padding(.horizontal, unseen ? Space.l : Space.none)
+            .frame(minWidth: Height.touch, minHeight: Height.touch)
+            .background(unseen ? Palette.btn : Palette.surface2)
+            .clipShape(Capsule())
+            .shadow(color: .black.opacity(0.2), radius: 10, y: 4)
+            .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(L(unseen ? "Yeni Mesaj" : "En Alta İn"))
     }
 }
 

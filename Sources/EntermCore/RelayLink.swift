@@ -142,6 +142,19 @@ public final class TunnelLink {
         }
     }
 
+    /// The link looks alive but no answer comes: a phone that slept may hold a socket the network has long forgotten.
+    /// Drops it and starts over at once.
+    public func restart() {
+        queue.async {
+            guard !self.stopped else { return }
+            self.retry?.cancel()
+            self.socket?.close()
+            self.socket = nil
+            self.delay = 1
+            self.connect()
+        }
+    }
+
     public func send(_ plain: Data) {
         guard let sealed = cipher?.seal(plain) else { return }
         socket?.send(binary: sealed)

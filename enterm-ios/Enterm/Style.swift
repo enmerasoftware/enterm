@@ -157,7 +157,7 @@ struct SendButton: View {
         }
         .buttonStyle(.plain)
         .disabled(!enabled)
-        .accessibilityLabel(label)
+        .accessibilityLabel(L(label))
     }
 }
 

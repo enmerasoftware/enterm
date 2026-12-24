@@ -10,7 +10,7 @@ packages:
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "0.1.9"
+    MARKETING_VERSION: "0.1.10"
     # iPhone only for now: an iPad build must allow every orientation and bring its own screenshots.
     TARGETED_DEVICE_FAMILY: "1"
     CURRENT_PROJECT_VERSION: "1"

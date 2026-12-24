@@ -51,7 +51,7 @@ enum PhoneAuth {
         guard context.canEvaluatePolicy(.deviceOwnerAuthentication, error: &problem) else {
             return problem?.code == LAError.passcodeNotSet.rawValue
         }
-        return (try? await context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: reason)) ?? false
+        return (try? await context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: L(reason))) ?? false
     }
 }
 
@@ -114,8 +114,13 @@ final class PhoneModel: ObservableObject {
     }
     /// "system", "tr" or "en". Changing it redraws every screen in the new language at once.
     @Published var language = Loc.override ?? "system" {
-        didSet { Loc.override = language == "system" ? nil : language }
+        didSet {
+            Loc.override = language == "system" ? nil : language
+            NotificationActions.register()
+        }
     }
+    /// What was typed into a conversation and not sent yet, so that leaving the screen does not lose it.
+    var chatDrafts: [UInt32: String] = [:]
     private var leftAt: Date?
 
     private var link: TunnelLink?
@@ -311,13 +316,33 @@ final class PhoneModel: ObservableObject {
         lastKnownAt = nil
         hosts.removeAll()
         attached.removeAll()
+        chatDrafts.removeAll()
+        failPending()
         openSession = nil
         connection = .connecting
+    }
+
+    // MARK: Going back
+
+    /// Whether there is a screen under this one.
+    var canGoBack: Bool { !route.isEmpty || openSession != nil || tab != 0 }
+
+    /// One screen back, in the order they lie over each other: a page, a session, then the canvas or the settings.
+    func goBack() {
+        if !route.isEmpty {
+            route.removeLast()
+        } else if openSession != nil {
+            openSession = nil
+        } else {
+            tab = 0
+        }
     }
 
     // MARK: Link
 
     private func linkChanged(_ state: TunnelLink.State) {
+        // Whatever was asked over the old link will not be answered on a new one.
+        failPending()
         switch state {
         case .ready:
             attempt = 0
@@ -398,6 +423,7 @@ final class PhoneModel: ObservableObject {
     private func closeLocally(_ number: UInt32) {
         hosts[number] = nil
         attached.remove(number)
+        chatDrafts[number] = nil
         if openSession == number { openSession = nil }
     }
 
@@ -446,23 +472,42 @@ final class PhoneModel: ObservableObject {
         link?.send(WireFrame.session(.input, number: number, bytes: bytes).encoded())
     }
 
+    /// Something said to the program in a session. Text and Enter go separately, the way a person types:
+    /// a program may take a burst for a paste and leave it unsent. False when there is no link to carry it.
+    func say(_ number: UInt32, _ text: String) -> Bool {
+        guard connection == .connected, !text.isEmpty else { return false }
+        input(number, Data(text.utf8))
+        Task {
+            try? await Task.sleep(nanoseconds: 80_000_000)
+            input(number, Data("\r".utf8))
+        }
+        return true
+    }
+
     /// Started by the Mac's own code, so PATH, a copy outside it, the account and the queue work the same.
-    func start(tool: ToolKind, name: String = "", folder: String = "", account: String = "", template: String = "", model: String = "", effort: String = "", prompt: String = "") async {
-        if PhoneGuard.needsConfirmation(startingTool: tool), !(await PhoneAuth.confirm("\(tool.title) başlatmak için doğrulayın.")) { return }
+    /// True once the Mac has taken the work; until then what was typed has to stay where it is.
+    @discardableResult
+    func start(tool: ToolKind, name: String = "", folder: String = "", account: String = "", template: String = "", model: String = "", effort: String = "", prompt: String = "") async -> Bool {
+        startProblem = nil
+        if PhoneGuard.needsConfirmation(startingTool: tool), !(await PhoneAuth.confirm("\(tool.title) başlatmak için doğrulayın.")) { return false }
         let args = ["tool": tool.rawValue, "name": name, "folder": folder, "account": account, "template": template, "model": model, "effort": effort, "prompt": prompt]
         switch await call(PhoneCall("start", args: args), as: PhoneStart.self) {
         case .failure(let problem):
             startProblem = problem.message
+            return false
         case .success(let result):
             if let missing = result.missingTool {
                 route.append(.install(missing))
-            } else if result.queued {
+                return false
+            }
+            if result.queued {
                 showQueuedNote = true
             } else if let number = result.number {
                 tab = 0
                 route = []
                 openSession = number
             }
+            return true
         }
     }
 
@@ -473,29 +518,11 @@ final class PhoneModel: ObservableObject {
         guard let text = try? String(decoding: JSONEncoder().encode(call), as: UTF8.self) else { return .failure(PhoneProblem(message: "İstek Hazırlanamadı")) }
         var message = WireMessage(op: "appCall")
         message.text = text
-        return await withCheckedContinuation { continuation in
-            var finished = false
-            let finish: (Result<T, PhoneProblem>) -> Void = { result in
-                guard !finished else { return }
-                finished = true
-                continuation.resume(returning: result)
-            }
-            request(message) { reply in
-                if let error = reply.error {
-                    finish(.failure(PhoneProblem(message: error)))
-                } else if T.self == String.self, let value = (reply.text ?? "") as? T {
-                    finish(.success(value))
-                } else if let data = reply.text?.data(using: .utf8), let value = try? JSONDecoder().decode(T.self, from: data) {
-                    finish(.success(value))
-                } else {
-                    finish(.failure(PhoneProblem(message: "Yanıt Okunamadı")))
-                }
-            }
-            Task { @MainActor in
-                try? await Task.sleep(nanoseconds: 15_000_000_000)
-                finish(.failure(PhoneProblem(message: "Bilgisayar Yanıt Vermedi")))
-            }
-        }
+        let reply = await answer(to: message)
+        if let error = reply.error { return .failure(PhoneProblem(message: error)) }
+        if T.self == String.self, let value = (reply.text ?? "") as? T { return .success(value) }
+        if let data = reply.text?.data(using: .utf8), let value = try? JSONDecoder().decode(T.self, from: data) { return .success(value) }
+        return .failure(PhoneProblem(message: "Yanıt Okunamadı"))
     }
 
     func close(_ number: UInt32) {
@@ -510,20 +537,40 @@ final class PhoneModel: ObservableObject {
         var message = WireMessage(op: "chat")
         message.number = number
         message.offset = offset
+        let reply = await answer(to: message)
+        // The service itself answers this one, at once. Silence means the link is dead although it looks alive.
+        if reply.error == Self.noAnswer, connection == .connected { link?.restart() }
+        guard reply.error == nil else { return nil }
+        return (reply.text ?? "", reply.offset ?? offset ?? 0, reply.decision == "reset")
+    }
+
+    private static let noAnswer = "Bilgisayar Yanıt Vermedi"
+
+    /// Sends a question and waits for its answer. It always returns: with the answer, when the link goes, or after 15 seconds.
+    private func answer(to question: WireMessage) async -> WireMessage {
+        var message = question
+        let id = UUID().uuidString
+        message.id = id
         return await withCheckedContinuation { continuation in
-            request(message) { reply in
-                guard reply.error == nil else { return continuation.resume(returning: nil) }
-                continuation.resume(returning: (reply.text ?? "", reply.offset ?? offset ?? 0, reply.decision == "reset"))
+            pending[id] = { continuation.resume(returning: $0) }
+            send(message)
+            Task {
+                try? await Task.sleep(nanoseconds: 15_000_000_000)
+                giveUp(id, Self.noAnswer)
             }
         }
     }
 
-    private func request(_ message: WireMessage, reply: @escaping (WireMessage) -> Void) {
-        var message = message
-        let id = UUID().uuidString
-        message.id = id
-        pending[id] = reply
-        send(message)
+    /// Answers a question the Mac did not. Each is answered once: the first to come takes it out of the list.
+    private func giveUp(_ id: String, _ reason: String) {
+        guard let reply = pending.removeValue(forKey: id) else { return }
+        var message = WireMessage(op: "appReply")
+        message.error = reason
+        reply(message)
+    }
+
+    private func failPending() {
+        pending.keys.forEach { giveUp($0, "Bağlantı Koptu") }
     }
 
     func decide(id: String, decision: String) {

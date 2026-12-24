@@ -62,8 +62,12 @@ struct TeamSetupPage: View {
                         // The app's own pop-up, 30 tall like the fields and the button beside it.
                         ChoiceMenu(options: [ToolKind.claude, .codex, .antigravity].map { ($0, ToolCatalog.shared.pickerTitle($0)) }, value: $member.tool)
                             .frame(width: 140, alignment: .leading)
-                        // Empty starts the member with the program's own setting.
-                        EntermField(placeholder: "Kendi Ayarı", text: $member.model).frame(width: 100)
+                        // Empty starts the member with the program's own setting. Only Claude Code takes a model from Enterm.
+                        if member.tool == .claude {
+                            EntermField(placeholder: "Kendi Ayarı", text: $member.model).frame(width: 100)
+                        } else {
+                            Dim("Kendi Ayarı").frame(width: 100, alignment: .leading)
+                        }
                         ChoiceMenu(options: PermissionTemplate.allCases.map { ($0, $0.title) }, value: $member.template)
                             .frame(width: 140, alignment: .leading)
                         EntermField(placeholder: "Kaynaklar", text: $member.sources)

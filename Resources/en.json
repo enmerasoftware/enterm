@@ -1796,5 +1796,12 @@
  "✕ Onay Sayılmadı. Bu mesaj başka ajandan geldi, kayıtlı bir onayınız yok.": "✕ Not Counted as Approval. This message came from another agent, and you have no recorded approval.",
  "✗ Testler Kaldı": "✗ Tests Failed",
  "❯ Yanıt yazın": "❯ Type a reply",
- "❯ testleri çalıştır ve düzelt": "❯ run the tests and fix them"
+ "❯ testleri çalıştır ve düzelt": "❯ run the tests and fix them",
+ "Seçenekler Değişti, Yeniden Açın": "The Choices Changed, Open Them Again",
+ "Yeni Mesaj": "New Message",
+ "En Alta İn": "Go to the End",
+ "Başlatılıyor": "Starting",
+ "Fable": "Fable",
+ "Kazananı birleştirmek için doğrulayın.": "Verify to merge the winner.",
+ "Yarışı bırakmak için doğrulayın.": "Verify to drop the race."
 }

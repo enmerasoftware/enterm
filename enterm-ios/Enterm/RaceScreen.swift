@@ -73,14 +73,18 @@ private struct RaceCard: View {
         }
         .confirmationDialog(L("\(merging?.title ?? "") Birleştirilsin mi?"), isPresented: Binding(get: { merging != nil }, set: { if !$0 { merging = nil } }), titleVisibility: .visible) {
             Button(L("Birleştir")) {
-                if let entrant = merging { send(PhoneCall("raceMerge", args: ["id": race.id, "branch": entrant.branch]), success: true) }
+                if let entrant = merging {
+                    send(PhoneCall("raceMerge", args: ["id": race.id, "branch": entrant.branch]), asking: "Kazananı birleştirmek için doğrulayın.", success: true)
+                }
             }
             Button(L("Vazgeç"), role: .cancel) {}
         } message: {
             Text("Dalı ana klasöre birleştirilir. Diğer kutular kapanır, bütün worktree'ler silinir.")
         }
         .confirmationDialog(L("Yarış Bırakılsın mı?"), isPresented: $dropping, titleVisibility: .visible) {
-            Button(L("Yarışı Bırak"), role: .destructive) { send(PhoneCall("raceDrop", args: ["id": race.id])) }
+            Button(L("Yarışı Bırak"), role: .destructive) {
+                send(PhoneCall("raceDrop", args: ["id": race.id]), asking: "Yarışı bırakmak için doğrulayın.")
+            }
             Button(L("Vazgeç"), role: .cancel) {}
         } message: {
             Text("Bütün kutular kapanır, worktree'ler ve dallar silinir. Ana klasörünüz değişmez.")
@@ -138,9 +142,11 @@ private struct RaceCard: View {
         }
     }
 
-    private func send(_ call: PhoneCall, success: Bool = false) {
+    /// What deletes branches and folders asks the owner of the phone first.
+    private func send(_ call: PhoneCall, asking reason: String? = nil, success: Bool = false) {
         Task {
-            switch await model.call(call, as: PhoneNothing.self) {
+            let result = if let reason { await model.confirmedCall(reason, call, as: PhoneNothing.self) } else { await model.call(call, as: PhoneNothing.self) }
+            switch result {
             case .success:
                 problem = nil
                 if success { Haptic.success() }

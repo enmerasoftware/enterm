@@ -4,6 +4,16 @@ import WebKit
 
 /// Answers what the phone asks, with the same stores and actions the Mac's screens use.
 enum PhoneBridge {
+    /// What phones were shown, per session. Apart from the Mac's own dialog, which answers to its number keys.
+    private static var limitChoices = ChoiceBook()
+    private static var resumeChoices = ChoiceBook()
+
+    /// Shows a phone the choices for a session, and remembers which list that was.
+    private static func offer(_ actions: [LimitActions.Action], for number: UInt32, in book: inout ChoiceBook) -> [PhoneChoice] {
+        book.offer(actions.map { ChoiceBook.Choice(title: $0.title, run: $0.run) }, for: number)
+        return actions.enumerated().map { PhoneChoice(id: $0.offset, title: $0.element.title, note: $0.element.note) }
+    }
+
     static func handle(_ message: WireMessage) {
         guard let id = message.id else { return }
         func answer(_ text: String?, _ error: String? = nil) {
@@ -49,11 +59,13 @@ enum PhoneBridge {
             send(PhoneNothing())
         case "limitChoices":
             guard let info else { return answer(nil, "Oturum Bulunamadı") }
-            let actions = LimitActions.options(for: info)
-            LimitActions.current = actions.map(\.run)
-            send(actions.enumerated().map { PhoneChoice(id: $0.offset, title: $0.element.title, note: $0.element.note) })
+            send(offer(LimitActions.options(for: info), for: info.number, in: &limitChoices))
         case "limitRun":
-            LimitActions.perform(index: Int(args["index"] ?? "") ?? -1)
+            guard let choice = limitChoices.pick(Int(args["index"] ?? "") ?? -1, for: call.number, title: args["title"]) else {
+                return answer(nil, "Seçenekler Değişti, Yeniden Açın")
+            }
+            limitChoices.forget(call.number)
+            choice.run()
             send(PhoneNothing())
         case "changes":
             guard let info else { return answer(nil, "Oturum Bulunamadı") }
@@ -152,11 +164,13 @@ enum PhoneBridge {
             PhoneBridge.tellPhones()
         case "resumeChoices":
             guard let number = call.number else { return answer(nil, "Oturum Bulunamadı") }
-            let actions = LimitActions.resumeOptions(for: number)
-            LimitActions.current = actions.map(\.run)
-            send(actions.enumerated().map { PhoneChoice(id: $0.offset, title: $0.element.title, note: $0.element.note) })
+            send(offer(LimitActions.resumeOptions(for: number), for: number, in: &resumeChoices))
         case "resumeRun":
-            LimitActions.perform(index: Int(args["index"] ?? "") ?? -1)
+            guard let choice = resumeChoices.pick(Int(args["index"] ?? "") ?? -1, for: call.number, title: args["title"]) else {
+                return answer(nil, "Seçenekler Değişti, Yeniden Açın")
+            }
+            resumeChoices.forget(call.number)
+            choice.run()
             if let number = call.number { LimitWatch.shared.failedResumes.remove(number) }
             send(PhoneNothing())
             PhoneBridge.tellPhones()

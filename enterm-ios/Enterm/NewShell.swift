@@ -57,12 +57,18 @@ extension View {
 /// What the next session will be. The sheet sets it, the line on the home screen uses it.
 @MainActor final class StartDraft: ObservableObject {
     static let shared = StartDraft()
+    /// What to do. It stays until the Mac has taken it, also when another screen opens in between.
+    @Published var text = ""
+    /// On its way to the Mac, or waiting for the person to confirm.
+    @Published var starting = false
     @Published var tool = ToolKind.claude
     @Published var folder = ""
     @Published var account = ""
     @Published var template = PermissionTemplate.development
     @Published var modelName = ""
     @Published var effort = ""
+    /// Only Claude Code takes a model and an effort from Enterm. The others start with their own settings.
+    var takesModel: Bool { tool == .claude }
 }
 
 // MARK: Home
@@ -71,7 +77,6 @@ extension View {
 struct HomeScreen: View {
     @EnvironmentObject var model: PhoneModel
     @ObservedObject private var draft = StartDraft.shared
-    @State private var text = ""
     @State private var adding = false
     @FocusState private var typing: Bool
 
@@ -108,7 +113,7 @@ struct HomeScreen: View {
         .onAppear { if ProcessInfo.processInfo.environment["ENTERM_DEMO_SCREEN"] == "start" { adding = true } }
 #endif
         .sheet(isPresented: $adding) {
-            StartSheet(text: $text, start: send).environmentObject(model).presentationDetents([.large]).presentationDragIndicator(.visible)
+            StartSheet(start: send).environmentObject(model).presentationDetents([.large]).presentationDragIndicator(.visible)
         }
     }
 
@@ -185,6 +190,9 @@ struct HomeScreen: View {
     }
 
     @ViewBuilder private var problems: some View {
+        if draft.starting, !adding {
+            DimTxt("Başlatılıyor").frame(maxWidth: .infinity, minHeight: Height.touch, alignment: .leading).padding(.horizontal, Space.page)
+        }
         if let problem = model.startProblem {
             Button { model.startProblem = nil } label: {
                 Txt(problem, color: Palette.err, style: .subheadline).frame(maxWidth: .infinity, minHeight: Height.touch, alignment: .leading).padding(.horizontal, Space.page)
@@ -199,7 +207,7 @@ struct HomeScreen: View {
     }
 
     private var composer: some View {
-        WritingLine(placeholder: "Bir iş yazın ya da konuşun", text: $text, typing: $typing, sendLabel: "Başlat", canSend: canSend, send: send) {} leading: {
+        WritingLine(placeholder: "Bir iş yazın ya da konuşun", text: $draft.text, typing: $typing, sendLabel: "Başlat", canSend: canSend, send: send) {} leading: {
             Button { typing = false; adding = true } label: {
                 Image(systemName: Icon.add).font(.title3).foregroundColor(Palette.text1)
                     .frame(width: Height.touch, height: Height.touch).background(Palette.fill).clipShape(Circle()).contentShape(Circle())
@@ -209,18 +217,23 @@ struct HomeScreen: View {
         }
     }
 
-    private var canSend: Bool { connected && !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+    private var canSend: Bool { connected && !draft.starting && !draft.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
 
     private func send() {
-        let prompt = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard connected, draft.tool == .terminal || !prompt.isEmpty else { return }
-        text = ""
+        let prompt = draft.text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard connected, !draft.starting, draft.tool == .terminal || !prompt.isEmpty else { return }
         typing = false
-        adding = false
+        draft.starting = true
         let chosen = draft
         Task {
-            await model.start(tool: chosen.tool, folder: chosen.folder, account: chosen.account, template: chosen.tool == .terminal ? "" : chosen.template.rawValue,
-                              model: chosen.modelName, effort: chosen.effort, prompt: chosen.tool == .terminal ? "" : prompt)
+            let taken = await model.start(tool: chosen.tool, folder: chosen.folder, account: chosen.account, template: chosen.tool == .terminal ? "" : chosen.template.rawValue,
+                                          model: chosen.takesModel ? chosen.modelName : "", effort: chosen.takesModel ? chosen.effort : "",
+                                          prompt: chosen.tool == .terminal ? "" : prompt)
+            chosen.starting = false
+            // Not taken: the words stay where they were typed, with the reason next to them.
+            guard taken else { return }
+            if chosen.tool != .terminal { chosen.text = "" }
+            adding = false
         }
     }
 }
@@ -336,14 +349,13 @@ struct StartSheet: View {
     @EnvironmentObject var model: PhoneModel
     @Environment(\.dismiss) private var dismiss
     @ObservedObject private var draft = StartDraft.shared
-    @Binding var text: String
     let start: () -> Void
     @State private var accounts: [PhoneAccount] = []
     @State private var picking = false
     @FocusState private var typing: Bool
 
     private var ready: Bool {
-        model.connection == .connected && (draft.tool == .terminal || !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+        model.connection == .connected && !draft.starting && (draft.tool == .terminal || !draft.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
     }
 
     var body: some View {
@@ -360,7 +372,7 @@ struct StartSheet: View {
                     .accessibilityLabel(L("Kapat"))
                 }
                 if draft.tool != .terminal {
-                    TextField("", text: $text, prompt: Text("Ne yapılsın?").foregroundColor(Palette.text3), axis: .vertical)
+                    TextField("", text: $draft.text, prompt: Text("Ne yapılsın?").foregroundColor(Palette.text3), axis: .vertical)
                         .font(.title3)
                         .foregroundColor(Palette.text1)
                         .lineLimit(4...10)
@@ -370,7 +382,8 @@ struct StartSheet: View {
                         .cornerRadius(Radius.card)
                 }
                 chips
-                ActionButton("Başlat", style: .primary, action: start).disabled(!ready)
+                ActionButton(draft.starting ? "Başlatılıyor" : "Başlat", style: .primary, action: start).disabled(!ready)
+                if let problem = model.startProblem { Txt(problem, color: Palette.err, style: .subheadline).padding(.horizontal, Space.xs) }
                 Txt("Oturum bilgisayarda başlar, telefon bağlanır.", color: Palette.text2, style: .footnote).padding(.horizontal, Space.xs)
             }
             .padding(Space.page)
@@ -395,8 +408,12 @@ struct StartSheet: View {
             menu("Program", Icon.terminal, draft.tool.title, ToolKind.allCases.map { kind in (kind.title, { draft.tool = kind; draft.account = "" }) })
             if draft.tool != .terminal {
                 menu("Yetki", Icon.approvals, draft.template.title, PermissionTemplate.allCases.map { item in (item.title, { draft.template = item }) })
+            }
+            if draft.takesModel {
                 menu("Model", Icon.model, L("Model: \(L(title(of: draft.modelName, in: Self.models)))"), Self.models.map { item in (item.1, { draft.modelName = item.0 }) })
                 menu("Efor", Icon.power, L("Efor: \(L(title(of: draft.effort, in: Self.efforts)))"), Self.efforts.map { item in (item.1, { draft.effort = item.0 }) })
+            }
+            if draft.tool != .terminal {
                 let mine = accounts.filter { $0.tool == draft.tool }
                 if mine.count > 1 {
                     menu("Hesap", Icon.account, mine.first { $0.id == draft.account }?.name ?? mine[0].name, mine.map { item in (item.name, { draft.account = item.id }) })
@@ -413,7 +430,7 @@ struct StartSheet: View {
             .accessibilityValue(L(value))
     }
 
-    private static let models = [("", "Otomatik"), ("haiku", "Haiku"), ("sonnet", "Sonnet"), ("opus", "Opus")]
+    private static let models = [("", "Otomatik"), ("haiku", "Haiku"), ("sonnet", "Sonnet"), ("opus", "Opus"), ("fable", "Fable")]
     private static let efforts = [("", "Otomatik"), ("medium", "Orta"), ("high", "Yüksek")]
     private func title(of value: String, in list: [(String, String)]) -> String { list.first { $0.0 == value }?.1 ?? "Otomatik" }
 }
