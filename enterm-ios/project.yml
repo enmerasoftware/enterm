@@ -188,7 +188,16 @@ targets:
         NSExtension:
           NSExtensionPointIdentifier: com.apple.usernotifications.service
           NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).NotificationService
+# Named here because a project with one written scheme no longer gets the others by itself.
 schemes:
+  Enterm:
+    build:
+      targets:
+        Enterm: all
+    test:
+      targets: [EntermPhoneTests]
+    archive:
+      config: Release
   EntermPhoneTests:
     build:
       targets:
