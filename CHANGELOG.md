@@ -21,6 +21,13 @@ Downloads and the signed update feed for every version are on the
 - iPhone in English: the name of the permission in a request was still in Turkish ("Push ve Deploy").
 - iPhone: the sample screens are in one language, show a fuller conversation and are never locked.
 
+## [0.1.14] - 2026-12-25
+
+### Fixed
+
+- **All Projects** shows what is in the boxes at any window size. With five or more sessions in a smaller window every box was empty except for its name. The text now stays readable and the lines get shorter instead.
+- A session that is alone on the canvas no longer shows only its name when the canvas was zoomed out before.
+
 ## [0.1.13] - 2026-12-24
 
 ### Fixed
@@ -198,7 +205,8 @@ Downloads and the signed update feed for every version are on the
 - First public release of Enterm: terminals, agents and notes on one canvas. Shipped as a DMG notarized by
   Apple; later versions update from inside the app.
 
-[Unreleased]: https://github.com/enmerasoftware/enterm/compare/v0.1.13...HEAD
+[Unreleased]: https://github.com/enmerasoftware/enterm/compare/v0.1.14...HEAD
+[0.1.14]: https://github.com/enmerasoftware/enterm/compare/v0.1.13...v0.1.14
 [0.1.13]: https://github.com/enmerasoftware/enterm/compare/v0.1.12...v0.1.13
 [0.1.12]: https://github.com/enmerasoftware/enterm/compare/v0.1.11...v0.1.12
 [0.1.11]: https://github.com/enmerasoftware/enterm/compare/v0.1.10...v0.1.11

@@ -771,8 +771,10 @@ final class CanvasView: NSView {
     private var moveSave: DispatchWorkItem?
     private var itemBoxes: [String: ItemBox] = [:]
     private var groupViews: [String: GroupFrameView] = [:]
-    /// The font scale while every box is tiled together: small boxes keep their columns by drawing smaller, as a zoomed-out canvas does.
+    /// The font scale while every box is tiled together: small boxes draw smaller, down to a size that still reads.
     private var areaScale: CGFloat = 1
+    /// How tall each of those tiles is.
+    private var areaHeight: CGFloat = 0
     /// Every box in view, side by side, until the first one is moved by hand.
     private var autoTiledAll: Bool { model.showsAllProjects && !model.state.allFree }
     /// How large a box's contents draw: the canvas zoom, or the tiled scale.
@@ -988,7 +990,9 @@ final class CanvasView: NSView {
     func applyContent() {
         let single = model.tileCount == 1 || model.maximized != nil || model.mode == .tabs
         let scale = contentScale
-        let farAway = model.mode == .canvas && model.maximized == nil && scale < 0.55
+        // Zoomed out by hand a box shows its name alone. Tiled boxes cannot be zoomed, so they keep their terminal
+        // for as long as a few lines fit. A lone box fills the window at any zoom.
+        let farAway = !single && (autoTiledAll ? !AreaTiles.showsTerminal(height: areaHeight) : scale < 0.55)
         for info in model.sessions {
             guard let box = boxes[info.number] else { continue }
             box.showsHeader = !single
@@ -1033,8 +1037,10 @@ final class CanvasView: NSView {
             let gap: CGFloat = 16
             let width = (area.width - gap * CGFloat(columns + 1)) / CGFloat(columns)
             let height = (area.height - gap * CGFloat(rows + 1)) / CGFloat(rows)
-            // 760 wide shows a terminal at its own size; anything smaller draws smaller and keeps its columns.
-            if tiledAll { areaScale = min(1, width / 760) }
+            if tiledAll {
+                areaScale = AreaTiles.scale(width: width)
+                areaHeight = height
+            }
             for (index, key) in keys.enumerated() {
                 let row = index / columns
                 let column = index % columns
